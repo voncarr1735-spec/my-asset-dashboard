@@ -1,0 +1,2099 @@
+{
+  "schema_version": 2,
+  "mode": "demo",
+  "updated_kst": "2026-11-30 23:21 KST",
+  "fx": {
+    "usd_krw": 1395.0,
+    "source": "demo_seed",
+    "date": "2026-11-30"
+  },
+  "quotes": {
+    "QQQ": {
+      "ticker": "QQQ",
+      "market": "US",
+      "name": "Invesco QQQ Trust (나스닥100)",
+      "sector": "미국지수 ETF",
+      "price": 486.4,
+      "prev_close": 489.43,
+      "day_pct": -0.62,
+      "div_annual": 2.95,
+      "div_yield": 0.61,
+      "div_months": [
+        4,
+        7,
+        10,
+        12
+      ],
+      "div_schedule": {
+        "4": {
+          "amt": 0.7375,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "7": {
+          "amt": 0.7375,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "10": {
+          "amt": 0.7375,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "12": {
+          "amt": 0.7375,
+          "status": "estimated",
+          "ref": "동월추정"
+        }
+      },
+      "div_freq": "분기",
+      "low_52": 422.0,
+      "high_52": 538.5,
+      "rsi": 43.2,
+      "vol_20": 21.4,
+      "isa_eligible": false,
+      "leverage": 1,
+      "nasdaq_exposure": true,
+      "source": "demo_seed"
+    },
+    "TQQQ": {
+      "ticker": "TQQQ",
+      "market": "US",
+      "name": "ProShares UltraPro QQQ (3배)",
+      "sector": "레버리지 ETF",
+      "price": 61.8,
+      "prev_close": 62.98,
+      "day_pct": -1.88,
+      "div_annual": 0.95,
+      "div_yield": 1.54,
+      "div_months": [
+        3,
+        6,
+        9,
+        12
+      ],
+      "div_schedule": {
+        "3": {
+          "amt": 0.2375,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "6": {
+          "amt": 0.2375,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "9": {
+          "amt": 0.2375,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "12": {
+          "amt": 0.2375,
+          "status": "estimated",
+          "ref": "동월추정"
+        }
+      },
+      "div_freq": "분기",
+      "low_52": 41.2,
+      "high_52": 92.4,
+      "rsi": 41.5,
+      "vol_20": 62.8,
+      "isa_eligible": false,
+      "leverage": 3,
+      "nasdaq_exposure": true,
+      "source": "demo_seed"
+    },
+    "QLD": {
+      "ticker": "QLD",
+      "market": "US",
+      "name": "ProShares Ultra QQQ (2배)",
+      "sector": "레버리지 ETF",
+      "price": 88.5,
+      "prev_close": 89.61,
+      "day_pct": -1.24,
+      "div_annual": 0.35,
+      "div_yield": 0.4,
+      "div_months": [
+        3,
+        6,
+        9,
+        12
+      ],
+      "div_schedule": {
+        "3": {
+          "amt": 0.0875,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "6": {
+          "amt": 0.0875,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "9": {
+          "amt": 0.0875,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "12": {
+          "amt": 0.0875,
+          "status": "estimated",
+          "ref": "동월추정"
+        }
+      },
+      "div_freq": "분기",
+      "low_52": 66.0,
+      "high_52": 114.2,
+      "rsi": 42.8,
+      "vol_20": 42.1,
+      "isa_eligible": false,
+      "leverage": 2,
+      "nasdaq_exposure": true,
+      "source": "demo_seed"
+    },
+    "SPYM": {
+      "ticker": "SPYM",
+      "market": "US",
+      "name": "SPDR Portfolio S&P 500 (구 SPLG)",
+      "sector": "미국지수 ETF",
+      "price": 68.9,
+      "prev_close": 69.07,
+      "day_pct": -0.25,
+      "div_annual": 0.92,
+      "div_yield": 1.34,
+      "div_months": [
+        3,
+        6,
+        9,
+        12
+      ],
+      "div_schedule": {
+        "3": {
+          "amt": 0.23,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "6": {
+          "amt": 0.23,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "9": {
+          "amt": 0.23,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "12": {
+          "amt": 0.23,
+          "status": "estimated",
+          "ref": "동월추정"
+        }
+      },
+      "div_freq": "분기",
+      "low_52": 57.4,
+      "high_52": 72.8,
+      "rsi": 48.6,
+      "vol_20": 14.2,
+      "isa_eligible": false,
+      "leverage": 1,
+      "nasdaq_exposure": false,
+      "source": "demo_seed"
+    },
+    "SGOV": {
+      "ticker": "SGOV",
+      "market": "US",
+      "name": "iShares 0-3M Treasury Bond",
+      "sector": "단기채/현금성",
+      "price": 100.42,
+      "prev_close": 100.4,
+      "day_pct": 0.02,
+      "div_annual": 4.4496,
+      "div_yield": 4.43,
+      "div_months": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "div_schedule": {
+        "1": {
+          "amt": 0.3708,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "2": {
+          "amt": 0.3708,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "3": {
+          "amt": 0.3708,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "4": {
+          "amt": 0.3708,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "5": {
+          "amt": 0.3708,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "6": {
+          "amt": 0.3708,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "7": {
+          "amt": 0.3708,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "8": {
+          "amt": 0.3708,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "9": {
+          "amt": 0.3708,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "10": {
+          "amt": 0.3708,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "11": {
+          "amt": 0.3708,
+          "status": "estimated",
+          "ref": "동월추정"
+        },
+        "12": {
+          "amt": 0.3708,
+          "status": "estimated",
+          "ref": "동월추정"
+        }
+      },
+      "div_freq": "월배당",
+      "low_52": 100.12,
+      "high_52": 100.78,
+      "rsi": 52.0,
+      "vol_20": 0.4,
+      "isa_eligible": false,
+      "leverage": 1,
+      "nasdaq_exposure": false,
+      "source": "demo_seed"
+    },
+    "SCHD": {
+      "ticker": "SCHD",
+      "market": "US",
+      "name": "Schwab US Dividend Equity",
+      "sector": "배당 ETF",
+      "price": 28.9,
+      "prev_close": 28.77,
+      "day_pct": 0.45,
+      "div_annual": 1.03,
+      "div_yield": 3.56,
+      "div_months": [
+        3,
+        6,
+        9,
+        12
+      ],
+      "div_schedule": {
+        "3": {
+          "amt": 0.2575,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "6": {
+          "amt": 0.2575,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "9": {
+          "amt": 0.2575,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "12": {
+          "amt": 0.2575,
+          "status": "estimated",
+          "ref": "동월추정"
+        }
+      },
+      "div_freq": "분기",
+      "low_52": 24.1,
+      "high_52": 29.7,
+      "rsi": 55.2,
+      "vol_20": 11.8,
+      "isa_eligible": false,
+      "leverage": 1,
+      "nasdaq_exposure": false,
+      "source": "demo_seed"
+    },
+    "VOO": {
+      "ticker": "VOO",
+      "market": "US",
+      "name": "Vanguard S&P 500 ETF",
+      "sector": "미국지수 ETF",
+      "price": 542.1,
+      "prev_close": 543.3,
+      "day_pct": -0.22,
+      "div_annual": 7.05,
+      "div_yield": 1.3,
+      "div_months": [
+        3,
+        6,
+        9,
+        12
+      ],
+      "div_schedule": {
+        "3": {
+          "amt": 1.7625,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "6": {
+          "amt": 1.7625,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "9": {
+          "amt": 1.7625,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "12": {
+          "amt": 1.7625,
+          "status": "estimated",
+          "ref": "동월추정"
+        }
+      },
+      "div_freq": "분기",
+      "low_52": 455.0,
+      "high_52": 562.4,
+      "rsi": 49.0,
+      "vol_20": 14.0,
+      "isa_eligible": false,
+      "leverage": 1,
+      "nasdaq_exposure": false,
+      "source": "demo_seed"
+    },
+    "NVDA": {
+      "ticker": "NVDA",
+      "market": "US",
+      "name": "NVIDIA (엔비디아)",
+      "sector": "AI/반도체",
+      "price": 142.8,
+      "prev_close": 139.11,
+      "day_pct": 2.65,
+      "div_annual": 0.04,
+      "div_yield": 0.03,
+      "div_months": [
+        3,
+        6,
+        9,
+        12
+      ],
+      "div_schedule": {
+        "3": {
+          "amt": 0.01,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "6": {
+          "amt": 0.01,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "9": {
+          "amt": 0.01,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "12": {
+          "amt": 0.01,
+          "status": "estimated",
+          "ref": "동월추정"
+        }
+      },
+      "div_freq": "분기",
+      "low_52": 75.6,
+      "high_52": 152.9,
+      "rsi": 64.5,
+      "vol_20": 46.5,
+      "isa_eligible": false,
+      "leverage": 1,
+      "nasdaq_exposure": true,
+      "source": "demo_seed"
+    },
+    "AAPL": {
+      "ticker": "AAPL",
+      "market": "US",
+      "name": "Apple (애플)",
+      "sector": "빅테크",
+      "price": 231.4,
+      "prev_close": 232.4,
+      "day_pct": -0.43,
+      "div_annual": 1.0,
+      "div_yield": 0.43,
+      "div_months": [
+        2,
+        5,
+        8,
+        11
+      ],
+      "div_schedule": {
+        "2": {
+          "amt": 0.25,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "5": {
+          "amt": 0.25,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "8": {
+          "amt": 0.25,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "11": {
+          "amt": 0.25,
+          "status": "estimated",
+          "ref": "동월추정"
+        }
+      },
+      "div_freq": "분기",
+      "low_52": 164.1,
+      "high_52": 237.5,
+      "rsi": 52.4,
+      "vol_20": 21.1,
+      "isa_eligible": false,
+      "leverage": 1,
+      "nasdaq_exposure": true,
+      "source": "demo_seed"
+    },
+    "MSFT": {
+      "ticker": "MSFT",
+      "market": "US",
+      "name": "Microsoft (마이크로소프트)",
+      "sector": "빅테크",
+      "price": 424.6,
+      "prev_close": 422.4,
+      "day_pct": 0.52,
+      "div_annual": 3.32,
+      "div_yield": 0.78,
+      "div_months": [
+        3,
+        6,
+        9,
+        12
+      ],
+      "div_schedule": {
+        "3": {
+          "amt": 0.83,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "6": {
+          "amt": 0.83,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "9": {
+          "amt": 0.83,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "12": {
+          "amt": 0.83,
+          "status": "estimated",
+          "ref": "동월추정"
+        }
+      },
+      "div_freq": "분기",
+      "low_52": 366.5,
+      "high_52": 468.3,
+      "rsi": 50.8,
+      "vol_20": 20.4,
+      "isa_eligible": false,
+      "leverage": 1,
+      "nasdaq_exposure": true,
+      "source": "demo_seed"
+    },
+    "O": {
+      "ticker": "O",
+      "market": "US",
+      "name": "Realty Income (리얼티인컴)",
+      "sector": "리츠/월배당",
+      "price": 57.2,
+      "prev_close": 57.0,
+      "day_pct": 0.35,
+      "div_annual": 3.1596,
+      "div_yield": 5.52,
+      "div_months": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "div_schedule": {
+        "1": {
+          "amt": 0.2633,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "2": {
+          "amt": 0.2633,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "3": {
+          "amt": 0.2633,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "4": {
+          "amt": 0.2633,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "5": {
+          "amt": 0.2633,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "6": {
+          "amt": 0.2633,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "7": {
+          "amt": 0.2633,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "8": {
+          "amt": 0.2633,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "9": {
+          "amt": 0.2633,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "10": {
+          "amt": 0.2633,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "11": {
+          "amt": 0.2633,
+          "status": "estimated",
+          "ref": "동월추정"
+        },
+        "12": {
+          "amt": 0.2633,
+          "status": "estimated",
+          "ref": "동월추정"
+        }
+      },
+      "div_freq": "월배당",
+      "low_52": 50.6,
+      "high_52": 64.8,
+      "rsi": 47.0,
+      "vol_20": 16.5,
+      "isa_eligible": false,
+      "leverage": 1,
+      "nasdaq_exposure": false,
+      "source": "demo_seed"
+    },
+    "JEPI": {
+      "ticker": "JEPI",
+      "market": "US",
+      "name": "JPMorgan Equity Premium Income",
+      "sector": "월배당 ETF",
+      "price": 58.4,
+      "prev_close": 58.3,
+      "day_pct": 0.18,
+      "div_annual": 4.2996,
+      "div_yield": 7.36,
+      "div_months": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "div_schedule": {
+        "1": {
+          "amt": 0.3583,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "2": {
+          "amt": 0.3583,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "3": {
+          "amt": 0.3583,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "4": {
+          "amt": 0.3583,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "5": {
+          "amt": 0.3583,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "6": {
+          "amt": 0.3583,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "7": {
+          "amt": 0.3583,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "8": {
+          "amt": 0.3583,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "9": {
+          "amt": 0.3583,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "10": {
+          "amt": 0.3583,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "11": {
+          "amt": 0.3583,
+          "status": "estimated",
+          "ref": "동월추정"
+        },
+        "12": {
+          "amt": 0.3583,
+          "status": "estimated",
+          "ref": "동월추정"
+        }
+      },
+      "div_freq": "월배당",
+      "low_52": 53.8,
+      "high_52": 60.1,
+      "rsi": 53.0,
+      "vol_20": 9.8,
+      "isa_eligible": false,
+      "leverage": 1,
+      "nasdaq_exposure": false,
+      "source": "demo_seed"
+    },
+    "JEPQ": {
+      "ticker": "JEPQ",
+      "market": "US",
+      "name": "JPMorgan Nasdaq Equity Premium",
+      "sector": "월배당 ETF",
+      "price": 55.1,
+      "prev_close": 55.29,
+      "day_pct": -0.35,
+      "div_annual": 5.4,
+      "div_yield": 9.8,
+      "div_months": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "div_schedule": {
+        "1": {
+          "amt": 0.45,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "2": {
+          "amt": 0.45,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "3": {
+          "amt": 0.45,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "4": {
+          "amt": 0.45,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "5": {
+          "amt": 0.45,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "6": {
+          "amt": 0.45,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "7": {
+          "amt": 0.45,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "8": {
+          "amt": 0.45,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "9": {
+          "amt": 0.45,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "10": {
+          "amt": 0.45,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "11": {
+          "amt": 0.45,
+          "status": "estimated",
+          "ref": "동월추정"
+        },
+        "12": {
+          "amt": 0.45,
+          "status": "estimated",
+          "ref": "동월추정"
+        }
+      },
+      "div_freq": "월배당",
+      "low_52": 48.2,
+      "high_52": 58.6,
+      "rsi": 48.0,
+      "vol_20": 14.5,
+      "isa_eligible": false,
+      "leverage": 1,
+      "nasdaq_exposure": true,
+      "source": "demo_seed"
+    },
+    "TSLA": {
+      "ticker": "TSLA",
+      "market": "US",
+      "name": "Tesla (테슬라)",
+      "sector": "전기차/AI",
+      "price": 338.2,
+      "prev_close": 332.06,
+      "day_pct": 1.85,
+      "div_annual": 0,
+      "div_yield": 0.0,
+      "div_months": [],
+      "div_schedule": {},
+      "div_freq": "무배당",
+      "low_52": 138.8,
+      "high_52": 361.0,
+      "rsi": 66.0,
+      "vol_20": 58.4,
+      "isa_eligible": false,
+      "leverage": 1,
+      "nasdaq_exposure": true,
+      "source": "demo_seed"
+    },
+    "AVGO": {
+      "ticker": "AVGO",
+      "market": "US",
+      "name": "Broadcom (브로드컴)",
+      "sector": "AI/반도체",
+      "price": 176.5,
+      "prev_close": 174.06,
+      "day_pct": 1.4,
+      "div_annual": 2.36,
+      "div_yield": 1.34,
+      "div_months": [
+        3,
+        6,
+        9,
+        12
+      ],
+      "div_schedule": {
+        "3": {
+          "amt": 0.59,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "6": {
+          "amt": 0.59,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "9": {
+          "amt": 0.59,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "12": {
+          "amt": 0.59,
+          "status": "estimated",
+          "ref": "동월추정"
+        }
+      },
+      "div_freq": "분기",
+      "low_52": 119.5,
+      "high_52": 186.4,
+      "rsi": 59.2,
+      "vol_20": 39.2,
+      "isa_eligible": false,
+      "leverage": 1,
+      "nasdaq_exposure": true,
+      "source": "demo_seed"
+    },
+    "005930": {
+      "ticker": "005930",
+      "market": "KR",
+      "name": "삼성전자",
+      "sector": "반도체",
+      "price": 68400,
+      "prev_close": 67098.0,
+      "day_pct": 1.94,
+      "div_annual": 1444.0,
+      "div_yield": 2.11,
+      "div_months": [
+        4,
+        5,
+        8,
+        11
+      ],
+      "div_schedule": {
+        "4": {
+          "amt": 361.0,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "5": {
+          "amt": 361.0,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "8": {
+          "amt": 361.0,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "11": {
+          "amt": 361.0,
+          "status": "estimated",
+          "ref": "동월추정"
+        }
+      },
+      "div_freq": "분기",
+      "low_52": 53000,
+      "high_52": 88800,
+      "rsi": 58.0,
+      "vol_20": 24.8,
+      "isa_eligible": true,
+      "leverage": 1,
+      "nasdaq_exposure": false,
+      "source": "demo_seed"
+    },
+    "000660": {
+      "ticker": "000660",
+      "market": "KR",
+      "name": "SK하이닉스",
+      "sector": "반도체",
+      "price": 179500,
+      "prev_close": 182790.0,
+      "day_pct": -1.8,
+      "div_annual": 1200.0,
+      "div_yield": 0.67,
+      "div_months": [
+        4,
+        5,
+        8,
+        11
+      ],
+      "div_schedule": {
+        "4": {
+          "amt": 300.0,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "5": {
+          "amt": 300.0,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "8": {
+          "amt": 300.0,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "11": {
+          "amt": 300.0,
+          "status": "estimated",
+          "ref": "동월추정"
+        }
+      },
+      "div_freq": "분기",
+      "low_52": 144000,
+      "high_52": 248500,
+      "rsi": 44.5,
+      "vol_20": 36.2,
+      "isa_eligible": true,
+      "leverage": 1,
+      "nasdaq_exposure": false,
+      "source": "demo_seed"
+    },
+    "360750": {
+      "ticker": "360750",
+      "market": "KR",
+      "name": "TIGER 미국S&P500",
+      "sector": "미국지수 ETF",
+      "price": 21350,
+      "prev_close": 21199.0,
+      "day_pct": 0.71,
+      "div_annual": 260.0,
+      "div_yield": 1.22,
+      "div_months": [
+        2,
+        5,
+        8,
+        11
+      ],
+      "div_schedule": {
+        "2": {
+          "amt": 65.0,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "5": {
+          "amt": 65.0,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "8": {
+          "amt": 65.0,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "11": {
+          "amt": 65.0,
+          "status": "estimated",
+          "ref": "동월추정"
+        }
+      },
+      "div_freq": "분기",
+      "low_52": 16200,
+      "high_52": 21800,
+      "rsi": 61.0,
+      "vol_20": 13.2,
+      "isa_eligible": true,
+      "leverage": 1,
+      "nasdaq_exposure": false,
+      "source": "demo_seed"
+    },
+    "133690": {
+      "ticker": "133690",
+      "market": "KR",
+      "name": "TIGER 미국나스닥100",
+      "sector": "미국지수 ETF",
+      "price": 124800,
+      "prev_close": 125364.0,
+      "day_pct": -0.45,
+      "div_annual": 620.0,
+      "div_yield": 0.5,
+      "div_months": [
+        2,
+        5,
+        8,
+        11
+      ],
+      "div_schedule": {
+        "2": {
+          "amt": 155.0,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "5": {
+          "amt": 155.0,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "8": {
+          "amt": 155.0,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "11": {
+          "amt": 155.0,
+          "status": "estimated",
+          "ref": "동월추정"
+        }
+      },
+      "div_freq": "분기",
+      "low_52": 98500,
+      "high_52": 136400,
+      "rsi": 46.0,
+      "vol_20": 19.5,
+      "isa_eligible": true,
+      "leverage": 1,
+      "nasdaq_exposure": true,
+      "source": "demo_seed"
+    },
+    "458730": {
+      "ticker": "458730",
+      "market": "KR",
+      "name": "TIGER 미국배당다우존스",
+      "sector": "배당 ETF",
+      "price": 12450,
+      "prev_close": 12400.0,
+      "day_pct": 0.4,
+      "div_annual": 420.0,
+      "div_yield": 3.37,
+      "div_months": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "div_schedule": {
+        "1": {
+          "amt": 35.0,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "2": {
+          "amt": 35.0,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "3": {
+          "amt": 35.0,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "4": {
+          "amt": 35.0,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "5": {
+          "amt": 35.0,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "6": {
+          "amt": 35.0,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "7": {
+          "amt": 35.0,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "8": {
+          "amt": 35.0,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "9": {
+          "amt": 35.0,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "10": {
+          "amt": 35.0,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "11": {
+          "amt": 35.0,
+          "status": "estimated",
+          "ref": "동월추정"
+        },
+        "12": {
+          "amt": 35.0,
+          "status": "estimated",
+          "ref": "동월추정"
+        }
+      },
+      "div_freq": "월배당",
+      "low_52": 10600,
+      "high_52": 12780,
+      "rsi": 56.5,
+      "vol_20": 11.4,
+      "isa_eligible": true,
+      "leverage": 1,
+      "nasdaq_exposure": false,
+      "source": "demo_seed"
+    },
+    "446720": {
+      "ticker": "446720",
+      "market": "KR",
+      "name": "SOL 미국배당다우존스",
+      "sector": "배당 ETF",
+      "price": 11920,
+      "prev_close": 11880.0,
+      "day_pct": 0.34,
+      "div_annual": 396.0,
+      "div_yield": 3.32,
+      "div_months": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "div_schedule": {
+        "1": {
+          "amt": 33.0,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "2": {
+          "amt": 33.0,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "3": {
+          "amt": 33.0,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "4": {
+          "amt": 33.0,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "5": {
+          "amt": 33.0,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "6": {
+          "amt": 33.0,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "7": {
+          "amt": 33.0,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "8": {
+          "amt": 33.0,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "9": {
+          "amt": 33.0,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "10": {
+          "amt": 33.0,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "11": {
+          "amt": 33.0,
+          "status": "estimated",
+          "ref": "동월추정"
+        },
+        "12": {
+          "amt": 33.0,
+          "status": "estimated",
+          "ref": "동월추정"
+        }
+      },
+      "div_freq": "월배당",
+      "low_52": 10200,
+      "high_52": 12210,
+      "rsi": 55.8,
+      "vol_20": 11.2,
+      "isa_eligible": true,
+      "leverage": 1,
+      "nasdaq_exposure": false,
+      "source": "demo_seed"
+    },
+    "088980": {
+      "ticker": "088980",
+      "market": "KR",
+      "name": "맥쿼리인프라",
+      "sector": "인프라/배당",
+      "price": 11680,
+      "prev_close": 11660.0,
+      "day_pct": 0.17,
+      "div_annual": 760.0,
+      "div_yield": 6.51,
+      "div_months": [
+        2,
+        8
+      ],
+      "div_schedule": {
+        "2": {
+          "amt": 380.0,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "8": {
+          "amt": 380.0,
+          "status": "actual",
+          "ref": "동월추정"
+        }
+      },
+      "div_freq": "반기",
+      "low_52": 10950,
+      "high_52": 12900,
+      "rsi": 49.2,
+      "vol_20": 10.6,
+      "isa_eligible": true,
+      "leverage": 1,
+      "nasdaq_exposure": false,
+      "source": "demo_seed"
+    },
+    "105560": {
+      "ticker": "105560",
+      "market": "KR",
+      "name": "KB금융",
+      "sector": "금융",
+      "price": 91400,
+      "prev_close": 90397.0,
+      "day_pct": 1.11,
+      "div_annual": 3176.0,
+      "div_yield": 3.47,
+      "div_months": [
+        4,
+        5,
+        8,
+        11
+      ],
+      "div_schedule": {
+        "4": {
+          "amt": 794.0,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "5": {
+          "amt": 794.0,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "8": {
+          "amt": 794.0,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "11": {
+          "amt": 794.0,
+          "status": "estimated",
+          "ref": "동월추정"
+        }
+      },
+      "div_freq": "분기",
+      "low_52": 61200,
+      "high_52": 98500,
+      "rsi": 57.4,
+      "vol_20": 23.5,
+      "isa_eligible": true,
+      "leverage": 1,
+      "nasdaq_exposure": false,
+      "source": "demo_seed"
+    },
+    "161510": {
+      "ticker": "161510",
+      "market": "KR",
+      "name": "PLUS 고배당주",
+      "sector": "국내배당 ETF",
+      "price": 14850,
+      "prev_close": 14770.0,
+      "day_pct": 0.54,
+      "div_annual": 780.0,
+      "div_yield": 5.25,
+      "div_months": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "div_schedule": {
+        "1": {
+          "amt": 65.0,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "2": {
+          "amt": 65.0,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "3": {
+          "amt": 65.0,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "4": {
+          "amt": 65.0,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "5": {
+          "amt": 65.0,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "6": {
+          "amt": 65.0,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "7": {
+          "amt": 65.0,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "8": {
+          "amt": 65.0,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "9": {
+          "amt": 65.0,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "10": {
+          "amt": 65.0,
+          "status": "actual",
+          "ref": "동월추정"
+        },
+        "11": {
+          "amt": 65.0,
+          "status": "estimated",
+          "ref": "동월추정"
+        },
+        "12": {
+          "amt": 65.0,
+          "status": "estimated",
+          "ref": "동월추정"
+        }
+      },
+      "div_freq": "월배당",
+      "low_52": 12100,
+      "high_52": 15400,
+      "rsi": 59.0,
+      "vol_20": 12.8,
+      "isa_eligible": true,
+      "leverage": 1,
+      "nasdaq_exposure": false,
+      "source": "demo_seed"
+    },
+    "411060": {
+      "ticker": "411060",
+      "market": "KR",
+      "name": "ACE KRX금현물",
+      "sector": "원자재/금",
+      "price": 17920,
+      "prev_close": 17769.0,
+      "day_pct": 0.85,
+      "div_annual": 0,
+      "div_yield": 0.0,
+      "div_months": [],
+      "div_schedule": {},
+      "div_freq": "무배당",
+      "low_52": 12800,
+      "high_52": 18950,
+      "rsi": 60.5,
+      "vol_20": 14.9,
+      "isa_eligible": true,
+      "leverage": 1,
+      "nasdaq_exposure": false,
+      "source": "demo_seed"
+    }
+  },
+  "sma200_signal": {
+    "as_of": "2026-11-27",
+    "qqq_close": 486.4,
+    "sma200": 502.8,
+    "upper_band": 512.86,
+    "lower_band": 492.74,
+    "dist_sma_pct": -3.26,
+    "dist_upper_pct": -5.16,
+    "dist_lower_pct": -1.29,
+    "zone": "BELOW_LOWER",
+    "above_sma200": false,
+    "streak_days": 8,
+    "history": [
+      {
+        "d": "26.06.12",
+        "c": 492.0,
+        "s": 478.0
+      },
+      {
+        "d": "26.06.13",
+        "c": 493.84,
+        "s": 478.21
+      },
+      {
+        "d": "26.06.14",
+        "c": 495.64,
+        "s": 478.42
+      },
+      {
+        "d": "26.06.16",
+        "c": 497.36,
+        "s": 478.63
+      },
+      {
+        "d": "26.06.17",
+        "c": 498.97,
+        "s": 478.84
+      },
+      {
+        "d": "26.06.19",
+        "c": 500.41,
+        "s": 479.05
+      },
+      {
+        "d": "26.06.20",
+        "c": 501.67,
+        "s": 479.26
+      },
+      {
+        "d": "26.06.22",
+        "c": 502.73,
+        "s": 479.47
+      },
+      {
+        "d": "26.06.23",
+        "c": 503.55,
+        "s": 479.68
+      },
+      {
+        "d": "26.06.24",
+        "c": 504.13,
+        "s": 479.89
+      },
+      {
+        "d": "26.06.26",
+        "c": 504.46,
+        "s": 480.1
+      },
+      {
+        "d": "26.06.27",
+        "c": 504.54,
+        "s": 480.31
+      },
+      {
+        "d": "26.06.29",
+        "c": 504.38,
+        "s": 480.52
+      },
+      {
+        "d": "26.06.30",
+        "c": 504.0,
+        "s": 480.73
+      },
+      {
+        "d": "26.07.02",
+        "c": 503.41,
+        "s": 480.94
+      },
+      {
+        "d": "26.07.03",
+        "c": 502.64,
+        "s": 481.15
+      },
+      {
+        "d": "26.07.04",
+        "c": 501.72,
+        "s": 481.36
+      },
+      {
+        "d": "26.07.06",
+        "c": 500.68,
+        "s": 481.57
+      },
+      {
+        "d": "26.07.07",
+        "c": 499.57,
+        "s": 481.78
+      },
+      {
+        "d": "26.07.09",
+        "c": 498.42,
+        "s": 481.99
+      },
+      {
+        "d": "26.07.10",
+        "c": 497.28,
+        "s": 482.2
+      },
+      {
+        "d": "26.07.12",
+        "c": 496.19,
+        "s": 482.41
+      },
+      {
+        "d": "26.07.13",
+        "c": 495.19,
+        "s": 482.62
+      },
+      {
+        "d": "26.07.14",
+        "c": 494.31,
+        "s": 482.83
+      },
+      {
+        "d": "26.07.16",
+        "c": 493.59,
+        "s": 483.04
+      },
+      {
+        "d": "26.07.17",
+        "c": 493.06,
+        "s": 483.25
+      },
+      {
+        "d": "26.07.19",
+        "c": 492.74,
+        "s": 483.46
+      },
+      {
+        "d": "26.07.20",
+        "c": 492.65,
+        "s": 483.67
+      },
+      {
+        "d": "26.07.22",
+        "c": 492.81,
+        "s": 483.88
+      },
+      {
+        "d": "26.07.23",
+        "c": 493.22,
+        "s": 484.09
+      },
+      {
+        "d": "26.07.24",
+        "c": 493.87,
+        "s": 484.3
+      },
+      {
+        "d": "26.07.26",
+        "c": 494.76,
+        "s": 484.51
+      },
+      {
+        "d": "26.07.27",
+        "c": 495.88,
+        "s": 484.72
+      },
+      {
+        "d": "26.07.29",
+        "c": 497.2,
+        "s": 484.93
+      },
+      {
+        "d": "26.07.30",
+        "c": 498.7,
+        "s": 485.14
+      },
+      {
+        "d": "26.08.01",
+        "c": 500.34,
+        "s": 485.35
+      },
+      {
+        "d": "26.08.02",
+        "c": 502.09,
+        "s": 485.56
+      },
+      {
+        "d": "26.08.03",
+        "c": 503.9,
+        "s": 485.77
+      },
+      {
+        "d": "26.08.05",
+        "c": 505.75,
+        "s": 485.98
+      },
+      {
+        "d": "26.08.06",
+        "c": 507.59,
+        "s": 486.19
+      },
+      {
+        "d": "26.08.08",
+        "c": 509.37,
+        "s": 486.4
+      },
+      {
+        "d": "26.08.09",
+        "c": 511.06,
+        "s": 486.61
+      },
+      {
+        "d": "26.08.11",
+        "c": 512.61,
+        "s": 486.82
+      },
+      {
+        "d": "26.08.12",
+        "c": 514.01,
+        "s": 487.03
+      },
+      {
+        "d": "26.08.13",
+        "c": 515.21,
+        "s": 487.24
+      },
+      {
+        "d": "26.08.15",
+        "c": 516.19,
+        "s": 487.45
+      },
+      {
+        "d": "26.08.16",
+        "c": 516.94,
+        "s": 487.66
+      },
+      {
+        "d": "26.08.18",
+        "c": 517.45,
+        "s": 487.87
+      },
+      {
+        "d": "26.08.19",
+        "c": 517.7,
+        "s": 488.08
+      },
+      {
+        "d": "26.08.21",
+        "c": 517.71,
+        "s": 488.29
+      },
+      {
+        "d": "26.08.22",
+        "c": 517.49,
+        "s": 488.5
+      },
+      {
+        "d": "26.08.23",
+        "c": 517.04,
+        "s": 488.71
+      },
+      {
+        "d": "26.08.25",
+        "c": 516.39,
+        "s": 488.92
+      },
+      {
+        "d": "26.08.26",
+        "c": 515.57,
+        "s": 489.13
+      },
+      {
+        "d": "26.08.28",
+        "c": 514.61,
+        "s": 489.34
+      },
+      {
+        "d": "26.08.29",
+        "c": 513.55,
+        "s": 489.55
+      },
+      {
+        "d": "26.08.31",
+        "c": 512.42,
+        "s": 489.76
+      },
+      {
+        "d": "26.09.01",
+        "c": 511.27,
+        "s": 489.97
+      },
+      {
+        "d": "26.09.02",
+        "c": 510.14,
+        "s": 490.18
+      },
+      {
+        "d": "26.09.04",
+        "c": 509.07,
+        "s": 490.39
+      },
+      {
+        "d": "26.09.05",
+        "c": 508.1,
+        "s": 490.6
+      },
+      {
+        "d": "26.09.07",
+        "c": 507.27,
+        "s": 490.81
+      },
+      {
+        "d": "26.09.08",
+        "c": 506.6,
+        "s": 491.02
+      },
+      {
+        "d": "26.09.10",
+        "c": 506.13,
+        "s": 491.23
+      },
+      {
+        "d": "26.09.11",
+        "c": 505.88,
+        "s": 491.44
+      },
+      {
+        "d": "26.09.12",
+        "c": 505.87,
+        "s": 491.65
+      },
+      {
+        "d": "26.09.14",
+        "c": 506.1,
+        "s": 491.86
+      },
+      {
+        "d": "26.09.15",
+        "c": 506.58,
+        "s": 492.07
+      },
+      {
+        "d": "26.09.17",
+        "c": 507.31,
+        "s": 492.28
+      },
+      {
+        "d": "26.09.18",
+        "c": 508.27,
+        "s": 492.49
+      },
+      {
+        "d": "26.09.20",
+        "c": 509.45,
+        "s": 492.7
+      },
+      {
+        "d": "26.09.21",
+        "c": 510.83,
+        "s": 492.91
+      },
+      {
+        "d": "26.09.22",
+        "c": 512.37,
+        "s": 493.12
+      },
+      {
+        "d": "26.09.24",
+        "c": 514.05,
+        "s": 493.33
+      },
+      {
+        "d": "26.09.25",
+        "c": 515.82,
+        "s": 493.54
+      },
+      {
+        "d": "26.09.27",
+        "c": 517.65,
+        "s": 493.75
+      },
+      {
+        "d": "26.09.28",
+        "c": 519.5,
+        "s": 493.96
+      },
+      {
+        "d": "26.09.30",
+        "c": 521.32,
+        "s": 494.17
+      },
+      {
+        "d": "26.10.01",
+        "c": 523.08,
+        "s": 494.38
+      },
+      {
+        "d": "26.10.02",
+        "c": 524.73,
+        "s": 494.59
+      },
+      {
+        "d": "26.10.04",
+        "c": 526.25,
+        "s": 494.8
+      },
+      {
+        "d": "26.10.05",
+        "c": 527.58,
+        "s": 495.01
+      },
+      {
+        "d": "26.10.07",
+        "c": 528.72,
+        "s": 495.22
+      },
+      {
+        "d": "26.10.08",
+        "c": 529.64,
+        "s": 495.43
+      },
+      {
+        "d": "26.10.10",
+        "c": 530.32,
+        "s": 495.64
+      },
+      {
+        "d": "26.10.11",
+        "c": 517.61,
+        "s": 495.85
+      },
+      {
+        "d": "26.10.12",
+        "c": 515.28,
+        "s": 496.06
+      },
+      {
+        "d": "26.10.14",
+        "c": 513.12,
+        "s": 496.27
+      },
+      {
+        "d": "26.10.15",
+        "c": 511.24,
+        "s": 496.48
+      },
+      {
+        "d": "26.10.17",
+        "c": 509.75,
+        "s": 496.69
+      },
+      {
+        "d": "26.10.18",
+        "c": 508.7,
+        "s": 496.9
+      },
+      {
+        "d": "26.10.20",
+        "c": 508.08,
+        "s": 497.11
+      },
+      {
+        "d": "26.10.21",
+        "c": 507.85,
+        "s": 497.32
+      },
+      {
+        "d": "26.10.22",
+        "c": 507.91,
+        "s": 497.53
+      },
+      {
+        "d": "26.10.24",
+        "c": 508.16,
+        "s": 497.74
+      },
+      {
+        "d": "26.10.25",
+        "c": 508.44,
+        "s": 497.95
+      },
+      {
+        "d": "26.10.27",
+        "c": 508.62,
+        "s": 498.16
+      },
+      {
+        "d": "26.10.28",
+        "c": 508.55,
+        "s": 498.37
+      },
+      {
+        "d": "26.10.30",
+        "c": 508.13,
+        "s": 498.58
+      },
+      {
+        "d": "26.10.31",
+        "c": 507.29,
+        "s": 498.79
+      },
+      {
+        "d": "26.11.02",
+        "c": 506.01,
+        "s": 499.0
+      },
+      {
+        "d": "26.11.03",
+        "c": 504.32,
+        "s": 499.21
+      },
+      {
+        "d": "26.11.04",
+        "c": 502.29,
+        "s": 499.42
+      },
+      {
+        "d": "26.11.06",
+        "c": 500.02,
+        "s": 499.63
+      },
+      {
+        "d": "26.11.07",
+        "c": 497.65,
+        "s": 499.84
+      },
+      {
+        "d": "26.11.09",
+        "c": 495.34,
+        "s": 500.05
+      },
+      {
+        "d": "26.11.10",
+        "c": 493.21,
+        "s": 500.26
+      },
+      {
+        "d": "26.11.12",
+        "c": 491.39,
+        "s": 500.47
+      },
+      {
+        "d": "26.11.13",
+        "c": 489.96,
+        "s": 500.68
+      },
+      {
+        "d": "26.11.14",
+        "c": 488.97,
+        "s": 500.89
+      },
+      {
+        "d": "26.11.16",
+        "c": 488.42,
+        "s": 501.1
+      },
+      {
+        "d": "26.11.17",
+        "c": 488.24,
+        "s": 501.31
+      },
+      {
+        "d": "26.11.19",
+        "c": 488.34,
+        "s": 501.52
+      },
+      {
+        "d": "26.11.20",
+        "c": 488.6,
+        "s": 501.73
+      },
+      {
+        "d": "26.11.22",
+        "c": 488.88,
+        "s": 501.94
+      },
+      {
+        "d": "26.11.23",
+        "c": 489.02,
+        "s": 502.15
+      },
+      {
+        "d": "26.11.24",
+        "c": 488.9,
+        "s": 502.36
+      },
+      {
+        "d": "26.11.26",
+        "c": 488.43,
+        "s": 502.57
+      },
+      {
+        "d": "26.11.27",
+        "c": 487.52,
+        "s": 502.78
+      },
+      {
+        "d": "26.11.27",
+        "c": 486.4,
+        "s": 502.8
+      }
+    ]
+  }
+}

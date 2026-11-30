@@ -1,0 +1,7 @@
+yfinance>=0.2.50
+requests>=2.32.0
+pandas>=2.2.0
+numpy>=1.26.0
+finance-datareader>=0.9.90
+beautifulsoup4>=4.12.0
+lxml>=5.2.0
