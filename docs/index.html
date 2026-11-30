@@ -606,21 +606,46 @@ function loadLS(key, fb) {
 }
 function saveLS(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch {} }
 
+function detectRepo() {
+  if (config.ghOwner && config.ghRepo) return { owner: config.ghOwner, repo: config.ghRepo };
+  try {
+    if (location.hostname.endsWith('.github.io')) {
+      const owner = location.hostname.split('.')[0];
+      const repo = location.pathname.split('/').filter(Boolean)[0];
+      if (owner && repo) return { owner, repo };
+    }
+  } catch {}
+  return null;
+}
+
+async function fetchJsonFresh(relPath) {
+  const repoInfo = detectRepo();
+  const ts = Date.now();
+  if (repoInfo) {
+    try {
+      const rawUrl = `https://raw.githubusercontent.com/${repoInfo.owner}/${repoInfo.repo}/main/docs/${relPath}?t=${ts}`;
+      const r = await fetch(rawUrl, { cache: 'no-store' });
+      if (r.ok) return await r.json();
+    } catch {}
+  }
+  const r2 = await fetch(`./${relPath}?t=${ts}`, { cache: 'no-store' });
+  if (r2.ok) return await r2.json();
+  return null;
+}
+
 async function bootstrap() {
   try {
-    const [dRes, tRes, mRes] = await Promise.allSettled([
-      fetch('./data.json?t=' + Date.now()),
-      fetch('./tickers.json?t=' + Date.now()),
-      fetch('./tickers_master.json?t=' + Date.now())
+    const [dData, tData, mData] = await Promise.all([
+      fetchJsonFresh('data.json').catch(() => null),
+      fetchJsonFresh('tickers.json').catch(() => null),
+      fetchJsonFresh('tickers_master.json').catch(() => null)
     ]);
-    if (dRes.status === 'fulfilled' && dRes.value.ok) marketData = await dRes.value.json();
-    if (tRes.status === 'fulfilled' && tRes.value.ok) {
-      const tj = await tRes.value.json();
-      catalog = [...(tj.kr||[]).map(x => ({...x, market:'KR'})), ...(tj.us||[]).map(x => ({...x, market:'US'}))];
+    if (dData) marketData = dData;
+    if (tData) {
+      catalog = [...(tData.kr||[]).map(x => ({...x, market:'KR'})), ...(tData.us||[]).map(x => ({...x, market:'US'}))];
     }
-    if (mRes.status === 'fulfilled' && mRes.value.ok) {
-      const mj = await mRes.value.json();
-      masterList = mj.items || [];
+    if (mData) {
+      masterList = mData.items || [];
     }
   } catch {}
   if (!masterList.length) {
@@ -684,7 +709,10 @@ function computeHoldings() {
   return holdings.map((h, idx) => {
     const q = lookupQuote(h.ticker);
     const cat = lookupCatalog(h.ticker);
-    const price = q ? Number(q.price) : Number(h.manualPrice || h.avg || 0);
+    const hasLive = Boolean(q && marketData?.mode === 'live');
+    const price = (h.useManualPrice && Number(h.manualPrice) > 0)
+      ? Number(h.manualPrice)
+      : (hasLive ? Number(q.price) : (q ? Number(q.price) : Number(h.manualPrice || h.avg || 0)));
     const dayPct = q ? Number(q.day_pct || 0) : 0;
     const rate = h.market === 'US' ? fx : 1;
     const costKrw = Number(h.qty) * Number(h.avg) * (h.market === 'US' ? baseFx : 1);
@@ -1524,6 +1552,7 @@ function selectMasterItem(ticker, name, market) {
   document.getElementById('fTicker').value = ticker.toUpperCase();
   document.getElementById('fName').value = live?.name || cat?.name || name;
   document.getElementById('fPrice').value = price;
+  document.getElementById('fPrice').dataset.livePrice = live?.price !== undefined ? String(live.price) : '';
   document.getElementById('fDiv').value = div;
   document.getElementById('fDivMonths').value = months.join(',');
   document.getElementById('autoDivFreqBadge').textContent = live?.div_freq || cat?.divFreq || (live ? '동기화됨' : '수집 시 자동');
@@ -1590,6 +1619,7 @@ function openItemModal(kind) {
   document.getElementById('kindSwitchWrap').classList.remove('hidden');
   document.getElementById('deleteBtn').classList.add('hidden');
   document.getElementById('itemForm').reset();
+  document.getElementById('fPrice').dataset.livePrice = '';
   switchModalKind(kind);
   document.getElementById('itemModal').classList.remove('hidden');
 }
@@ -1610,9 +1640,14 @@ function openEditModal(kind, idx) {
   document.getElementById('fQty').value = item.qty || '';
   document.getElementById('fAvg').value = item.avg || '';
   document.getElementById('fIsIsa').checked = item.account === 'ISA';
-  document.getElementById('fPrice').value = q?.price ?? item.manualPrice ?? '';
+  const livePrice = q?.price ?? '';
+  const shownPrice = (item.useManualPrice && item.manualPrice) ? item.manualPrice : (livePrice || item.manualPrice || '');
+  const fPriceEl = document.getElementById('fPrice');
+  fPriceEl.value = shownPrice;
+  fPriceEl.dataset.livePrice = livePrice !== '' ? String(livePrice) : '';
   document.getElementById('fDiv').value = q?.div_annual ?? item.manualDiv ?? '';
   document.getElementById('fDivMonths').value = (q?.div_months || item.divMonths || []).join(',');
+  document.getElementById('autoDivFreqBadge').textContent = (q && marketData?.mode === 'live') ? `실시간 ${q.source || '수집'}` : (q ? '초기값(⚡수집 권장)' : '수동/수집대기');
   document.getElementById('fTarget').value = kind === 'holding' ? (item.target || '') : (item.targetBuy || '');
   document.getElementById('fMemo').value = item.memo || '';
   onMarketChange();
@@ -1627,6 +1662,7 @@ function convertWatchToHolding(wIdx) {
   document.getElementById('fTicker').value = w.ticker;
   document.getElementById('fName').value = w.name;
   document.getElementById('fPrice').value = q?.price ?? w.manualPrice ?? '';
+  document.getElementById('fPrice').dataset.livePrice = q?.price !== undefined ? String(q.price) : '';
   document.getElementById('fAvg').value = q?.price ?? w.manualPrice ?? '';
   document.getElementById('fQty').value = 10;
   document.getElementById('fDiv').value = q?.div_annual ?? w.manualDiv ?? '';
@@ -1642,26 +1678,29 @@ function saveItem(e) {
   const ticker = document.getElementById('fTicker').value.trim().toUpperCase();
   const name = document.getElementById('fName').value.trim();
   const avgVal = Number(document.getElementById('fAvg').value || 0);
-  const priceRaw = document.getElementById('fPrice').value;
+  const fPriceEl = document.getElementById('fPrice');
+  const priceRaw = fPriceEl.value.trim();
+  const liveRef = fPriceEl.dataset.livePrice || '';
   const price = priceRaw !== '' ? Number(priceRaw) : avgVal;
+  const useManualPrice = Boolean(priceRaw !== '' && liveRef !== '' && Math.abs(Number(priceRaw) - Number(liveRef)) > 1e-6);
   const divRaw = document.getElementById('fDiv').value;
   const divVal = divRaw !== '' ? Number(divRaw) : '';
   const divMonths = document.getElementById('fDivMonths').value.split(',').map(x => parseInt(x.trim(), 10)).filter(n => n >= 1 && n <= 12);
   const target = document.getElementById('fTarget').value ? Number(document.getElementById('fTarget').value) : null;
 
   if (kind === 'holding') {
-    const obj = { market, ticker, name, account: document.getElementById('fIsIsa').checked ? 'ISA' : 'GENERAL', qty: Number(document.getElementById('fQty').value), avg: avgVal, manualPrice: price, manualDiv: divVal, divMonths, target };
+    const obj = { market, ticker, name, account: document.getElementById('fIsIsa').checked ? 'ISA' : 'GENERAL', qty: Number(document.getElementById('fQty').value), avg: avgVal, manualPrice: price, useManualPrice, manualDiv: divVal, divMonths, target };
     if (idx >= 0) holdings[idx] = obj; else holdings.push(obj);
     saveLS(STORAGE_KEYS.HOLDINGS, holdings);
     activeTab = 'holdings';
   } else {
-    const obj = { market, ticker, name, manualPrice: price, manualDiv: divVal, divMonths, targetBuy: target, memo: document.getElementById('fMemo').value.trim() };
+    const obj = { market, ticker, name, manualPrice: price, useManualPrice, manualDiv: divVal, divMonths, targetBuy: target, memo: document.getElementById('fMemo').value.trim() };
     if (idx >= 0) watchlist[idx] = obj; else watchlist.push(obj);
     saveLS(STORAGE_KEYS.WATCH, watchlist);
     activeTab = 'watch';
   }
   closeModal('itemModal'); renderAll();
-  showToast(lookupQuote(ticker) ? '저장 완료! 즉시 반영되었습니다.' : '저장 완료! ⚡수집을 누르면 시세·배당이 자동 수집됩니다.');
+  showToast(useManualPrice ? '수동 입력한 현재가로 즉시 반영되었습니다. (⚡수집 시 최신 시세로 갱신)' : (lookupQuote(ticker) ? '저장 완료! 즉시 반영되었습니다.' : '저장 완료! ⚡수집을 누르면 시세·배당이 자동 수집됩니다.'));
 }
 
 function deleteItem() {
@@ -1753,28 +1792,47 @@ async function triggerCollect() {
     return;
   }
   const btn = document.getElementById('refreshBtn');
-  btn.disabled = true; btn.textContent = '⏳ 수집 중...';
+  btn.disabled = true; btn.textContent = '⏳ 준비 중...';
+  const headers = { Authorization: `Bearer ${config.ghPat}`, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' };
   try {
     await syncTrackedTickersToGitHub().catch(() => {});
+    // 실행 전 최신 run ID 기록 (이전 완료 건을 새 완료로 오인 방지)
+    let prevRunId = null;
+    try {
+      const pre = await fetch(`https://api.github.com/repos/${config.ghOwner}/${config.ghRepo}/actions/workflows/update.yml/runs?per_page=1`, { headers }).then(r => r.json());
+      prevRunId = pre?.workflow_runs?.[0]?.id || null;
+    } catch {}
+
     const disp = await fetch(`https://api.github.com/repos/${config.ghOwner}/${config.ghRepo}/actions/workflows/update.yml/dispatches`, {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${config.ghPat}`, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' },
+      method: 'POST', headers,
       body: JSON.stringify({ ref: 'main', inputs: { rebuild_catalog: 'false' } })
     });
     if (!disp.ok) throw new Error('HTTP ' + disp.status);
-    showToast('실시간 시세·도미노 배당 스케줄·200일선 수집을 시작했습니다.');
-    for (let i = 0; i < 24; i++) {
-      await new Promise(r => setTimeout(r, 5000));
-      const runs = await fetch(`https://api.github.com/repos/${config.ghOwner}/${config.ghRepo}/actions/workflows/update.yml/runs?per_page=1`, {
-        headers: { Authorization: `Bearer ${config.ghPat}`, Accept: 'application/vnd.github+json' }
-      }).then(r => r.json());
-      if (runs?.workflow_runs?.[0]?.status === 'completed') {
-        const raw = await fetch(`https://raw.githubusercontent.com/${config.ghOwner}/${config.ghRepo}/main/docs/data.json?t=${Date.now()}`);
-        if (raw.ok) { marketData = await raw.json(); renderAll(); }
-        showToast('✅ 최신 시세·배당·200일선 갱신 완료!');
+    showToast('실시간 시세·배당·200일선 수집을 시작했습니다. (약 30~60초)');
+
+    let finished = false;
+    for (let i = 0; i < 30; i++) {
+      await new Promise(r => setTimeout(r, 4000));
+      const runs = await fetch(`https://api.github.com/repos/${config.ghOwner}/${config.ghRepo}/actions/workflows/update.yml/runs?per_page=3`, { headers }).then(r => r.json());
+      const run = (runs?.workflow_runs || []).find(r => r.id !== prevRunId);
+      if (!run) { btn.textContent = '⏳ 대기 중...'; continue; }
+      if (run.status === 'queued') btn.textContent = '⏳ 대기 중...';
+      else if (run.status === 'in_progress') btn.textContent = '⏳ 수집 중...';
+      else if (run.status === 'completed') {
+        finished = true;
+        const raw = await fetch(`https://raw.githubusercontent.com/${config.ghOwner}/${config.ghRepo}/main/docs/data.json?t=${Date.now()}`, { cache: 'no-store' });
+        if (raw.ok) {
+          marketData = await raw.json();
+          // 최신 실데이터 수신 시 수동 현재가 덮어쓰기 해제
+          holdings.forEach(h => { if (lookupQuote(h.ticker)) h.useManualPrice = false; });
+          saveLS(STORAGE_KEYS.HOLDINGS, holdings);
+          renderAll();
+        }
+        showToast(run.conclusion === 'success' ? '✅ 최신 시세·배당·200일선 갱신 완료!' : `⚠️ 워크플로 종료 (${run.conclusion})`);
         break;
       }
     }
+    if (!finished) showToast('수집이 백그라운드에서 계속 진행 중입니다. 잠시 후 새로고침해 주세요.');
   } catch (e) { showToast('수집 실패: ' + e.message); }
   finally { btn.disabled = false; btn.textContent = '⚡ 수집'; }
 }
