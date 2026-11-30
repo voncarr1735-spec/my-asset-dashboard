@@ -113,13 +113,14 @@
     }
     nav.tabs button.active { background: var(--primary); color: #fff; }
 
-    .alloc-bar { height: 12px; border-radius: 999px; overflow: hidden; display: flex; background: var(--card2); }
-    .pie-wrap { display: flex; align-items: center; gap: 14px; padding: 4px 0; }
-    .pie-box { position: relative; width: 132px; height: 132px; flex-shrink: 0; }
+    .alloc-bar { height: 14px; width: 100%; border-radius: 999px; overflow: hidden; display: flex; gap: 1.5px; background: var(--card2); }
+    .alloc-bar > div { height: 100%; transition: flex-grow 0.25s; }
+    .pie-wrap { display: flex; align-items: center; gap: 12px; padding: 4px 0; width: 100%; }
+    .pie-box { position: relative; width: 124px; height: 124px; flex: 0 0 124px; }
     .pie-center {
       position: absolute; inset: 0; display: flex; flex-direction: column;
       align-items: center; justify-content: center; text-align: center;
-      pointer-events: none; padding: 14px;
+      pointer-events: none; padding: 16px;
     }
     .dot { width: 8px; height: 8px; border-radius: 999px; display: inline-block; flex-shrink: 0; }
 
@@ -136,12 +137,12 @@
 
     /* 도미노 스타일 월별 배당 막대 (확정=진초록, 예상=반투명) */
     .div-months {
-      display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px;
-      align-items: end; height: 124px; padding-top: 18px;
+      display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 3px;
+      align-items: end; height: 126px; padding-top: 20px; width: 100%;
     }
     .dm-col {
       display: flex; flex-direction: column; align-items: center; gap: 4px;
-      cursor: pointer; height: 100%; justify-content: flex-end;
+      cursor: pointer; height: 100%; justify-content: flex-end; min-width: 0;
     }
     .dm-bar {
       width: 100%; min-height: 4px; border-radius: 5px 5px 2px 2px;
@@ -153,8 +154,8 @@
     }
     .dm-col.selected .dm-bar { box-shadow: 0 0 10px rgba(52, 211, 153, 0.55); opacity: 1; }
     .dm-col.selected .dm-lbl { color: var(--green); font-weight: 800; }
-    .dm-lbl { font-size: 10px; color: var(--muted); }
-    .dm-val { font-size: 9px; color: var(--muted); white-space: nowrap; }
+    .dm-lbl { font-size: 10px; color: var(--muted); white-space: nowrap; }
+    .dm-val { font-size: 9px; color: var(--muted); white-space: nowrap; letter-spacing: -0.4px; }
 
     /* 점수 바 */
     .score-track { height: 8px; border-radius: 999px; background: #1e293b; overflow: hidden; margin: 6px 0; }
@@ -596,6 +597,7 @@ let aiHistory = loadLS(STORAGE_KEYS.AI_HISTORY, []);
 let fxOverride = null;
 let activeTab = 'holdings';
 let marketFilter = 'ALL';
+let holdingSort = 'val'; // 기본: 보유금액 높은 순 ('val' | 'ret' | 'day' | 'div')
 let chartType = 'pie';
 let allocGroup = 'stock';
 let aiLoading = false;
@@ -835,57 +837,85 @@ function renderAll() {
   else if (activeTab === 'ai') body.innerHTML = renderAiTab(items, watchItems, sum);
 }
 
+function fmtStockTitle(x) {
+  if (x.market === 'US') {
+    return `<span style="font-weight:800; font-size:15px; letter-spacing:0.2px;">🇺🇸 ${escapeHtml(x.ticker)}</span><span class="muted" style="font-size:11px; max-width:155px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(x.name)}</span>`;
+  }
+  return `<span style="font-weight:800; font-size:14px;">🇰🇷 ${escapeHtml(x.name)}</span><span class="mono muted" style="font-size:11px;">${escapeHtml(x.ticker)}</span>`;
+}
+
 function renderAllocation(items, sum) {
-  let slices = [];
+  let rawSlices = [];
   if (allocGroup === 'market') {
-    slices = [
+    rawSlices = [
       { label:'🇰🇷 국내주식', val: items.filter(x => x.market==='KR').reduce((s,x)=>s+x.valKrw,0), color:'#3b82f6' },
       { label:'🇺🇸 미국주식', val: sum.usStockVal, color:'#34d399' },
       { label:'💵 현금(원/달러)', val: sum.totalCashKrw, color:'#fbbf24' }
     ].filter(s => s.val > 0);
   } else if (allocGroup === 'account') {
-    slices = [
+    rawSlices = [
       { label:'🏦 일반계좌', val: sum.totalAssets - sum.isaTotalKrw, color:'#3b82f6' },
       { label:'🛡️ ISA 계좌', val: sum.isaTotalKrw, color:'#f59e0b' }
     ].filter(s => s.val > 0);
   } else {
-    slices = [
-      ...items.map((x, i) => ({ label:x.name, val:x.valKrw, color:CHART_COLORS[i % CHART_COLORS.length] })),
-      ...(sum.totalCashKrw > 0 ? [{ label:'💵 현금(원/달러)', val:sum.totalCashKrw, color:'#fbbf24' }] : [])
-    ].sort((a, b) => b.val - a.val);
+    rawSlices = [
+      ...items.map((x, i) => ({ label: x.market === 'US' ? x.ticker : x.name, val: x.valKrw, color: CHART_COLORS[i % CHART_COLORS.length] })),
+      ...(sum.totalCashKrw > 0 ? [{ label:'💵 현금', val:sum.totalCashKrw, color:'#fbbf24' }] : [])
+    ].filter(s => s.val > 0).sort((a, b) => b.val - a.val);
   }
+
+  // 상위 6개 + 나머지는 '기타'로 통합해 원그래프·범례 100% 일치
+  let slices = rawSlices;
+  if (rawSlices.length > 6) {
+    const top5 = rawSlices.slice(0, 5);
+    const restVal = rawSlices.slice(5).reduce((s, x) => s + x.val, 0);
+    slices = [...top5, { label: `기타 (${rawSlices.length - 5}종목)`, val: restVal, color: '#64748b' }];
+  }
+  slices = slices.map((s, i) => ({ ...s, color: s.color || CHART_COLORS[i % CHART_COLORS.length] }));
 
   ['stock', 'market', 'account'].forEach(g => document.getElementById('grp-' + g).classList.toggle('active', g === allocGroup));
   ['bar', 'pie'].forEach(c => document.getElementById('cht-' + c).classList.toggle('active', c === chartType));
   document.getElementById('barWrap').classList.toggle('hidden', chartType !== 'bar');
   document.getElementById('pieWrap').classList.toggle('hidden', chartType !== 'pie');
 
-  const total = sum.totalAssets;
+  const total = slices.reduce((s, x) => s + x.val, 0);
   if (chartType === 'bar') {
-    document.getElementById('allocBar').innerHTML = slices.map(s => `<div style="width:${total>0?(s.val/total*100):0}%;background:${s.color};"></div>`).join('');
-    document.getElementById('allocLegendBar').innerHTML = slices.map(s => `<span class="num" style="display:inline-flex;align-items:center;gap:4px;"><span class="dot" style="background:${s.color}"></span>${s.label} ${(total>0?s.val/total*100:0).toFixed(1)}%</span>`).join('');
+    document.getElementById('allocBar').innerHTML = slices.map(s => {
+      const pct = total > 0 ? (s.val / total) * 100 : 0;
+      return `<div style="flex:${Math.max(0.0001, s.val)} 0 0; min-width:${pct >= 0.5 ? '3px' : '0'}; background:${s.color};"></div>`;
+    }).join('');
+    document.getElementById('allocLegendBar').innerHTML = slices.map(s => {
+      const pct = total > 0 ? (s.val / total) * 100 : 0;
+      return `<span class="num" style="display:inline-flex;align-items:center;gap:4px;"><span class="dot" style="background:${s.color}"></span>${escapeHtml(s.label)} ${pct.toFixed(1)}%</span>`;
+    }).join('');
   } else {
     const svg = document.getElementById('pieSvg');
     const r = 44, circ = 2 * Math.PI * r;
     let offset = 0, html = `<circle cx="60" cy="60" r="${r}" fill="none" stroke="#0f172a" stroke-width="18" />`;
     slices.forEach(s => {
       const pct = total > 0 ? (s.val / total) * 100 : 0;
+      if (pct <= 0) return;
       const dash = (pct / 100) * circ;
-      html += `<circle cx="60" cy="60" r="${r}" fill="none" stroke="${s.color}" stroke-width="18" stroke-dasharray="${Math.max(0, dash - 0.8)} ${circ}" stroke-dashoffset="${-offset}" style="cursor:pointer" onmouseenter="setPieCenter('${s.label.replace(/'/g,'')}', '${pct.toFixed(1)}%')" />`;
+      const gap = (slices.length > 1 && dash > 2.5) ? 1.0 : 0;
+      const drawLen = Math.max(0.5, dash - gap);
+      const safeLbl = s.label.replace(/'/g, '').replace(/"/g, '');
+      html += `<circle cx="60" cy="60" r="${r}" fill="none" stroke="${s.color}" stroke-width="18" stroke-linecap="butt" stroke-dasharray="${drawLen.toFixed(2)} ${circ.toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" style="cursor:pointer" onmouseenter="setPieCenter('${safeLbl}', '${pct.toFixed(1)}%')" />`;
       offset += dash;
     });
     svg.innerHTML = html;
     if (slices.length && total > 0) setPieCenter(slices[0].label, ((slices[0].val / total) * 100).toFixed(1) + '%');
-    document.getElementById('allocLegendPie').innerHTML = slices.slice(0, 6).map(s => {
+    else setPieCenter('비중', '-');
+    document.getElementById('allocLegendPie').innerHTML = slices.map(s => {
       const pct = total > 0 ? (s.val / total) * 100 : 0;
-      return `<div class="flex-between num" style="cursor:pointer;" onclick="setPieCenter('${s.label.replace(/'/g,'')}', '${pct.toFixed(1)}%')"><span style="display:inline-flex;align-items:center;gap:6px;min-width:0;"><span class="dot" style="background:${s.color}"></span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${s.label}</span></span><span style="font-weight:700;flex-shrink:0;">${pct.toFixed(1)}%</span></div>`;
+      const safeLbl = s.label.replace(/'/g, '').replace(/"/g, '');
+      return `<div class="flex-between num" style="cursor:pointer; gap:6px;" onclick="setPieCenter('${safeLbl}', '${pct.toFixed(1)}%')"><span style="display:inline-flex;align-items:center;gap:6px;min-width:0;"><span class="dot" style="background:${s.color}"></span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(s.label)}</span></span><span style="font-weight:700;flex-shrink:0;">${pct.toFixed(1)}%</span></div>`;
     }).join('');
   }
 }
 function setPieCenter(lbl, pct) { document.getElementById('pieTop').textContent = lbl; document.getElementById('pieMain').textContent = pct; }
 
 // =========================================================================
-// 탭 1: 보유 (현금 카드 + 종목 리스트)
+// 탭 1: 보유 (현금 카드 + 보유금액순 기본정렬 종목 리스트)
 // =========================================================================
 function renderHoldingsTab(items, sum) {
   const cashPct = sum.totalAssets > 0 ? (sum.totalCashKrw / sum.totalAssets) * 100 : 0;
@@ -909,16 +939,31 @@ function renderHoldingsTab(items, sum) {
     </article>
   `;
 
-  const filtered = marketFilter === 'ALL' ? items : marketFilter === 'ISA' ? items.filter(x => x.account==='ISA') : items.filter(x => x.market===marketFilter);
+  const filtered = (marketFilter === 'ALL' ? [...items] : marketFilter === 'ISA' ? items.filter(x => x.account==='ISA') : items.filter(x => x.market===marketFilter))
+    .sort((a, b) => {
+      if (holdingSort === 'ret') return b.retPct - a.retPct;
+      if (holdingSort === 'day') return b.dayPct - a.dayPct;
+      if (holdingSort === 'div') return b.netDivKrw - a.netDivKrw;
+      return b.valKrw - a.valKrw; // 기본: 보유금액(평가금액) 높은 순
+    });
+
   const subbar = `
-    <div class="flex-between" style="margin-bottom:8px;">
+    <div class="flex-between" style="margin-bottom:8px; flex-wrap:wrap; gap:6px;">
       <div class="seg">
         <button class="${marketFilter==='ALL'?'active':''}" onclick="setMarketFilter('ALL')">전체</button>
         <button class="${marketFilter==='KR'?'active':''}" onclick="setMarketFilter('KR')">🇰🇷 국내</button>
         <button class="${marketFilter==='US'?'active':''}" onclick="setMarketFilter('US')">🇺🇸 미국</button>
         <button class="${marketFilter==='ISA'?'active':''}" onclick="setMarketFilter('ISA')">🛡️ ISA</button>
       </div>
-      <button class="btn btn-sm" onclick="openItemModal('holding')">+ 보유 추가</button>
+      <div class="flex-wrap" style="gap:5px;">
+        <select class="btn btn-sm" onchange="setHoldingSort(this.value)" title="정렬 기준">
+          <option value="val" ${holdingSort==='val'?'selected':''}>보유금액순</option>
+          <option value="ret" ${holdingSort==='ret'?'selected':''}>수익률순</option>
+          <option value="day" ${holdingSort==='day'?'selected':''}>오늘등락순</option>
+          <option value="div" ${holdingSort==='div'?'selected':''}>연배당순</option>
+        </select>
+        <button class="btn btn-sm" onclick="openItemModal('holding')">+ 추가</button>
+      </div>
     </div>`;
 
   return cashCard + subbar + (filtered.length === 0
@@ -932,8 +977,7 @@ function renderHoldingsTab(items, sum) {
           <div class="flex-between" style="align-items:flex-start;">
             <div style="min-width:0;">
               <div class="flex-wrap" style="gap:5px;">
-                <span style="font-weight:800;">${x.market==='US'?'🇺🇸':'🇰🇷'} ${x.name}</span>
-                <span class="mono muted" style="font-size:11px;">${x.ticker}</span>
+                ${fmtStockTitle(x)}
                 ${x.account==='ISA' ? '<span class="badge badge-isa">ISA</span>' : ''}
                 ${!x.isLiveSynced ? '<span class="badge">수집 대기</span>' : ''}
                 <span class="badge num">${w.toFixed(1)}%</span>
@@ -1047,7 +1091,7 @@ function renderDividendTab(items, sum) {
               <div class="flex-between">
                 <div style="min-width:0;">
                   <div class="flex-wrap" style="gap:5px;">
-                    <span style="font-weight:800;">${x.market==='US'?'🇺🇸':'🇰🇷'} ${x.name}</span>
+                    ${fmtStockTitle(x)}
                     ${x.account==='ISA' ? '<span class="badge badge-isa">ISA</span>' : ''}
                     ${stBadge}
                     <span class="badge">${taxLbl}</span>
@@ -1076,7 +1120,7 @@ function renderWatchTab(watchItems) {
       <article class="item-card" style="${isNear?'border-color:var(--green);':''}">
         <div class="flex-between" style="align-items:flex-start;" onclick="openEditModal('watch', ${w.idx})">
           <div style="min-width:0;">
-            <div class="flex-wrap" style="gap:5px;"><span style="font-weight:800;">${w.market==='US'?'🇺🇸':'🇰🇷'} ${w.name}</span><span class="mono muted" style="font-size:11px;">${w.ticker}</span>${isNear?'<span class="badge badge-green">🎯 목표가 근접</span>':''}</div>
+            <div class="flex-wrap" style="gap:5px;">${fmtStockTitle(w)}${isNear?'<span class="badge badge-green">🎯 목표가 근접</span>':''}</div>
             <div class="muted num" style="font-size:12px; margin-top:3px;">목표 매수가 ${tStr} ${w.gapPct!==null?`(괴리 ${fmtSignedPct(w.gapPct)})`:''} · 배당 ${w.divYield.toFixed(2)}%</div>
           </div>
           <div style="text-align:right; flex-shrink:0;"><div class="num" style="font-weight:800;">${pStr}</div><div class="num ${pnlCls(w.dayPct)}" style="font-size:12px; font-weight:700;">${fmtSignedPct(w.dayPct)}</div></div>
@@ -1284,34 +1328,36 @@ function computeQuantitativeScores(items, watchItems, sum) {
   const fx50 = (sum.totalUsdExposureKrw / fx) * 50;
   const fx100 = (sum.totalUsdExposureKrw / fx) * 100;
 
-  // 1) 집중도 및 자산 배분 점수 (0~100)
-  let s1 = 92;
-  if (top1Pct > 40) s1 -= 22; else if (top1Pct > 30) s1 -= 10;
-  if (items.length < 3) s1 -= 15;
-  if (sum.nasdaqEffPct > 90) s1 -= 14; else if (sum.nasdaqEffPct > 65) s1 -= 6;
-  if (isaPct >= 20) s1 += 4;
-  s1 = Math.max(40, Math.min(98, Math.round(s1)));
+  // 1) 집중도 및 자산 배분 점수 (개인 투자자 실전 기준, 0~100)
+  let s1 = 88;
+  if (top1Pct > 50) s1 -= 16; else if (top1Pct > 38) s1 -= 8; else if (top1Pct <= 28) s1 += 4;
+  if (items.length < 3) s1 -= 10; else if (items.length >= 5) s1 += 3;
+  if (sum.nasdaqEffPct > 110) s1 -= 10; else if (sum.nasdaqEffPct > 80) s1 -= 4;
+  if (isaPct >= 15) s1 += 5;
+  s1 = Math.max(55, Math.min(98, Math.round(s1)));
 
   // 2) 성장 관련 점수 (0~100)
-  let s2 = 76;
-  if (growthPct >= 35 && growthPct <= 75) s2 += 12;
-  else if (growthPct < 20) s2 -= 12;
-  if (sum.stockRet > 5) s2 += 6;
-  else if (sum.stockRet < -5) s2 -= 6;
-  s2 = Math.max(40, Math.min(98, Math.round(s2)));
+  let s2 = 80;
+  if (growthPct >= 30 && growthPct <= 75) s2 += 10;
+  else if (growthPct < 15) s2 -= 10;
+  if (sum.stockRet > 5) s2 += 5;
+  else if (sum.stockRet < -10) s2 -= 5;
+  s2 = Math.max(55, Math.min(98, Math.round(s2)));
 
   // 3) 환율 관련 점수 (0~100)
-  let s3 = 90;
-  if (usdPct > 80 || usdPct < 15) s3 -= 18;
-  else if (usdPct > 68 || usdPct < 25) s3 -= 8;
-  s3 = Math.max(45, Math.min(96, Math.round(s3)));
+  let s3 = 88;
+  if (usdPct > 85 || usdPct < 10) s3 -= 14;
+  else if (usdPct > 72 || usdPct < 20) s3 -= 6;
+  else if (usdPct >= 35 && usdPct <= 65) s3 += 5;
+  s3 = Math.max(55, Math.min(97, Math.round(s3)));
 
-  // 4) 변동성 대응 및 안정성 점수 (0~100)
+  // 4) 변동성 대응 및 안정성 점수 (0~100 — 바벨 완충력 반영)
   let s4 = 84;
-  if (sum.weightedVol > 32) s4 -= 18; else if (sum.weightedVol > 24) s4 -= 8; else s4 += 5;
-  if (cashPct >= 8 && cashPct <= 25) s4 += 7; else if (cashPct < 3) s4 -= 8;
-  if (sum.divYield >= 2.0) s4 += 4;
-  s4 = Math.max(40, Math.min(98, Math.round(s4)));
+  if (sum.weightedVol > 42) s4 -= 12; else if (sum.weightedVol > 30) s4 -= 5; else s4 += 5;
+  if (cashPct >= 8 && cashPct <= 30) s4 += 7; else if (cashPct >= 4) s4 += 3; else s4 -= 6;
+  if (defPct >= 25) s4 += 4;
+  if (sum.divYield >= 1.8) s4 += 3;
+  s4 = Math.max(55, Math.min(98, Math.round(s4)));
 
   const total = Math.round((s1 + s2 + s3 + s4) / 4);
   const grade = total >= 90 ? 'A+' : total >= 85 ? 'A' : total >= 80 ? 'A-' : total >= 75 ? 'B+' : total >= 70 ? 'B' : 'C+';
@@ -1386,6 +1432,19 @@ function renderAiTab(items, watchItems, sum) {
         </div>
       ` : ''}
 
+      <!-- 채점 기준 투명 안내 -->
+      <details class="subbox" style="margin-top:10px;">
+        <summary style="cursor:pointer; font-size:11px; font-weight:700;" class="muted">📏 AI 채점 기준 보기 (한국 개인 투자자 실전 기준)</summary>
+        <div class="muted" style="margin-top:6px; font-size:11px; line-height:1.55;">
+          • <b>90~100 (A+)</b>: 분산·성장·환율·방어 균형이 모두 매우 우수<br/>
+          • <b>80~89 (A/A-)</b>: 구조가 탄탄하고 강점이 뚜렷함 (소폭 보완 여지)<br/>
+          • <b>70~79 (B+/B)</b>: 개인 투자자 평균~양호 수준 (특정 리스크 점검 권장)<br/>
+          • <b>60~69 (C+)</b>: 편중·환율·변동성 중 1~2개 영역 보완 필요<br/>
+          • <b>60 미만</b>: 단일 종목 올인·현금 0%·무방비 고레버리지 등 구조적 위험 시에만 부여<br/>
+          ※ 장기 성장 + ISA 절세 배당 + 200일선 SGOV 방어 바벨 전략 맥락을 반영해 채점합니다.
+        </div>
+      </details>
+
       <!-- 분석 점수 기록 히스토리 -->
       <div style="margin-top:12px; padding-top:10px; border-top:1px solid var(--border);">
         <div class="flex-between" style="margin-bottom:6px;">
@@ -1436,8 +1495,21 @@ async function runHydrogenAnalysis() {
     holdings: items.map(x => ({ name:x.name, ticker:x.ticker, market:x.market, account:x.account, weight_pct:+(x.valKrw/Math.max(1,sum.totalAssets)*100).toFixed(1), ret_pct:+x.retPct.toFixed(1), div_yield:+x.divYield.toFixed(2), vol20:x.vol20 }))
   };
 
-  const prompt = `당신은 한국 개인 투자자 포트폴리오 시니어 애널리스트입니다. 아래 JSON 데이터를 분석해 반드시 지정된 JSON 스키마로만 응답하세요.
-4개 항목(allocation=집중도 및 자산 배분, growth=성장 관련 진단, fx=환율 관련 진단, stability=변동성 대응 및 안정성) 각각 0~100 정수로 엄정 채점하고, 구체적 수치를 인용한 한국어 코멘트(2~3문장)와 실행 제안 3개를 작성하세요.
+  const prompt = `당신은 한국 개인 투자자의 금융자산을 진단하는 실전 포트폴리오 애널리스트입니다. 아래 JSON 데이터를 분석해 반드시 지정된 JSON 스키마로만 응답하세요.
+
+[투자자 전략 맥락 — 반드시 반영할 것]
+- 장기 자산 증식(미국 지수·성장·일부 레버리지) + ISA 절세 배당 ETF + QQQ 200일선 ±2% 전술 방어(하락장 SGOV 대기) + 현금 완충을 병행하는 개인 투자자입니다.
+- 레버리지 ETF(QLD 등)가 일부 포함되어 있더라도 현금·SGOV·ISA 배당 ETF로 바벨 완충 구조가 갖춰져 있다면 그 의도와 균형을 정당하게 평가하세요.
+
+[채점 스케일 (한국 개인 투자자 실전 기준 — 과도한 감점 금지)]
+- 90~100: 매우 우수 (분산·목적 적합성 최상)
+- 80~89: 양호 (뚜렷한 강점 존재, 소폭 보완 여지)
+- 70~79: 보통~양호 (일반적인 합리적 개인 포트폴리오 수준)
+- 60~69: 보완 필요 (명확한 편중 또는 방어 취약점 존재)
+- 60 미만: 단일 종목 올인, 현금 0%, 무방비 고레버리지 등 극단적 위험 상황에서만 부여
+- total은 4개 항목 점수의 평균(반올림)과 일치시키세요.
+
+4개 항목(allocation=집중도 및 자산 배분, growth=성장 관련 진단, fx=환율 관련 진단, stability=변동성 대응 및 안정성) 각각 위 스케일에 맞춰 채점하고, 구체적 수치를 인용한 한국어 코멘트(2~3문장)와 실행 제안 3개를 작성하세요.
 데이터: ${JSON.stringify(payload)}`;
 
   try {
@@ -1840,6 +1912,7 @@ async function triggerCollect() {
 // 유틸
 function setTab(t) { activeTab = t; renderAll(); }
 function setMarketFilter(m) { marketFilter = m; renderAll(); }
+function setHoldingSort(s) { holdingSort = s; renderAll(); }
 function setChartType(c) { chartType = c; renderAll(); }
 function setAllocGroup(g) { allocGroup = g; renderAll(); }
 function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
