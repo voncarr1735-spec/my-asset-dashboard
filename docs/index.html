@@ -349,7 +349,8 @@
       <span class="muted">🔒 자산·현금·ISA 데이터는 내 기기(localStorage)에만 저장</span>
       <div class="flex-wrap" style="gap:6px;">
         <button class="btn btn-sm" onclick="exportPortfolio()">백업</button>
-        <button class="btn btn-sm" onclick="triggerImport()">복원</button>
+        <button class="btn btn-sm" onclick="triggerImport()">파일복원</button>
+        <button class="btn btn-sm" onclick="openPasteModal()">📋 붙여넣기</button>
         <input id="importFile" type="file" accept=".json" class="hidden" onchange="importPortfolio(event)" />
       </div>
     </div>
@@ -550,6 +551,27 @@
       <div class="flex-wrap">
         <button class="btn" onclick="closeModal('settingsModal')">닫기</button>
         <button class="btn btn-primary" onclick="saveSettings()">저장</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 텍스트 붙여넣기 복원 모달 (PC <-> 폰 초간편 이동) -->
+<div id="pasteModal" class="modal-bg hidden">
+  <div class="modal">
+    <div class="flex-between" style="padding-bottom:10px; border-bottom:1px solid var(--border); margin-bottom:10px;">
+      <h2 style="font-size:15px; font-weight:800;">📋 텍스트로 복원 / 병합 (PC ↔ 폰)</h2>
+      <button class="btn btn-sm" onclick="closeModal('pasteModal')">✕</button>
+    </div>
+    <div class="field">
+      <label>백업 또는 병합 JSON 텍스트를 그대로 붙여넣으세요</label>
+      <textarea id="pasteJsonInput" rows="7" placeholder='{"merge":true, ...}' style="width:100%; background:var(--card2); border:1px solid var(--border); border-radius:10px; padding:8px; font-size:12px; color:var(--text); font-family:monospace;"></textarea>
+    </div>
+    <div class="flex-between">
+      <button class="btn btn-sm" onclick="copyPortfolioText()">내 현재 데이터 복사</button>
+      <div class="flex-wrap">
+        <button class="btn" onclick="closeModal('pasteModal')">취소</button>
+        <button class="btn btn-primary" onclick="applyPastedJson()">적용하기</button>
       </div>
     </div>
   </div>
@@ -2100,33 +2122,62 @@ function exportPortfolio() {
   showToast('포트폴리오·현금·AI 기록 백업 완료');
 }
 function triggerImport() { document.getElementById('importFile').click(); }
+function applyPortfolioJsonObject(j) {
+  if (j.merge && Array.isArray(j.holdings)) {
+    const replaceSet = new Set(j.replaceAccounts || []);
+    const kept = replaceSet.size ? holdings.filter(h => !replaceSet.has(h.account || 'GENERAL')) : [...holdings];
+    holdings = [...kept, ...j.holdings];
+    saveLS(STORAGE_KEYS.HOLDINGS, holdings);
+    if (j.cash) { cash = { ...cash, ...j.cash }; saveLS(STORAGE_KEYS.CASH, cash); }
+    renderAll();
+    showToast(`기존 계좌를 유지한 채 ${j.holdings.length}개 종목을 병합 반영했습니다!`);
+    return;
+  }
+  if (j.holdings) { holdings = j.holdings; saveLS(STORAGE_KEYS.HOLDINGS, holdings); }
+  if (j.watchlist) { watchlist = j.watchlist; saveLS(STORAGE_KEYS.WATCH, watchlist); }
+  if (j.cash) { cash = { ...DEFAULT_CASH, ...j.cash }; saveLS(STORAGE_KEYS.CASH, cash); }
+  if (j.smaState) { smaState = { ...DEFAULT_SMA_STATE, ...j.smaState }; saveLS(STORAGE_KEYS.SMA_STATE, smaState); }
+  if (j.aiHistory) { aiHistory = j.aiHistory; saveLS(STORAGE_KEYS.AI_HISTORY, aiHistory); }
+  renderAll(); showToast('백업 데이터를 복원했습니다.');
+}
+
 function importPortfolio(ev) {
   const f = ev.target.files?.[0]; if (!f) return;
   const r = new FileReader();
   r.onload = () => {
-    try {
-      const j = JSON.parse(r.result);
-      if (j.merge && Array.isArray(j.holdings)) {
-        // 병합 복원: 기존 일반/ISA 계좌는 그대로 유지하고 지정 계좌(예: PENSION/IRP)만 안전하게 반영
-        const replaceSet = new Set(j.replaceAccounts || []);
-        const kept = replaceSet.size ? holdings.filter(h => !replaceSet.has(h.account || 'GENERAL')) : [...holdings];
-        holdings = [...kept, ...j.holdings];
-        saveLS(STORAGE_KEYS.HOLDINGS, holdings);
-        if (j.cash) { cash = { ...cash, ...j.cash }; saveLS(STORAGE_KEYS.CASH, cash); }
-        renderAll();
-        showToast(`기존 계좌를 유지한 채 ${j.holdings.length}개 종목을 병합 반영했습니다!`);
-        return;
-      }
-      if (j.holdings) { holdings = j.holdings; saveLS(STORAGE_KEYS.HOLDINGS, holdings); }
-      if (j.watchlist) { watchlist = j.watchlist; saveLS(STORAGE_KEYS.WATCH, watchlist); }
-      if (j.cash) { cash = { ...DEFAULT_CASH, ...j.cash }; saveLS(STORAGE_KEYS.CASH, cash); }
-      if (j.smaState) { smaState = { ...DEFAULT_SMA_STATE, ...j.smaState }; saveLS(STORAGE_KEYS.SMA_STATE, smaState); }
-      if (j.aiHistory) { aiHistory = j.aiHistory; saveLS(STORAGE_KEYS.AI_HISTORY, aiHistory); }
-      renderAll(); showToast('백업 데이터를 복원했습니다.');
-    } catch { showToast('올바른 백업 JSON 파일이 아닙니다.'); }
+    try { applyPortfolioJsonObject(JSON.parse(r.result)); }
+    catch { showToast('올바른 백업 JSON 파일이 아닙니다.'); }
   };
   r.readAsText(f);
   ev.target.value = '';
+}
+
+function openPasteModal() {
+  document.getElementById('pasteJsonInput').value = '';
+  document.getElementById('pasteModal').classList.remove('hidden');
+}
+
+function applyPastedJson() {
+  const raw = document.getElementById('pasteJsonInput').value.trim();
+  if (!raw) { showToast('JSON 텍스트를 붙여넣어 주세요.'); return; }
+  try {
+    applyPortfolioJsonObject(JSON.parse(raw));
+    closeModal('pasteModal');
+  } catch {
+    showToast('올바른 JSON 형식이 아닙니다. 전체를 빠짐없이 복사했는지 확인해 주세요.');
+  }
+}
+
+async function copyPortfolioText() {
+  const txt = JSON.stringify({ holdings, watchlist, cash, smaState, divOpt, aiHistory });
+  try {
+    await navigator.clipboard.writeText(txt);
+    showToast('내 전체 포트폴리오 JSON을 클립보드에 복사했습니다!');
+  } catch {
+    document.getElementById('pasteJsonInput').value = txt;
+    document.getElementById('pasteJsonInput').select();
+    showToast('입력창에 JSON을 표시했습니다. 전체 선택 후 복사하세요.');
+  }
 }
 function escapeHtml(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
 let toastTimer;
