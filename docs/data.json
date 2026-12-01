@@ -1,13 +1,61 @@
 {
   "schema_version": 2,
   "mode": "live",
-  "updated_kst": "2026-12-01 23:46 KST",
+  "updated_kst": "2026-12-01 23:47 KST",
   "fx": {
     "usd_krw": 1330.89,
     "source": "Frankfurter(ECB)",
     "date": "2026-11-30"
   },
   "quotes": {
+    "360750": {
+      "ticker": "360750",
+      "market": "KR",
+      "name": "TIGER 미국S&P500",
+      "sector": "미국지수 ETF",
+      "price": 24130.0,
+      "prev_close": 24185.0,
+      "day_pct": -0.23,
+      "div_annual": 253.0,
+      "div_yield": 1.05,
+      "div_months": [
+        1,
+        4,
+        7,
+        10
+      ],
+      "div_schedule": {
+        "1": {
+          "amt": 65.0,
+          "status": "actual",
+          "ref": "2026.01"
+        },
+        "4": {
+          "amt": 62.0,
+          "status": "actual",
+          "ref": "2026.04"
+        },
+        "7": {
+          "amt": 66.0,
+          "status": "actual",
+          "ref": "2026.07"
+        },
+        "10": {
+          "amt": 60.0,
+          "status": "actual",
+          "ref": "2026.10"
+        }
+      },
+      "div_freq": "분기",
+      "low_52": 23585.0,
+      "high_52": 28875.0,
+      "rsi": 41.4,
+      "vol_20": 22.1,
+      "isa_eligible": true,
+      "leverage": 1,
+      "nasdaq_exposure": false,
+      "source": "yfinance(360750.KS)"
+    },
     "SGOV": {
       "ticker": "SGOV",
       "market": "US",
@@ -151,9 +199,9 @@
       "market": "US",
       "name": "ProShares UltraPro QQQ (3배)",
       "sector": "레버리지 ETF",
-      "price": 51.44,
+      "price": 51.4,
       "prev_close": 50.37,
-      "day_pct": 2.13,
+      "day_pct": 2.04,
       "div_annual": 0.485,
       "div_yield": 0.94,
       "div_months": [
@@ -187,12 +235,60 @@
       "div_freq": "분기",
       "low_52": 37.89,
       "high_52": 87.22,
-      "rsi": 44.3,
+      "rsi": 44.2,
       "vol_20": 138.8,
       "isa_eligible": false,
       "leverage": 3,
       "nasdaq_exposure": true,
       "source": "yfinance(TQQQ)"
+    },
+    "QQQ": {
+      "ticker": "QQQ",
+      "market": "US",
+      "name": "Invesco QQQ Trust (나스닥100)",
+      "sector": "미국지수 ETF",
+      "price": 662.28,
+      "prev_close": 658.15,
+      "day_pct": 0.63,
+      "div_annual": 3.091,
+      "div_yield": 0.47,
+      "div_months": [
+        3,
+        6,
+        9,
+        12
+      ],
+      "div_schedule": {
+        "3": {
+          "amt": 0.733,
+          "status": "actual",
+          "ref": "2026.03"
+        },
+        "6": {
+          "amt": 0.813,
+          "status": "actual",
+          "ref": "2026.06"
+        },
+        "9": {
+          "amt": 0.751,
+          "status": "actual",
+          "ref": "2026.09"
+        },
+        "12": {
+          "amt": 0.794,
+          "status": "estimated",
+          "ref": "2025.12"
+        }
+      },
+      "div_freq": "분기",
+      "low_52": 558.28,
+      "high_52": 759.66,
+      "rsi": 47.4,
+      "vol_20": 47.9,
+      "isa_eligible": false,
+      "leverage": 1,
+      "nasdaq_exposure": true,
+      "source": "yfinance(QQQ)"
     },
     "005930": {
       "ticker": "005930",
@@ -247,9 +343,9 @@
       "market": "US",
       "name": "SPDR Portfolio S&P 500 (구 SPLG)",
       "sector": "미국지수 ETF",
-      "price": 86.68,
+      "price": 86.64,
       "prev_close": 86.15,
-      "day_pct": 0.62,
+      "day_pct": 0.57,
       "div_annual": 0.91,
       "div_yield": 1.05,
       "div_months": [
@@ -283,108 +379,12 @@
       "div_freq": "분기",
       "low_52": 74.38,
       "high_52": 91.72,
-      "rsi": 48.5,
-      "vol_20": 31.8,
+      "rsi": 48.4,
+      "vol_20": 31.7,
       "isa_eligible": false,
       "leverage": 1,
       "nasdaq_exposure": false,
       "source": "yfinance(SPYM)"
-    },
-    "360750": {
-      "ticker": "360750",
-      "market": "KR",
-      "name": "TIGER 미국S&P500",
-      "sector": "미국지수 ETF",
-      "price": 24130.0,
-      "prev_close": 24185.0,
-      "day_pct": -0.23,
-      "div_annual": 253.0,
-      "div_yield": 1.05,
-      "div_months": [
-        1,
-        4,
-        7,
-        10
-      ],
-      "div_schedule": {
-        "1": {
-          "amt": 65.0,
-          "status": "actual",
-          "ref": "2026.01"
-        },
-        "4": {
-          "amt": 62.0,
-          "status": "actual",
-          "ref": "2026.04"
-        },
-        "7": {
-          "amt": 66.0,
-          "status": "actual",
-          "ref": "2026.07"
-        },
-        "10": {
-          "amt": 60.0,
-          "status": "actual",
-          "ref": "2026.10"
-        }
-      },
-      "div_freq": "분기",
-      "low_52": 23585.0,
-      "high_52": 28875.0,
-      "rsi": 41.4,
-      "vol_20": 22.1,
-      "isa_eligible": true,
-      "leverage": 1,
-      "nasdaq_exposure": false,
-      "source": "yfinance(360750.KS)"
-    },
-    "QLD": {
-      "ticker": "QLD",
-      "market": "US",
-      "name": "ProShares Ultra QQQ (2배)",
-      "sector": "레버리지 ETF",
-      "price": 74.32,
-      "prev_close": 73.35,
-      "day_pct": 1.33,
-      "div_annual": 0.124,
-      "div_yield": 0.17,
-      "div_months": [
-        3,
-        6,
-        9,
-        12
-      ],
-      "div_schedule": {
-        "3": {
-          "amt": 0.013,
-          "status": "actual",
-          "ref": "2026.03"
-        },
-        "6": {
-          "amt": 0.061,
-          "status": "actual",
-          "ref": "2026.06"
-        },
-        "9": {
-          "amt": 0.027,
-          "status": "actual",
-          "ref": "2026.09"
-        },
-        "12": {
-          "amt": 0.023,
-          "status": "estimated",
-          "ref": "2025.12"
-        }
-      },
-      "div_freq": "분기",
-      "low_52": 57.16,
-      "high_52": 100.77,
-      "rsi": 45.8,
-      "vol_20": 93.2,
-      "isa_eligible": false,
-      "leverage": 2,
-      "nasdaq_exposure": true,
-      "source": "yfinance(QLD)"
     },
     "133690": {
       "ticker": "133690",
@@ -433,408 +433,6 @@
       "leverage": 1,
       "nasdaq_exposure": true,
       "source": "yfinance(133690.KS)"
-    },
-    "446720": {
-      "ticker": "446720",
-      "market": "KR",
-      "name": "SOL 미국배당다우존스",
-      "sector": "배당 ETF",
-      "price": 13605.0,
-      "prev_close": 13695.0,
-      "day_pct": -0.66,
-      "div_annual": 397.0,
-      "div_yield": 2.92,
-      "div_months": [
-        1,
-        2,
-        3,
-        4,
-        5,
-        6,
-        7,
-        8,
-        9,
-        10,
-        11,
-        12
-      ],
-      "div_schedule": {
-        "1": {
-          "amt": 30.0,
-          "status": "actual",
-          "ref": "2026.01"
-        },
-        "2": {
-          "amt": 35.0,
-          "status": "actual",
-          "ref": "2026.02"
-        },
-        "3": {
-          "amt": 33.0,
-          "status": "actual",
-          "ref": "2026.03"
-        },
-        "4": {
-          "amt": 30.0,
-          "status": "actual",
-          "ref": "2026.04"
-        },
-        "5": {
-          "amt": 33.0,
-          "status": "actual",
-          "ref": "2026.05"
-        },
-        "6": {
-          "amt": 42.0,
-          "status": "actual",
-          "ref": "2026.06"
-        },
-        "7": {
-          "amt": 35.0,
-          "status": "actual",
-          "ref": "2026.07"
-        },
-        "8": {
-          "amt": 27.0,
-          "status": "actual",
-          "ref": "2026.08"
-        },
-        "9": {
-          "amt": 37.0,
-          "status": "actual",
-          "ref": "2026.09"
-        },
-        "10": {
-          "amt": 32.0,
-          "status": "actual",
-          "ref": "2026.10"
-        },
-        "11": {
-          "amt": 26.0,
-          "status": "actual",
-          "ref": "2026.11"
-        },
-        "12": {
-          "amt": 37.0,
-          "status": "estimated",
-          "ref": "2025.12"
-        }
-      },
-      "div_freq": "월배당",
-      "low_52": 11485.0,
-      "high_52": 14565.0,
-      "rsi": 49.1,
-      "vol_20": 15.9,
-      "isa_eligible": true,
-      "leverage": 1,
-      "nasdaq_exposure": false,
-      "source": "yfinance(446720.KS)"
-    },
-    "161510": {
-      "ticker": "161510",
-      "market": "KR",
-      "name": "PLUS 고배당주",
-      "sector": "국내배당 ETF",
-      "price": 21640.0,
-      "prev_close": 21540.0,
-      "day_pct": 0.46,
-      "div_annual": 1109.0,
-      "div_yield": 5.12,
-      "div_months": [
-        1,
-        2,
-        3,
-        4,
-        5,
-        6,
-        7,
-        8,
-        9,
-        10,
-        11,
-        12
-      ],
-      "div_schedule": {
-        "1": {
-          "amt": 86.0,
-          "status": "actual",
-          "ref": "2026.01"
-        },
-        "2": {
-          "amt": 86.0,
-          "status": "actual",
-          "ref": "2026.02"
-        },
-        "3": {
-          "amt": 86.0,
-          "status": "actual",
-          "ref": "2026.03"
-        },
-        "4": {
-          "amt": 86.0,
-          "status": "actual",
-          "ref": "2026.04"
-        },
-        "5": {
-          "amt": 86.0,
-          "status": "actual",
-          "ref": "2026.05"
-        },
-        "6": {
-          "amt": 86.0,
-          "status": "actual",
-          "ref": "2026.06"
-        },
-        "7": {
-          "amt": 103.0,
-          "status": "actual",
-          "ref": "2026.07"
-        },
-        "8": {
-          "amt": 103.0,
-          "status": "actual",
-          "ref": "2026.08"
-        },
-        "9": {
-          "amt": 103.0,
-          "status": "actual",
-          "ref": "2026.09"
-        },
-        "10": {
-          "amt": 103.0,
-          "status": "actual",
-          "ref": "2026.10"
-        },
-        "11": {
-          "amt": 103.0,
-          "status": "actual",
-          "ref": "2026.11"
-        },
-        "12": {
-          "amt": 78.0,
-          "status": "estimated",
-          "ref": "2025.12"
-        }
-      },
-      "div_freq": "월배당",
-      "low_52": 20300.0,
-      "high_52": 29620.0,
-      "rsi": 47.6,
-      "vol_20": 25.6,
-      "isa_eligible": true,
-      "leverage": 1,
-      "nasdaq_exposure": false,
-      "source": "yfinance(161510.KS)"
-    },
-    "105560": {
-      "ticker": "105560",
-      "market": "KR",
-      "name": "KB금융",
-      "sector": "금융",
-      "price": 150100.0,
-      "prev_close": 145400.0,
-      "day_pct": 3.23,
-      "div_annual": 5070.0,
-      "div_yield": 3.38,
-      "div_months": [
-        2,
-        5,
-        8,
-        11
-      ],
-      "div_schedule": {
-        "2": {
-          "amt": 1605.0,
-          "status": "actual",
-          "ref": "2026.02"
-        },
-        "5": {
-          "amt": 1143.0,
-          "status": "actual",
-          "ref": "2026.05"
-        },
-        "8": {
-          "amt": 1155.0,
-          "status": "actual",
-          "ref": "2026.08"
-        },
-        "11": {
-          "amt": 1167.0,
-          "status": "actual",
-          "ref": "2026.11"
-        }
-      },
-      "div_freq": "분기",
-      "low_52": 120300.0,
-      "high_52": 186200.0,
-      "rsi": 46.7,
-      "vol_20": 44.5,
-      "isa_eligible": true,
-      "leverage": 1,
-      "nasdaq_exposure": false,
-      "source": "yfinance(105560.KS)"
-    },
-    "088980": {
-      "ticker": "088980",
-      "market": "KR",
-      "name": "맥쿼리인프라",
-      "sector": "인프라/배당",
-      "price": 9720.0,
-      "prev_close": 9630.0,
-      "day_pct": 0.93,
-      "div_annual": 730.0,
-      "div_yield": 7.51,
-      "div_months": [
-        6,
-        12
-      ],
-      "div_schedule": {
-        "6": {
-          "amt": 350.0,
-          "status": "actual",
-          "ref": "2026.06"
-        },
-        "12": {
-          "amt": 380.0,
-          "status": "estimated",
-          "ref": "2025.12"
-        }
-      },
-      "div_freq": "반기",
-      "low_52": 9430.0,
-      "high_52": 11830.0,
-      "rsi": 52.8,
-      "vol_20": 12.0,
-      "isa_eligible": true,
-      "leverage": 1,
-      "nasdaq_exposure": false,
-      "source": "yfinance(088980.KS)"
-    },
-    "491620": {
-      "ticker": "491620",
-      "market": "KR",
-      "name": "RISE 미국테크100데일리고정커버드콜",
-      "sector": "국내ETF",
-      "price": 8880.0,
-      "prev_close": 8900.0,
-      "day_pct": -0.22,
-      "div_annual": 2162.0,
-      "div_yield": 24.35,
-      "div_months": [
-        1,
-        2,
-        3,
-        4,
-        5,
-        6,
-        7,
-        8,
-        9,
-        10,
-        11,
-        12
-      ],
-      "div_schedule": {
-        "1": {
-          "amt": 137.0,
-          "status": "actual",
-          "ref": "2026.01"
-        },
-        "2": {
-          "amt": 126.0,
-          "status": "actual",
-          "ref": "2026.02"
-        },
-        "3": {
-          "amt": 160.0,
-          "status": "actual",
-          "ref": "2026.03"
-        },
-        "4": {
-          "amt": 276.0,
-          "status": "actual",
-          "ref": "2026.04"
-        },
-        "5": {
-          "amt": 240.0,
-          "status": "actual",
-          "ref": "2026.05"
-        },
-        "6": {
-          "amt": 271.0,
-          "status": "actual",
-          "ref": "2026.06"
-        },
-        "7": {
-          "amt": 161.0,
-          "status": "actual",
-          "ref": "2026.07"
-        },
-        "8": {
-          "amt": 177.0,
-          "status": "actual",
-          "ref": "2026.08"
-        },
-        "9": {
-          "amt": 133.0,
-          "status": "actual",
-          "ref": "2026.09"
-        },
-        "10": {
-          "amt": 118.0,
-          "status": "actual",
-          "ref": "2026.10"
-        },
-        "11": {
-          "amt": 205.0,
-          "status": "actual",
-          "ref": "2026.11"
-        },
-        "12": {
-          "amt": 158.0,
-          "status": "estimated",
-          "ref": "2025.12"
-        }
-      },
-      "div_freq": "월배당",
-      "low_52": 8775.0,
-      "high_52": 12550.0,
-      "rsi": 36.5,
-      "vol_20": 28.2,
-      "isa_eligible": true,
-      "leverage": 1,
-      "nasdaq_exposure": false,
-      "source": "yfinance(491620.KS)"
-    },
-    "411060": {
-      "ticker": "411060",
-      "market": "KR",
-      "name": "ACE KRX금현물",
-      "sector": "원자재/금",
-      "price": 21605.0,
-      "prev_close": 21770.0,
-      "day_pct": -0.76,
-      "div_annual": 1.0,
-      "div_yield": 0.0,
-      "div_months": [
-        12
-      ],
-      "div_schedule": {
-        "12": {
-          "amt": 1.0,
-          "status": "estimated",
-          "ref": "2025.12"
-        }
-      },
-      "div_freq": "연배당",
-      "low_52": 21170.0,
-      "high_52": 37890.0,
-      "rsi": 34.6,
-      "vol_20": 32.5,
-      "isa_eligible": true,
-      "leverage": 1,
-      "nasdaq_exposure": false,
-      "source": "yfinance(411060.KS)"
     },
     "458730": {
       "ticker": "458730",
@@ -932,107 +530,407 @@
       "nasdaq_exposure": false,
       "source": "yfinance(458730.KS)"
     },
-    "381180": {
-      "ticker": "381180",
+    "446720": {
+      "ticker": "446720",
       "market": "KR",
-      "name": "TIGER 미국필라델피아반도체나스닥",
-      "sector": "반도체 ETF",
-      "price": 32460.0,
-      "prev_close": 32345.0,
-      "day_pct": 0.36,
-      "div_annual": 178.0,
-      "div_yield": 0.55,
+      "name": "SOL 미국배당다우존스",
+      "sector": "배당 ETF",
+      "price": 13605.0,
+      "prev_close": 13695.0,
+      "day_pct": -0.66,
+      "div_annual": 397.0,
+      "div_yield": 2.92,
       "div_months": [
         1,
+        2,
+        3,
         4,
-        7,
-        10
-      ],
-      "div_schedule": {
-        "1": {
-          "amt": 37.0,
-          "status": "actual",
-          "ref": "2026.01"
-        },
-        "4": {
-          "amt": 46.0,
-          "status": "actual",
-          "ref": "2026.04"
-        },
-        "7": {
-          "amt": 49.0,
-          "status": "actual",
-          "ref": "2026.07"
-        },
-        "10": {
-          "amt": 46.0,
-          "status": "actual",
-          "ref": "2026.10"
-        }
-      },
-      "div_freq": "분기",
-      "low_52": 24645.0,
-      "high_52": 57815.0,
-      "rsi": 43.0,
-      "vol_20": 76.4,
-      "isa_eligible": true,
-      "leverage": 1,
-      "nasdaq_exposure": true,
-      "source": "yfinance(381180.KS)"
-    },
-    "0198A0": {
-      "ticker": "0198A0",
-      "market": "KR",
-      "name": "KIWOOM 코스닥150커버드콜액티브",
-      "sector": "국내ETF",
-      "price": 6440.0,
-      "prev_close": 6535.0,
-      "day_pct": -1.45,
-      "div_annual": 948.0,
-      "div_yield": 14.72,
-      "div_months": [
+        5,
+        6,
         7,
         8,
         9,
         10,
-        11
+        11,
+        12
       ],
       "div_schedule": {
+        "1": {
+          "amt": 30.0,
+          "status": "actual",
+          "ref": "2026.01"
+        },
+        "2": {
+          "amt": 35.0,
+          "status": "actual",
+          "ref": "2026.02"
+        },
+        "3": {
+          "amt": 33.0,
+          "status": "actual",
+          "ref": "2026.03"
+        },
+        "4": {
+          "amt": 30.0,
+          "status": "actual",
+          "ref": "2026.04"
+        },
+        "5": {
+          "amt": 33.0,
+          "status": "actual",
+          "ref": "2026.05"
+        },
+        "6": {
+          "amt": 42.0,
+          "status": "actual",
+          "ref": "2026.06"
+        },
         "7": {
-          "amt": 175.0,
+          "amt": 35.0,
           "status": "actual",
           "ref": "2026.07"
         },
         "8": {
-          "amt": 225.0,
+          "amt": 27.0,
           "status": "actual",
           "ref": "2026.08"
         },
         "9": {
-          "amt": 215.0,
+          "amt": 37.0,
           "status": "actual",
           "ref": "2026.09"
         },
         "10": {
-          "amt": 180.0,
+          "amt": 32.0,
           "status": "actual",
           "ref": "2026.10"
         },
         "11": {
-          "amt": 153.0,
+          "amt": 26.0,
+          "status": "actual",
+          "ref": "2026.11"
+        },
+        "12": {
+          "amt": 37.0,
+          "status": "estimated",
+          "ref": "2025.12"
+        }
+      },
+      "div_freq": "월배당",
+      "low_52": 11485.0,
+      "high_52": 14565.0,
+      "rsi": 49.1,
+      "vol_20": 15.9,
+      "isa_eligible": true,
+      "leverage": 1,
+      "nasdaq_exposure": false,
+      "source": "yfinance(446720.KS)"
+    },
+    "411060": {
+      "ticker": "411060",
+      "market": "KR",
+      "name": "ACE KRX금현물",
+      "sector": "원자재/금",
+      "price": 21605.0,
+      "prev_close": 21770.0,
+      "day_pct": -0.76,
+      "div_annual": 1.0,
+      "div_yield": 0.0,
+      "div_months": [
+        12
+      ],
+      "div_schedule": {
+        "12": {
+          "amt": 1.0,
+          "status": "estimated",
+          "ref": "2025.12"
+        }
+      },
+      "div_freq": "연배당",
+      "low_52": 21170.0,
+      "high_52": 37890.0,
+      "rsi": 34.6,
+      "vol_20": 32.5,
+      "isa_eligible": true,
+      "leverage": 1,
+      "nasdaq_exposure": false,
+      "source": "yfinance(411060.KS)"
+    },
+    "105560": {
+      "ticker": "105560",
+      "market": "KR",
+      "name": "KB금융",
+      "sector": "금융",
+      "price": 150100.0,
+      "prev_close": 145400.0,
+      "day_pct": 3.23,
+      "div_annual": 5070.0,
+      "div_yield": 3.38,
+      "div_months": [
+        2,
+        5,
+        8,
+        11
+      ],
+      "div_schedule": {
+        "2": {
+          "amt": 1605.0,
+          "status": "actual",
+          "ref": "2026.02"
+        },
+        "5": {
+          "amt": 1143.0,
+          "status": "actual",
+          "ref": "2026.05"
+        },
+        "8": {
+          "amt": 1155.0,
+          "status": "actual",
+          "ref": "2026.08"
+        },
+        "11": {
+          "amt": 1167.0,
           "status": "actual",
           "ref": "2026.11"
         }
       },
       "div_freq": "분기",
-      "low_52": 5815.0,
-      "high_52": 10660.0,
-      "rsi": 48.1,
-      "vol_20": 59.8,
+      "low_52": 120300.0,
+      "high_52": 186200.0,
+      "rsi": 46.7,
+      "vol_20": 44.5,
       "isa_eligible": true,
       "leverage": 1,
       "nasdaq_exposure": false,
-      "source": "yfinance(0198A0.KS)"
+      "source": "yfinance(105560.KS)"
+    },
+    "491620": {
+      "ticker": "491620",
+      "market": "KR",
+      "name": "RISE 미국테크100데일리고정커버드콜",
+      "sector": "국내ETF",
+      "price": 8880.0,
+      "prev_close": 8900.0,
+      "day_pct": -0.22,
+      "div_annual": 2162.0,
+      "div_yield": 24.35,
+      "div_months": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "div_schedule": {
+        "1": {
+          "amt": 137.0,
+          "status": "actual",
+          "ref": "2026.01"
+        },
+        "2": {
+          "amt": 126.0,
+          "status": "actual",
+          "ref": "2026.02"
+        },
+        "3": {
+          "amt": 160.0,
+          "status": "actual",
+          "ref": "2026.03"
+        },
+        "4": {
+          "amt": 276.0,
+          "status": "actual",
+          "ref": "2026.04"
+        },
+        "5": {
+          "amt": 240.0,
+          "status": "actual",
+          "ref": "2026.05"
+        },
+        "6": {
+          "amt": 271.0,
+          "status": "actual",
+          "ref": "2026.06"
+        },
+        "7": {
+          "amt": 161.0,
+          "status": "actual",
+          "ref": "2026.07"
+        },
+        "8": {
+          "amt": 177.0,
+          "status": "actual",
+          "ref": "2026.08"
+        },
+        "9": {
+          "amt": 133.0,
+          "status": "actual",
+          "ref": "2026.09"
+        },
+        "10": {
+          "amt": 118.0,
+          "status": "actual",
+          "ref": "2026.10"
+        },
+        "11": {
+          "amt": 205.0,
+          "status": "actual",
+          "ref": "2026.11"
+        },
+        "12": {
+          "amt": 158.0,
+          "status": "estimated",
+          "ref": "2025.12"
+        }
+      },
+      "div_freq": "월배당",
+      "low_52": 8775.0,
+      "high_52": 12550.0,
+      "rsi": 36.5,
+      "vol_20": 28.2,
+      "isa_eligible": true,
+      "leverage": 1,
+      "nasdaq_exposure": false,
+      "source": "yfinance(491620.KS)"
+    },
+    "088980": {
+      "ticker": "088980",
+      "market": "KR",
+      "name": "맥쿼리인프라",
+      "sector": "인프라/배당",
+      "price": 9720.0,
+      "prev_close": 9630.0,
+      "day_pct": 0.93,
+      "div_annual": 730.0,
+      "div_yield": 7.51,
+      "div_months": [
+        6,
+        12
+      ],
+      "div_schedule": {
+        "6": {
+          "amt": 350.0,
+          "status": "actual",
+          "ref": "2026.06"
+        },
+        "12": {
+          "amt": 380.0,
+          "status": "estimated",
+          "ref": "2025.12"
+        }
+      },
+      "div_freq": "반기",
+      "low_52": 9430.0,
+      "high_52": 11830.0,
+      "rsi": 52.8,
+      "vol_20": 12.0,
+      "isa_eligible": true,
+      "leverage": 1,
+      "nasdaq_exposure": false,
+      "source": "yfinance(088980.KS)"
+    },
+    "161510": {
+      "ticker": "161510",
+      "market": "KR",
+      "name": "PLUS 고배당주",
+      "sector": "국내배당 ETF",
+      "price": 21640.0,
+      "prev_close": 21540.0,
+      "day_pct": 0.46,
+      "div_annual": 1109.0,
+      "div_yield": 5.12,
+      "div_months": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "div_schedule": {
+        "1": {
+          "amt": 86.0,
+          "status": "actual",
+          "ref": "2026.01"
+        },
+        "2": {
+          "amt": 86.0,
+          "status": "actual",
+          "ref": "2026.02"
+        },
+        "3": {
+          "amt": 86.0,
+          "status": "actual",
+          "ref": "2026.03"
+        },
+        "4": {
+          "amt": 86.0,
+          "status": "actual",
+          "ref": "2026.04"
+        },
+        "5": {
+          "amt": 86.0,
+          "status": "actual",
+          "ref": "2026.05"
+        },
+        "6": {
+          "amt": 86.0,
+          "status": "actual",
+          "ref": "2026.06"
+        },
+        "7": {
+          "amt": 103.0,
+          "status": "actual",
+          "ref": "2026.07"
+        },
+        "8": {
+          "amt": 103.0,
+          "status": "actual",
+          "ref": "2026.08"
+        },
+        "9": {
+          "amt": 103.0,
+          "status": "actual",
+          "ref": "2026.09"
+        },
+        "10": {
+          "amt": 103.0,
+          "status": "actual",
+          "ref": "2026.10"
+        },
+        "11": {
+          "amt": 103.0,
+          "status": "actual",
+          "ref": "2026.11"
+        },
+        "12": {
+          "amt": 78.0,
+          "status": "estimated",
+          "ref": "2025.12"
+        }
+      },
+      "div_freq": "월배당",
+      "low_52": 20300.0,
+      "high_52": 29620.0,
+      "rsi": 47.6,
+      "vol_20": 25.6,
+      "isa_eligible": true,
+      "leverage": 1,
+      "nasdaq_exposure": false,
+      "source": "yfinance(161510.KS)"
     },
     "490600": {
       "ticker": "490600",
@@ -1130,53 +1028,59 @@
       "nasdaq_exposure": false,
       "source": "yfinance(490600.KS)"
     },
-    "476030": {
-      "ticker": "476030",
+    "0198A0": {
+      "ticker": "0198A0",
       "market": "KR",
-      "name": "SOL 미국나스닥100",
-      "sector": "미국지수 ETF",
-      "price": 15030.0,
-      "prev_close": 15055.0,
-      "day_pct": -0.17,
-      "div_annual": 76.0,
-      "div_yield": 0.51,
+      "name": "KIWOOM 코스닥150커버드콜액티브",
+      "sector": "국내ETF",
+      "price": 6440.0,
+      "prev_close": 6535.0,
+      "day_pct": -1.45,
+      "div_annual": 948.0,
+      "div_yield": 14.72,
       "div_months": [
-        1,
-        4,
         7,
-        10
+        8,
+        9,
+        10,
+        11
       ],
       "div_schedule": {
-        "1": {
-          "amt": 19.0,
-          "status": "actual",
-          "ref": "2026.01"
-        },
-        "4": {
-          "amt": 22.0,
-          "status": "actual",
-          "ref": "2026.04"
-        },
         "7": {
-          "amt": 17.0,
+          "amt": 175.0,
           "status": "actual",
           "ref": "2026.07"
         },
+        "8": {
+          "amt": 225.0,
+          "status": "actual",
+          "ref": "2026.08"
+        },
+        "9": {
+          "amt": 215.0,
+          "status": "actual",
+          "ref": "2026.09"
+        },
         "10": {
-          "amt": 18.0,
+          "amt": 180.0,
           "status": "actual",
           "ref": "2026.10"
+        },
+        "11": {
+          "amt": 153.0,
+          "status": "actual",
+          "ref": "2026.11"
         }
       },
       "div_freq": "분기",
-      "low_52": 14555.0,
-      "high_52": 19655.0,
-      "rsi": 42.6,
-      "vol_20": 33.1,
+      "low_52": 5815.0,
+      "high_52": 10660.0,
+      "rsi": 48.1,
+      "vol_20": 59.8,
       "isa_eligible": true,
       "leverage": 1,
-      "nasdaq_exposure": true,
-      "source": "yfinance(476030.KS)"
+      "nasdaq_exposure": false,
+      "source": "yfinance(0198A0.KS)"
     },
     "0183J0": {
       "ticker": "0183J0",
@@ -1199,6 +1103,28 @@
       "leverage": 1,
       "nasdaq_exposure": false,
       "source": "yfinance(0183J0.KS)"
+    },
+    "0185L0": {
+      "ticker": "0185L0",
+      "market": "KR",
+      "name": "TIME 글로벌휴머노이드로봇산업액티브",
+      "sector": "AI/로봇 ETF",
+      "price": 6535.0,
+      "prev_close": 6500.0,
+      "day_pct": 0.54,
+      "div_annual": 0,
+      "div_yield": 0.0,
+      "div_months": [],
+      "div_schedule": {},
+      "div_freq": "무배당",
+      "low_52": 5670.0,
+      "high_52": 10920.0,
+      "rsi": 55.6,
+      "vol_20": 59.9,
+      "isa_eligible": true,
+      "leverage": 1,
+      "nasdaq_exposure": false,
+      "source": "yfinance(0185L0.KS)"
     },
     "379800": {
       "ticker": "379800",
@@ -1248,27 +1174,101 @@
       "nasdaq_exposure": false,
       "source": "yfinance(379800.KS)"
     },
-    "0185L0": {
-      "ticker": "0185L0",
+    "476030": {
+      "ticker": "476030",
       "market": "KR",
-      "name": "TIME 글로벌휴머노이드로봇산업액티브",
-      "sector": "AI/로봇 ETF",
-      "price": 6535.0,
-      "prev_close": 6500.0,
-      "day_pct": 0.54,
-      "div_annual": 0,
-      "div_yield": 0.0,
-      "div_months": [],
-      "div_schedule": {},
-      "div_freq": "무배당",
-      "low_52": 5670.0,
-      "high_52": 10920.0,
-      "rsi": 55.6,
-      "vol_20": 59.9,
+      "name": "SOL 미국나스닥100",
+      "sector": "미국지수 ETF",
+      "price": 15030.0,
+      "prev_close": 15055.0,
+      "day_pct": -0.17,
+      "div_annual": 76.0,
+      "div_yield": 0.51,
+      "div_months": [
+        1,
+        4,
+        7,
+        10
+      ],
+      "div_schedule": {
+        "1": {
+          "amt": 19.0,
+          "status": "actual",
+          "ref": "2026.01"
+        },
+        "4": {
+          "amt": 22.0,
+          "status": "actual",
+          "ref": "2026.04"
+        },
+        "7": {
+          "amt": 17.0,
+          "status": "actual",
+          "ref": "2026.07"
+        },
+        "10": {
+          "amt": 18.0,
+          "status": "actual",
+          "ref": "2026.10"
+        }
+      },
+      "div_freq": "분기",
+      "low_52": 14555.0,
+      "high_52": 19655.0,
+      "rsi": 42.6,
+      "vol_20": 33.1,
       "isa_eligible": true,
       "leverage": 1,
-      "nasdaq_exposure": false,
-      "source": "yfinance(0185L0.KS)"
+      "nasdaq_exposure": true,
+      "source": "yfinance(476030.KS)"
+    },
+    "381180": {
+      "ticker": "381180",
+      "market": "KR",
+      "name": "TIGER 미국필라델피아반도체나스닥",
+      "sector": "반도체 ETF",
+      "price": 32460.0,
+      "prev_close": 32345.0,
+      "day_pct": 0.36,
+      "div_annual": 178.0,
+      "div_yield": 0.55,
+      "div_months": [
+        1,
+        4,
+        7,
+        10
+      ],
+      "div_schedule": {
+        "1": {
+          "amt": 37.0,
+          "status": "actual",
+          "ref": "2026.01"
+        },
+        "4": {
+          "amt": 46.0,
+          "status": "actual",
+          "ref": "2026.04"
+        },
+        "7": {
+          "amt": 49.0,
+          "status": "actual",
+          "ref": "2026.07"
+        },
+        "10": {
+          "amt": 46.0,
+          "status": "actual",
+          "ref": "2026.10"
+        }
+      },
+      "div_freq": "분기",
+      "low_52": 24645.0,
+      "high_52": 57815.0,
+      "rsi": 43.0,
+      "vol_20": 76.4,
+      "isa_eligible": true,
+      "leverage": 1,
+      "nasdaq_exposure": true,
+      "source": "yfinance(381180.KS)"
     },
     "447620": {
       "ticker": "447620",
@@ -1305,9 +1305,9 @@
       "market": "US",
       "name": "Vanguard S&P 500 ETF",
       "sector": "미국지수 ETF",
-      "price": 677.01,
+      "price": 676.77,
       "prev_close": 672.84,
-      "day_pct": 0.62,
+      "day_pct": 0.58,
       "div_annual": 7.428,
       "div_yield": 1.1,
       "div_months": [
@@ -1341,7 +1341,7 @@
       "div_freq": "분기",
       "low_52": 580.93,
       "high_52": 716.2,
-      "rsi": 48.5,
+      "rsi": 48.4,
       "vol_20": 31.2,
       "isa_eligible": false,
       "leverage": 1,
@@ -1353,9 +1353,9 @@
       "market": "US",
       "name": "Schwab US Dividend Equity",
       "sector": "배당 ETF",
-      "price": 35.55,
+      "price": 35.53,
       "prev_close": 35.44,
-      "day_pct": 0.32,
+      "day_pct": 0.27,
       "div_annual": 1.055,
       "div_yield": 2.97,
       "div_months": [
@@ -1389,255 +1389,21 @@
       "div_freq": "분기",
       "low_52": 27.4,
       "high_52": 36.21,
-      "rsi": 55.5,
+      "rsi": 55.3,
       "vol_20": 19.2,
       "isa_eligible": false,
       "leverage": 1,
       "nasdaq_exposure": false,
       "source": "yfinance(SCHD)"
     },
-    "AAPL": {
-      "ticker": "AAPL",
-      "market": "US",
-      "name": "Apple (애플)",
-      "sector": "빅테크",
-      "price": 350.67,
-      "prev_close": 354.0,
-      "day_pct": -0.94,
-      "div_annual": 1.07,
-      "div_yield": 0.31,
-      "div_months": [
-        2,
-        5,
-        8,
-        11
-      ],
-      "div_schedule": {
-        "2": {
-          "amt": 0.26,
-          "status": "actual",
-          "ref": "2026.02"
-        },
-        "5": {
-          "amt": 0.27,
-          "status": "actual",
-          "ref": "2026.05"
-        },
-        "8": {
-          "amt": 0.27,
-          "status": "actual",
-          "ref": "2026.08"
-        },
-        "11": {
-          "amt": 0.27,
-          "status": "actual",
-          "ref": "2026.11"
-        }
-      },
-      "div_freq": "분기",
-      "low_52": 246.63,
-      "high_52": 358.54,
-      "rsi": 51.8,
-      "vol_20": 27.6,
-      "isa_eligible": false,
-      "leverage": 1,
-      "nasdaq_exposure": true,
-      "source": "yfinance(AAPL)"
-    },
-    "O": {
-      "ticker": "O",
-      "market": "US",
-      "name": "Realty Income (리얼티인컴)",
-      "sector": "리츠/월배당",
-      "price": 59.4,
-      "prev_close": 59.62,
-      "day_pct": -0.37,
-      "div_annual": 3.254,
-      "div_yield": 5.48,
-      "div_months": [
-        1,
-        2,
-        3,
-        4,
-        5,
-        6,
-        7,
-        8,
-        9,
-        10,
-        11,
-        12
-      ],
-      "div_schedule": {
-        "1": {
-          "amt": 0.27,
-          "status": "actual",
-          "ref": "2026.01"
-        },
-        "2": {
-          "amt": 0.27,
-          "status": "actual",
-          "ref": "2026.02"
-        },
-        "3": {
-          "amt": 0.271,
-          "status": "actual",
-          "ref": "2026.03"
-        },
-        "4": {
-          "amt": 0.271,
-          "status": "actual",
-          "ref": "2026.04"
-        },
-        "5": {
-          "amt": 0.271,
-          "status": "actual",
-          "ref": "2026.05"
-        },
-        "6": {
-          "amt": 0.271,
-          "status": "actual",
-          "ref": "2026.06"
-        },
-        "7": {
-          "amt": 0.271,
-          "status": "actual",
-          "ref": "2026.07"
-        },
-        "8": {
-          "amt": 0.271,
-          "status": "actual",
-          "ref": "2026.08"
-        },
-        "9": {
-          "amt": 0.272,
-          "status": "actual",
-          "ref": "2026.09"
-        },
-        "10": {
-          "amt": 0.272,
-          "status": "actual",
-          "ref": "2026.10"
-        },
-        "11": {
-          "amt": 0.274,
-          "status": "actual",
-          "ref": "2026.11"
-        },
-        "12": {
-          "amt": 0.27,
-          "status": "estimated",
-          "ref": "2025.12"
-        }
-      },
-      "div_freq": "월배당",
-      "low_52": 53.35,
-      "high_52": 67.56,
-      "rsi": 56.7,
-      "vol_20": 16.5,
-      "isa_eligible": false,
-      "leverage": 1,
-      "nasdaq_exposure": false,
-      "source": "yfinance(O)"
-    },
-    "JEPI": {
-      "ticker": "JEPI",
-      "market": "US",
-      "name": "JPMorgan Equity Premium Income",
-      "sector": "월배당 ETF",
-      "price": 56.66,
-      "prev_close": 56.81,
-      "day_pct": -0.26,
-      "div_annual": 4.564,
-      "div_yield": 8.05,
-      "div_months": [
-        2,
-        3,
-        4,
-        5,
-        6,
-        7,
-        8,
-        9,
-        10,
-        11,
-        12
-      ],
-      "div_schedule": {
-        "2": {
-          "amt": 0.344,
-          "status": "actual",
-          "ref": "2026.02"
-        },
-        "3": {
-          "amt": 0.351,
-          "status": "actual",
-          "ref": "2026.03"
-        },
-        "4": {
-          "amt": 0.421,
-          "status": "actual",
-          "ref": "2026.04"
-        },
-        "5": {
-          "amt": 0.448,
-          "status": "actual",
-          "ref": "2026.05"
-        },
-        "6": {
-          "amt": 0.389,
-          "status": "actual",
-          "ref": "2026.06"
-        },
-        "7": {
-          "amt": 0.387,
-          "status": "actual",
-          "ref": "2026.07"
-        },
-        "8": {
-          "amt": 0.367,
-          "status": "actual",
-          "ref": "2026.08"
-        },
-        "9": {
-          "amt": 0.371,
-          "status": "actual",
-          "ref": "2026.09"
-        },
-        "10": {
-          "amt": 0.341,
-          "status": "actual",
-          "ref": "2026.10"
-        },
-        "11": {
-          "amt": 0.347,
-          "status": "actual",
-          "ref": "2026.11"
-        },
-        "12": {
-          "amt": 0.798,
-          "status": "estimated",
-          "ref": "2025.12"
-        }
-      },
-      "div_freq": "월배당",
-      "low_52": 54.25,
-      "high_52": 59.88,
-      "rsi": 49.5,
-      "vol_20": 23.3,
-      "isa_eligible": false,
-      "leverage": 1,
-      "nasdaq_exposure": false,
-      "source": "yfinance(JEPI)"
-    },
     "NVDA": {
       "ticker": "NVDA",
       "market": "US",
       "name": "NVIDIA (엔비디아)",
       "sector": "AI/반도체",
-      "price": 157.49,
+      "price": 157.28,
       "prev_close": 152.55,
-      "day_pct": 3.24,
+      "day_pct": 3.1,
       "div_annual": 0.52,
       "div_yield": 0.33,
       "div_months": [
@@ -1671,60 +1437,12 @@
       "div_freq": "분기",
       "low_52": 125.53,
       "high_52": 239.24,
-      "rsi": 42.2,
-      "vol_20": 128.7,
+      "rsi": 42.1,
+      "vol_20": 128.6,
       "isa_eligible": false,
       "leverage": 1,
       "nasdaq_exposure": true,
       "source": "yfinance(NVDA)"
-    },
-    "MSFT": {
-      "ticker": "MSFT",
-      "market": "US",
-      "name": "Microsoft (마이크로소프트)",
-      "sector": "빅테크",
-      "price": 479.6,
-      "prev_close": 487.2,
-      "day_pct": -1.56,
-      "div_annual": 3.71,
-      "div_yield": 0.77,
-      "div_months": [
-        2,
-        5,
-        8,
-        11
-      ],
-      "div_schedule": {
-        "2": {
-          "amt": 0.91,
-          "status": "actual",
-          "ref": "2026.02"
-        },
-        "5": {
-          "amt": 0.91,
-          "status": "actual",
-          "ref": "2026.05"
-        },
-        "8": {
-          "amt": 0.91,
-          "status": "actual",
-          "ref": "2026.08"
-        },
-        "11": {
-          "amt": 0.98,
-          "status": "actual",
-          "ref": "2026.11"
-        }
-      },
-      "div_freq": "분기",
-      "low_52": 352.83,
-      "high_52": 555.8,
-      "rsi": 35.5,
-      "vol_20": 37.7,
-      "isa_eligible": false,
-      "leverage": 1,
-      "nasdaq_exposure": true,
-      "source": "yfinance(MSFT)"
     },
     "JEPQ": {
       "ticker": "JEPQ",
@@ -1733,7 +1451,7 @@
       "sector": "월배당 ETF",
       "price": 54.22,
       "prev_close": 54.55,
-      "day_pct": -0.6,
+      "day_pct": -0.61,
       "div_annual": 6.95,
       "div_yield": 12.82,
       "div_months": [
@@ -1816,14 +1534,296 @@
       "nasdaq_exposure": true,
       "source": "yfinance(JEPQ)"
     },
+    "MSFT": {
+      "ticker": "MSFT",
+      "market": "US",
+      "name": "Microsoft (마이크로소프트)",
+      "sector": "빅테크",
+      "price": 479.86,
+      "prev_close": 487.2,
+      "day_pct": -1.51,
+      "div_annual": 3.71,
+      "div_yield": 0.77,
+      "div_months": [
+        2,
+        5,
+        8,
+        11
+      ],
+      "div_schedule": {
+        "2": {
+          "amt": 0.91,
+          "status": "actual",
+          "ref": "2026.02"
+        },
+        "5": {
+          "amt": 0.91,
+          "status": "actual",
+          "ref": "2026.05"
+        },
+        "8": {
+          "amt": 0.91,
+          "status": "actual",
+          "ref": "2026.08"
+        },
+        "11": {
+          "amt": 0.98,
+          "status": "actual",
+          "ref": "2026.11"
+        }
+      },
+      "div_freq": "분기",
+      "low_52": 352.83,
+      "high_52": 555.8,
+      "rsi": 35.6,
+      "vol_20": 37.6,
+      "isa_eligible": false,
+      "leverage": 1,
+      "nasdaq_exposure": true,
+      "source": "yfinance(MSFT)"
+    },
+    "AAPL": {
+      "ticker": "AAPL",
+      "market": "US",
+      "name": "Apple (애플)",
+      "sector": "빅테크",
+      "price": 350.31,
+      "prev_close": 354.0,
+      "day_pct": -1.04,
+      "div_annual": 1.07,
+      "div_yield": 0.31,
+      "div_months": [
+        2,
+        5,
+        8,
+        11
+      ],
+      "div_schedule": {
+        "2": {
+          "amt": 0.26,
+          "status": "actual",
+          "ref": "2026.02"
+        },
+        "5": {
+          "amt": 0.27,
+          "status": "actual",
+          "ref": "2026.05"
+        },
+        "8": {
+          "amt": 0.27,
+          "status": "actual",
+          "ref": "2026.08"
+        },
+        "11": {
+          "amt": 0.27,
+          "status": "actual",
+          "ref": "2026.11"
+        }
+      },
+      "div_freq": "분기",
+      "low_52": 246.63,
+      "high_52": 358.54,
+      "rsi": 51.5,
+      "vol_20": 27.6,
+      "isa_eligible": false,
+      "leverage": 1,
+      "nasdaq_exposure": true,
+      "source": "yfinance(AAPL)"
+    },
+    "O": {
+      "ticker": "O",
+      "market": "US",
+      "name": "Realty Income (리얼티인컴)",
+      "sector": "리츠/월배당",
+      "price": 59.46,
+      "prev_close": 59.62,
+      "day_pct": -0.28,
+      "div_annual": 3.254,
+      "div_yield": 5.47,
+      "div_months": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "div_schedule": {
+        "1": {
+          "amt": 0.27,
+          "status": "actual",
+          "ref": "2026.01"
+        },
+        "2": {
+          "amt": 0.27,
+          "status": "actual",
+          "ref": "2026.02"
+        },
+        "3": {
+          "amt": 0.271,
+          "status": "actual",
+          "ref": "2026.03"
+        },
+        "4": {
+          "amt": 0.271,
+          "status": "actual",
+          "ref": "2026.04"
+        },
+        "5": {
+          "amt": 0.271,
+          "status": "actual",
+          "ref": "2026.05"
+        },
+        "6": {
+          "amt": 0.271,
+          "status": "actual",
+          "ref": "2026.06"
+        },
+        "7": {
+          "amt": 0.271,
+          "status": "actual",
+          "ref": "2026.07"
+        },
+        "8": {
+          "amt": 0.271,
+          "status": "actual",
+          "ref": "2026.08"
+        },
+        "9": {
+          "amt": 0.272,
+          "status": "actual",
+          "ref": "2026.09"
+        },
+        "10": {
+          "amt": 0.272,
+          "status": "actual",
+          "ref": "2026.10"
+        },
+        "11": {
+          "amt": 0.274,
+          "status": "actual",
+          "ref": "2026.11"
+        },
+        "12": {
+          "amt": 0.27,
+          "status": "estimated",
+          "ref": "2025.12"
+        }
+      },
+      "div_freq": "월배당",
+      "low_52": 53.35,
+      "high_52": 67.56,
+      "rsi": 57.2,
+      "vol_20": 16.5,
+      "isa_eligible": false,
+      "leverage": 1,
+      "nasdaq_exposure": false,
+      "source": "yfinance(O)"
+    },
+    "JEPI": {
+      "ticker": "JEPI",
+      "market": "US",
+      "name": "JPMorgan Equity Premium Income",
+      "sector": "월배당 ETF",
+      "price": 56.65,
+      "prev_close": 56.81,
+      "day_pct": -0.27,
+      "div_annual": 4.564,
+      "div_yield": 8.06,
+      "div_months": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "div_schedule": {
+        "2": {
+          "amt": 0.344,
+          "status": "actual",
+          "ref": "2026.02"
+        },
+        "3": {
+          "amt": 0.351,
+          "status": "actual",
+          "ref": "2026.03"
+        },
+        "4": {
+          "amt": 0.421,
+          "status": "actual",
+          "ref": "2026.04"
+        },
+        "5": {
+          "amt": 0.448,
+          "status": "actual",
+          "ref": "2026.05"
+        },
+        "6": {
+          "amt": 0.389,
+          "status": "actual",
+          "ref": "2026.06"
+        },
+        "7": {
+          "amt": 0.387,
+          "status": "actual",
+          "ref": "2026.07"
+        },
+        "8": {
+          "amt": 0.367,
+          "status": "actual",
+          "ref": "2026.08"
+        },
+        "9": {
+          "amt": 0.371,
+          "status": "actual",
+          "ref": "2026.09"
+        },
+        "10": {
+          "amt": 0.341,
+          "status": "actual",
+          "ref": "2026.10"
+        },
+        "11": {
+          "amt": 0.347,
+          "status": "actual",
+          "ref": "2026.11"
+        },
+        "12": {
+          "amt": 0.798,
+          "status": "estimated",
+          "ref": "2025.12"
+        }
+      },
+      "div_freq": "월배당",
+      "low_52": 54.25,
+      "high_52": 59.88,
+      "rsi": 49.4,
+      "vol_20": 23.3,
+      "isa_eligible": false,
+      "leverage": 1,
+      "nasdaq_exposure": false,
+      "source": "yfinance(JEPI)"
+    },
     "TSLA": {
       "ticker": "TSLA",
       "market": "US",
       "name": "Tesla (테슬라)",
       "sector": "전기차/AI",
-      "price": 419.38,
+      "price": 418.03,
       "prev_close": 413.73,
-      "day_pct": 1.37,
+      "day_pct": 1.04,
       "div_annual": 0,
       "div_yield": 0.0,
       "div_months": [],
@@ -1831,12 +1831,60 @@
       "div_freq": "무배당",
       "low_52": 298.32,
       "high_52": 489.88,
-      "rsi": 61.4,
+      "rsi": 61.1,
       "vol_20": 76.3,
       "isa_eligible": false,
       "leverage": 1,
       "nasdaq_exposure": true,
       "source": "yfinance(TSLA)"
+    },
+    "AVGO": {
+      "ticker": "AVGO",
+      "market": "US",
+      "name": "Broadcom (브로드컴)",
+      "sector": "AI/반도체",
+      "price": 333.93,
+      "prev_close": 324.3,
+      "day_pct": 2.97,
+      "div_annual": 2.6,
+      "div_yield": 0.78,
+      "div_months": [
+        3,
+        6,
+        9,
+        12
+      ],
+      "div_schedule": {
+        "3": {
+          "amt": 0.65,
+          "status": "actual",
+          "ref": "2026.03"
+        },
+        "6": {
+          "amt": 0.65,
+          "status": "actual",
+          "ref": "2026.06"
+        },
+        "9": {
+          "amt": 0.65,
+          "status": "actual",
+          "ref": "2026.09"
+        },
+        "12": {
+          "amt": 0.65,
+          "status": "estimated",
+          "ref": "2025.12"
+        }
+      },
+      "div_freq": "분기",
+      "low_52": 291.53,
+      "high_52": 481.57,
+      "rsi": 51.6,
+      "vol_20": 86.0,
+      "isa_eligible": false,
+      "leverage": 1,
+      "nasdaq_exposure": true,
+      "source": "yfinance(AVGO)"
     },
     "DRAM": {
       "ticker": "DRAM",
@@ -1865,11 +1913,11 @@
       "market": "US",
       "name": "Goldman Sachs Nasdaq-100 Premium Income ETF",
       "sector": "미국ETF",
-      "price": 51.37,
+      "price": 51.31,
       "prev_close": 51.5,
-      "day_pct": -0.25,
+      "day_pct": -0.37,
       "div_annual": 5.763,
-      "div_yield": 11.22,
+      "div_yield": 11.23,
       "div_months": [
         1,
         2,
@@ -1949,71 +1997,23 @@
       "div_freq": "월배당",
       "low_52": 47.81,
       "high_52": 59.52,
-      "rsi": 45.5,
+      "rsi": 45.3,
       "vol_20": 45.0,
       "isa_eligible": false,
       "leverage": 1,
       "nasdaq_exposure": false,
       "source": "yfinance(GPIQ)"
-    },
-    "AVGO": {
-      "ticker": "AVGO",
-      "market": "US",
-      "name": "Broadcom (브로드컴)",
-      "sector": "AI/반도체",
-      "price": 333.62,
-      "prev_close": 324.3,
-      "day_pct": 2.87,
-      "div_annual": 2.6,
-      "div_yield": 0.78,
-      "div_months": [
-        3,
-        6,
-        9,
-        12
-      ],
-      "div_schedule": {
-        "3": {
-          "amt": 0.65,
-          "status": "actual",
-          "ref": "2026.03"
-        },
-        "6": {
-          "amt": 0.65,
-          "status": "actual",
-          "ref": "2026.06"
-        },
-        "9": {
-          "amt": 0.65,
-          "status": "actual",
-          "ref": "2026.09"
-        },
-        "12": {
-          "amt": 0.65,
-          "status": "estimated",
-          "ref": "2025.12"
-        }
-      },
-      "div_freq": "분기",
-      "low_52": 291.53,
-      "high_52": 481.57,
-      "rsi": 51.5,
-      "vol_20": 86.0,
-      "isa_eligible": false,
-      "leverage": 1,
-      "nasdaq_exposure": true,
-      "source": "yfinance(AVGO)"
     }
   },
   "sma200_signal": {
     "as_of": "2026-12-01",
-    "qqq_close": 662.52,
+    "qqq_close": 662.28,
     "sma200": 684.28,
     "upper_band": 697.97,
     "lower_band": 670.59,
-    "dist_sma_pct": -3.18,
-    "dist_upper_pct": -5.08,
-    "dist_lower_pct": -1.2,
+    "dist_sma_pct": -3.22,
+    "dist_upper_pct": -5.11,
+    "dist_lower_pct": -1.24,
     "zone": "BELOW_LOWER",
     "above_sma200": false,
     "streak_days": 12,
@@ -2615,7 +2615,7 @@
       },
       {
         "d": "26.12.01",
-        "c": 662.52,
+        "c": 662.28,
         "s": 684.28
       }
     ]
