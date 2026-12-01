@@ -265,11 +265,18 @@
     </div>
   </section>
 
-  <!-- 2. 총 금융자산 (주식 + 현금 원/달러) + 원그래프/막대 비중 -->
+  <!-- 2. 총 금융자산 (유동자산 / 전체자산 / 연금만 3단 전환) + 원그래프/막대 비중 -->
   <section class="card">
+    <div class="flex-between" style="margin-bottom:10px; gap:6px; flex-wrap:wrap;">
+      <div class="seg" style="width:100%; display:grid; grid-template-columns:repeat(3,1fr);">
+        <button id="scp-LIQUID" onclick="setViewScope('LIQUID')">💼 유동자산</button>
+        <button id="scp-ALL" onclick="setViewScope('ALL')">🌐 전체자산</button>
+        <button id="scp-PENSION" onclick="setViewScope('PENSION')">🏦 연금만</button>
+      </div>
+    </div>
     <div class="flex-between" style="align-items:flex-start;">
       <div>
-        <div class="muted" style="font-size:12px;">총 금융자산 (주식·ETF + 원화/달러 현금)</div>
+        <div id="sumTitle" class="muted" style="font-size:12px;">유동 금융자산 (일반 + ISA + 현금)</div>
         <div id="sumVal" class="num" style="font-size:25px; font-weight:800; letter-spacing:-0.5px; margin-top:2px;">-</div>
       </div>
       <div style="text-align:right;">
@@ -284,7 +291,7 @@
         <div id="sumPnl" class="num" style="font-size:12px; font-weight:700; margin-top:3px;">-</div>
       </div>
       <div class="subbox" onclick="openCashModal()" style="cursor:pointer;">
-        <div class="muted" style="font-size:11px;">보유 현금 (원+달러) ✎</div>
+        <div class="muted" style="font-size:11px;">보유 현금·예수금 ✎</div>
         <div id="sumCash" class="num amber" style="font-size:12px; font-weight:700; margin-top:3px;">-</div>
       </div>
       <div class="subbox" onclick="setTab('dividend')" style="cursor:pointer;">
@@ -299,7 +306,7 @@
         <div class="seg">
           <button id="grp-stock" onclick="setAllocGroup('stock')">종목+현금</button>
           <button id="grp-market" onclick="setAllocGroup('market')">국/미/현금</button>
-          <button id="grp-account" onclick="setAllocGroup('account')">일반/ISA</button>
+          <button id="grp-account" onclick="setAllocGroup('account')">계좌별</button>
         </div>
         <div class="seg">
           <button id="cht-bar" onclick="setChartType('bar')">▬ 막대</button>
@@ -368,6 +375,16 @@
         <label>🇺🇸 미국 달러 현금 / 외화 예수금 ($ USD · 환율 자동 환산)</label>
         <input id="cUsdGen" type="number" step="any" min="0" placeholder="0" />
       </div>
+      <div class="grid-2" style="padding-top:8px; border-top:1px solid var(--border); margin-bottom:4px;">
+        <div class="field">
+          <label>🌱 개인연금 예수금 (원)</label>
+          <input id="cKrwPension" type="number" step="1000" min="0" placeholder="0" />
+        </div>
+        <div class="field">
+          <label>🏛️ 퇴직연금 예수금/예금 (원)</label>
+          <input id="cKrwIrp" type="number" step="1000" min="0" placeholder="0" />
+        </div>
+      </div>
       <div class="subbox muted" style="font-size:11px; margin-bottom:12px;">
         💡 입력한 현금은 총 금융자산, 원그래프/막대 비중, AI 환율·안정성 점수에 즉시 반영됩니다.
       </div>
@@ -432,13 +449,13 @@
           </div>
         </div>
         <div class="field">
-          <label class="check-row">
-            <input id="fIsIsa" type="checkbox" />
-            <span>
-              <b class="amber">ISA 계좌 보유 종목</b>
-              <span class="muted" style="display:block; font-size:11px;">체크 시 배당 탭에서 ISA 절세 세율(기본 비과세 0%)로 세금 공제</span>
-            </span>
-          </label>
+          <label>계좌 구분 (세금·연금 필터 자동 연동)</label>
+          <select id="fAccount">
+            <option value="GENERAL">🏦 일반 계좌 (국 15.4% / 미 15%)</option>
+            <option value="ISA">🛡️ ISA 계좌 (절세 · 기본 0% 비과세)</option>
+            <option value="PENSION">🌱 개인연금 · 연금저축 (과세이연 0%)</option>
+            <option value="IRP">🏛️ 퇴직연금 · IRP/DC (과세이연 0%)</option>
+          </select>
         </div>
       </div>
 
@@ -575,7 +592,15 @@ const DEFAULT_WATCH = [
   { market:'KR', ticker:'005930', name:'삼성전자', manualPrice:68400, manualDiv:1444, divMonths:[4,5,8,11], targetBuy:65000, memo:'ISA 배당 보강 후보' }
 ];
 
-const DEFAULT_CASH = { krwGeneral: 2500000, krwIsa: 1000000, usdGeneral: 1200 };
+const DEFAULT_CASH = { krwGeneral: 2500000, krwIsa: 1000000, usdGeneral: 1200, krwPension: 0, krwIrp: 0 };
+
+const ACCOUNT_META = {
+  GENERAL: { label:'일반', badge:'', isPension:false },
+  ISA: { label:'ISA', badge:'<span class="badge badge-isa">ISA</span>', isPension:false },
+  PENSION: { label:'개인연금', badge:'<span class="badge badge-green">개인연금</span>', isPension:true },
+  IRP: { label:'퇴직연금', badge:'<span class="badge badge-blue">퇴직연금</span>', isPension:true }
+};
+const isPensionAcc = acc => acc === 'PENSION' || acc === 'IRP';
 
 const DEFAULT_SMA_STATE = {
   status: 'CASH', enterDay: 1, tqqqEntryAvg: 0, tqqqPeakClose: 0,
@@ -595,6 +620,7 @@ let divOpt = { afterTax:true, isaTaxRate:0, selectedMonth:0, ...loadLS(STORAGE_K
 let aiHistory = loadLS(STORAGE_KEYS.AI_HISTORY, []);
 
 let fxOverride = null;
+let viewScope = loadLS('mad_scope_v2', 'LIQUID'); // 'LIQUID'(기본: 유동자산만) | 'ALL'(전체) | 'PENSION'(연금만)
 let activeTab = 'holdings';
 let marketFilter = 'ALL';
 let holdingSort = 'val'; // 기본: 보유금액 높은 순 ('val' | 'ret' | 'day' | 'div')
@@ -702,6 +728,7 @@ const lookupCatalog = tk => catalog.find(x => x.ticker.toUpperCase() === String(
 
 function getEffectiveTaxRate(item) {
   if (!divOpt.afterTax) return 0;
+  if (isPensionAcc(item.account)) return 0; // 개인연금·퇴직연금 과세이연(0%)
   if (item.account === 'ISA') return Number(divOpt.isaTaxRate) / 100;
   return item.market === 'US' ? 0.15 : 0.154;
 }
@@ -767,7 +794,13 @@ function computeWatchlist() {
   });
 }
 
-function computeSummary(items) {
+function filterByScope(allItems, scope = viewScope) {
+  if (scope === 'LIQUID') return allItems.filter(x => !isPensionAcc(x.account));
+  if (scope === 'PENSION') return allItems.filter(x => isPensionAcc(x.account));
+  return allItems;
+}
+
+function computeSummary(items, scope = viewScope) {
   const fx = getFx();
   const stockVal = items.reduce((s, x) => s + x.valKrw, 0);
   const stockCost = items.reduce((s, x) => s + x.costKrw, 0);
@@ -775,10 +808,12 @@ function computeSummary(items) {
   const stockRet = stockCost > 0 ? (stockPnl / stockCost) * 100 : 0;
   const todayPnl = items.reduce((s, x) => s + x.todayPnlKrw, 0);
 
-  const cashKrwGen = Number(cash.krwGeneral || 0);
-  const cashKrwIsa = Number(cash.krwIsa || 0);
-  const cashUsdKrw = Number(cash.usdGeneral || 0) * fx;
-  const totalCashKrw = cashKrwGen + cashKrwIsa + cashUsdKrw;
+  const cashKrwGen = scope === 'PENSION' ? 0 : Number(cash.krwGeneral || 0);
+  const cashKrwIsa = scope === 'PENSION' ? 0 : Number(cash.krwIsa || 0);
+  const cashUsdKrw = scope === 'PENSION' ? 0 : Number(cash.usdGeneral || 0) * fx;
+  const cashKrwPension = scope === 'LIQUID' ? 0 : Number(cash.krwPension || 0);
+  const cashKrwIrp = scope === 'LIQUID' ? 0 : Number(cash.krwIrp || 0);
+  const totalCashKrw = cashKrwGen + cashKrwIsa + cashUsdKrw + cashKrwPension + cashKrwIrp;
   const totalAssets = stockVal + totalCashKrw;
 
   const netDiv = items.reduce((s, x) => s + x.netDivKrw, 0);
@@ -787,15 +822,19 @@ function computeSummary(items) {
 
   const usStockVal = items.filter(x => x.market === 'US').reduce((s, x) => s + x.valKrw, 0);
   const totalUsdExposureKrw = usStockVal + cashUsdKrw;
+  const genTotalKrw = items.filter(x => !x.account || x.account === 'GENERAL').reduce((s, x) => s + x.valKrw, 0) + cashKrwGen + cashUsdKrw;
   const isaTotalKrw = items.filter(x => x.account === 'ISA').reduce((s, x) => s + x.valKrw, 0) + cashKrwIsa;
+  const pensionTotalKrw = items.filter(x => x.account === 'PENSION').reduce((s, x) => s + x.valKrw, 0) + cashKrwPension;
+  const irpTotalKrw = items.filter(x => x.account === 'IRP').reduce((s, x) => s + x.valKrw, 0) + cashKrwIrp;
   const weightedVol = totalAssets > 0 ? items.reduce((s, x) => s + (x.valKrw / totalAssets) * x.vol20, 0) : 0;
   const nasdaqEffVal = items.reduce((s, x) => s + (x.nasdaqExposure ? x.valKrw * x.leverage : 0), 0);
   const nasdaqEffPct = totalAssets > 0 ? (nasdaqEffVal / totalAssets) * 100 : 0;
 
   return {
     totalAssets, stockVal, stockCost, stockPnl, stockRet, todayPnl,
-    cashKrwGen, cashKrwIsa, cashUsdKrw, totalCashKrw,
-    netDiv, isaSaved, divYield, usStockVal, totalUsdExposureKrw, isaTotalKrw, weightedVol, nasdaqEffPct
+    cashKrwGen, cashKrwIsa, cashUsdKrw, cashKrwPension, cashKrwIrp, totalCashKrw,
+    netDiv, isaSaved, divYield, usStockVal, totalUsdExposureKrw,
+    genTotalKrw, isaTotalKrw, pensionTotalKrw, irpTotalKrw, weightedVol, nasdaqEffPct
   };
 }
 
@@ -803,10 +842,24 @@ function computeSummary(items) {
 // 렌더링
 // =========================================================================
 function renderAll() {
-  const items = computeHoldings();
+  const allItems = computeHoldings();
+  const items = filterByScope(allItems, viewScope);
   const watchItems = computeWatchlist();
-  const sum = computeSummary(items);
+  const sum = computeSummary(items, viewScope);
+  const pensionSum = computeSummary(filterByScope(allItems, 'PENSION'), 'PENSION');
   const fx = getFx();
+
+  const scopeTitles = {
+    LIQUID: '유동 금융자산 (일반 + ISA + 현금 · 연금 숨김)',
+    ALL: '전체 금융자산 (일반 + ISA + 개인연금 + 퇴직연금)',
+    PENSION: '연금 자산 전용 (개인연금 + 퇴직연금)'
+  };
+  ['LIQUID', 'ALL', 'PENSION'].forEach(sc => {
+    const b = document.getElementById('scp-' + sc);
+    if (b) b.classList.toggle('active', sc === viewScope);
+  });
+  const stEl = document.getElementById('sumTitle');
+  if (stEl) stEl.textContent = scopeTitles[viewScope] || scopeTitles.LIQUID;
 
   const modeMap = { live: '실시간 수집', demo: '초기 샘플', offline: '오프라인' };
   document.getElementById('modeBadge').textContent = modeMap[marketData?.mode] || '준비됨';
@@ -830,7 +883,7 @@ function renderAll() {
   ['holdings', 'dividend', 'watch', 'sma200', 'ai'].forEach(t => document.getElementById('tab-' + t).classList.toggle('active', t === activeTab));
 
   const body = document.getElementById('tabBody');
-  if (activeTab === 'holdings') body.innerHTML = renderHoldingsTab(items, sum);
+  if (activeTab === 'holdings') body.innerHTML = renderHoldingsTab(items, sum, pensionSum);
   else if (activeTab === 'dividend') body.innerHTML = renderDividendTab(items, sum);
   else if (activeTab === 'watch') body.innerHTML = renderWatchTab(watchItems);
   else if (activeTab === 'sma200') body.innerHTML = renderSma200Tab(sum);
@@ -854,8 +907,10 @@ function renderAllocation(items, sum) {
     ].filter(s => s.val > 0);
   } else if (allocGroup === 'account') {
     rawSlices = [
-      { label:'🏦 일반계좌', val: sum.totalAssets - sum.isaTotalKrw, color:'#3b82f6' },
-      { label:'🛡️ ISA 계좌', val: sum.isaTotalKrw, color:'#f59e0b' }
+      { label:'🏦 일반계좌', val: sum.genTotalKrw, color:'#3b82f6' },
+      { label:'🛡️ ISA 계좌', val: sum.isaTotalKrw, color:'#f59e0b' },
+      { label:'🌱 개인연금', val: sum.pensionTotalKrw, color:'#34d399' },
+      { label:'🏛️ 퇴직연금', val: sum.irpTotalKrw, color:'#a78bfa' }
     ].filter(s => s.val > 0);
   } else {
     rawSlices = [
@@ -917,43 +972,60 @@ function setPieCenter(lbl, pct) { document.getElementById('pieTop').textContent 
 // =========================================================================
 // 탭 1: 보유 (현금 카드 + 보유금액순 기본정렬 종목 리스트)
 // =========================================================================
-function renderHoldingsTab(items, sum) {
+function renderHoldingsTab(items, sum, pensionSum) {
   const cashPct = sum.totalAssets > 0 ? (sum.totalCashKrw / sum.totalAssets) * 100 : 0;
+  const cashDetail = viewScope === 'PENSION'
+    ? `개인연금 ${fmtKRW(sum.cashKrwPension)} · 퇴직연금 ${fmtKRW(sum.cashKrwIrp)}`
+    : viewScope === 'ALL'
+      ? `원화 ${fmtKRW(sum.cashKrwGen + sum.cashKrwIsa)} · 달러 ${fmtUSD(cash.usdGeneral || 0)} · 연금예수금 ${fmtKRW(sum.cashKrwPension + sum.cashKrwIrp)}`
+      : `원화 ${fmtKRW(sum.cashKrwGen + sum.cashKrwIsa)} (ISA ${fmtKRW(sum.cashKrwIsa)}) · 달러 ${fmtUSD(cash.usdGeneral || 0)}`;
+
   const cashCard = `
     <article class="item-card" style="border-color:rgba(251,191,36,0.4);" onclick="openCashModal()">
       <div class="flex-between">
         <div>
           <div class="flex-wrap" style="gap:5px;">
-            <span style="font-weight:800;">💵 보유 현금 (원화 + 달러)</span>
+            <span style="font-weight:800;">💵 ${viewScope==='PENSION'?'연금 예수금·예금':'보유 현금 (원화 + 달러)'}</span>
             <span class="badge badge-isa num">${cashPct.toFixed(1)}%</span>
           </div>
-          <div class="muted num" style="font-size:11px; margin-top:3px;">
-            원화 ${fmtKRW(sum.cashKrwGen + sum.cashKrwIsa)} (ISA ${fmtKRW(sum.cashKrwIsa)}) · 달러 ${fmtUSD(cash.usdGeneral || 0)}
-          </div>
+          <div class="muted num" style="font-size:11px; margin-top:3px;">${cashDetail}</div>
         </div>
         <div style="text-align:right; flex-shrink:0;">
           <div class="num amber" style="font-weight:800;">${fmtKRW(sum.totalCashKrw)}</div>
-          <div class="muted" style="font-size:11px;">탭하여 수정 ✎</div>
+          <div class="muted" style="font-size:11px;">수정 ✎</div>
         </div>
       </div>
     </article>
   `;
 
-  const filtered = (marketFilter === 'ALL' ? [...items] : marketFilter === 'ISA' ? items.filter(x => x.account==='ISA') : items.filter(x => x.market===marketFilter))
-    .sort((a, b) => {
-      if (holdingSort === 'ret') return b.retPct - a.retPct;
-      if (holdingSort === 'day') return b.dayPct - a.dayPct;
-      if (holdingSort === 'div') return b.netDivKrw - a.netDivKrw;
-      return b.valKrw - a.valKrw; // 기본: 보유금액(평가금액) 높은 순
-    });
+  const filtered = items.filter(x => {
+    if (marketFilter === 'ALL') return true;
+    if (marketFilter === 'KR' || marketFilter === 'US') return x.market === marketFilter;
+    return (x.account || 'GENERAL') === marketFilter;
+  }).sort((a, b) => {
+    if (holdingSort === 'ret') return b.retPct - a.retPct;
+    if (holdingSort === 'day') return b.dayPct - a.dayPct;
+    if (holdingSort === 'div') return b.netDivKrw - a.netDivKrw;
+    return b.valKrw - a.valKrw;
+  });
+
+  const filterBtns = viewScope === 'PENSION'
+    ? [
+        { k:'ALL', lbl:'전체' }, { k:'PENSION', lbl:'🌱 개인연금' }, { k:'IRP', lbl:'🏛️ 퇴직연금' }
+      ]
+    : viewScope === 'ALL'
+      ? [
+          { k:'ALL', lbl:'전체' }, { k:'KR', lbl:'국내' }, { k:'US', lbl:'미국' },
+          { k:'ISA', lbl:'ISA' }, { k:'PENSION', lbl:'개인연금' }, { k:'IRP', lbl:'퇴직연금' }
+        ]
+      : [
+          { k:'ALL', lbl:'전체' }, { k:'KR', lbl:'🇰🇷 국내' }, { k:'US', lbl:'🇺🇸 미국' }, { k:'ISA', lbl:'🛡️ ISA' }
+        ];
 
   const subbar = `
     <div class="flex-between" style="margin-bottom:8px; flex-wrap:wrap; gap:6px;">
-      <div class="seg">
-        <button class="${marketFilter==='ALL'?'active':''}" onclick="setMarketFilter('ALL')">전체</button>
-        <button class="${marketFilter==='KR'?'active':''}" onclick="setMarketFilter('KR')">🇰🇷 국내</button>
-        <button class="${marketFilter==='US'?'active':''}" onclick="setMarketFilter('US')">🇺🇸 미국</button>
-        <button class="${marketFilter==='ISA'?'active':''}" onclick="setMarketFilter('ISA')">🛡️ ISA</button>
+      <div class="seg" style="flex-wrap:wrap;">
+        ${filterBtns.map(b => `<button class="${marketFilter===b.k?'active':''}" onclick="setMarketFilter('${b.k}')">${b.lbl}</button>`).join('')}
       </div>
       <div class="flex-wrap" style="gap:5px;">
         <select class="btn btn-sm" onchange="setHoldingSort(this.value)" title="정렬 기준">
@@ -966,19 +1038,30 @@ function renderHoldingsTab(items, sum) {
       </div>
     </div>`;
 
+  const hiddenPensionBanner = (viewScope === 'LIQUID' && pensionSum && pensionSum.totalAssets > 0) ? `
+    <div class="subbox flex-between" style="margin-top:8px; border-color:rgba(52,211,153,0.35);">
+      <span style="font-size:12px;">🏦 <span class="muted">숨겨둔 연금자산</span> <b class="green num">${fmtKRW(pensionSum.totalAssets)}</b></span>
+      <div class="flex-wrap" style="gap:5px;">
+        <button class="btn btn-sm" onclick="setViewScope('PENSION')">연금만 보기</button>
+        <button class="btn btn-sm btn-primary" onclick="setViewScope('ALL')">전체 합산</button>
+      </div>
+    </div>
+  ` : '';
+
   return cashCard + subbar + (filtered.length === 0
-    ? `<div class="card muted" style="text-align:center; padding:22px;">해당 조건의 보유종목이 없습니다.</div>`
+    ? `<div class="card muted" style="text-align:center; padding:22px;">해당 조건의 보유종목이 없습니다. 상단 <b>+ 추가</b>로 입력해 보세요.</div>`
     : filtered.map(x => {
       const w = sum.totalAssets > 0 ? (x.valKrw / sum.totalAssets) * 100 : 0;
       const pStr = x.market === 'US' ? fmtUSD(x.price) : fmtKRW(x.price);
       const aStr = x.market === 'US' ? fmtUSD(x.avg) : fmtKRW(x.avg);
+      const accBadge = ACCOUNT_META[x.account || 'GENERAL']?.badge || '';
       return `
         <article class="item-card" onclick="openEditModal('holding', ${x.idx})">
           <div class="flex-between" style="align-items:flex-start;">
             <div style="min-width:0;">
               <div class="flex-wrap" style="gap:5px;">
                 ${fmtStockTitle(x)}
-                ${x.account==='ISA' ? '<span class="badge badge-isa">ISA</span>' : ''}
+                ${accBadge}
                 ${!x.isLiveSynced ? '<span class="badge">수집 대기</span>' : ''}
                 <span class="badge num">${w.toFixed(1)}%</span>
               </div>
@@ -994,7 +1077,7 @@ function renderHoldingsTab(items, sum) {
             <span class="num green">💰 연 배당 ${fmtKRW(x.netDivKrw)} (${x.divYield.toFixed(2)}%)</span>
           </div>
         </article>`;
-    }).join(''));
+    }).join('')) + hiddenPensionBanner;
 }
 
 // =========================================================================
@@ -1084,7 +1167,8 @@ function renderDividendTab(items, sum) {
       : listItems.map(x => {
           const dispKrw = selM > 0 ? x.payKrw : x.netDivKrw;
           const monthsTxt = (x.divMonths?.length >= 10) ? '매월' : (x.divMonths?.length ? x.divMonths.map(m => m + '월').join('·') : '분기');
-          const taxLbl = !divOpt.afterTax ? '세전' : (x.account==='ISA' ? `ISA ${divOpt.isaTaxRate}%` : (x.market==='US' ? '미 15%' : '국 15.4%'));
+          const taxLbl = !divOpt.afterTax ? '세전' : (isPensionAcc(x.account) ? '과세이연 0%' : (x.account==='ISA' ? `ISA ${divOpt.isaTaxRate}%` : (x.market==='US' ? '미 15%' : '국 15.4%')));
+          const accBadge = ACCOUNT_META[x.account || 'GENERAL']?.badge || '';
           const stBadge = selM > 0 ? (x.payStatus === 'actual' ? '<span class="badge badge-green">확정</span>' : '<span class="badge">예상(동월)</span>') : '';
           return `
             <article class="item-card" onclick="openEditModal('holding', ${x.idx})">
@@ -1092,7 +1176,7 @@ function renderDividendTab(items, sum) {
                 <div style="min-width:0;">
                   <div class="flex-wrap" style="gap:5px;">
                     ${fmtStockTitle(x)}
-                    ${x.account==='ISA' ? '<span class="badge badge-isa">ISA</span>' : ''}
+                    ${accBadge}
                     ${stBadge}
                     <span class="badge">${taxLbl}</span>
                   </div>
@@ -1466,14 +1550,16 @@ function renderAiTab(items, watchItems, sum) {
 }
 
 async function runHydrogenAnalysis() {
-  const items = computeHoldings();
+  const items = filterByScope(computeHoldings(), viewScope);
   const watchItems = computeWatchlist();
-  const sum = computeSummary(items);
+  const sum = computeSummary(items, viewScope);
+  const scopeLabel = viewScope === 'ALL' ? '전체 금융자산(연금 포함)' : (viewScope === 'PENSION' ? '연금 자산 전용' : '유동자산(일반+ISA)');
   const now = new Date();
   const timeStr = `${String(now.getMonth()+1).padStart(2,'0')}.${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
 
   if (!config.geminiKey || !config.geminiKey.trim()) {
     const rep = computeQuantitativeScores(items, watchItems, sum);
+    rep.model = `내장 정량 엔진 · ${scopeLabel}`;
     rep.time = timeStr;
     aiHistory.unshift(rep);
     aiHistory = aiHistory.slice(0, 20);
@@ -1486,6 +1572,7 @@ async function runHydrogenAnalysis() {
   aiLoading = true; renderAll();
   const s = marketData?.sma200_signal;
   const payload = {
+    analysis_scope: scopeLabel,
     usd_krw: getFx(), total_assets_krw: Math.round(sum.totalAssets),
     cash_krw_total: Math.round(sum.totalCashKrw), cash_usd: Number(cash.usdGeneral || 0),
     stock_return_pct: +sum.stockRet.toFixed(2), annual_net_div_krw: Math.round(sum.netDiv),
@@ -1629,7 +1716,7 @@ function selectMasterItem(ticker, name, market) {
   document.getElementById('fDivMonths').value = months.join(',');
   document.getElementById('autoDivFreqBadge').textContent = live?.div_freq || cat?.divFreq || (live ? '동기화됨' : '수집 시 자동');
   if (!document.getElementById('fAvg').value && price) document.getElementById('fAvg').value = price;
-  document.getElementById('fIsIsa').checked = market === 'KR';
+  document.getElementById('fAccount').value = viewScope === 'PENSION' ? 'PENSION' : (market === 'KR' ? 'ISA' : 'GENERAL');
   document.getElementById('fSearch').value = '';
   document.getElementById('acList').classList.add('hidden');
   onMarketChange();
@@ -1645,7 +1732,7 @@ function applyDirectTicker(raw, market) {
   document.getElementById('fDiv').value = '';
   document.getElementById('fDivMonths').value = '';
   document.getElementById('autoDivFreqBadge').textContent = '수집 시 자동';
-  document.getElementById('fIsIsa').checked = market === 'KR';
+  document.getElementById('fAccount').value = viewScope === 'PENSION' ? 'PENSION' : (market === 'KR' ? 'ISA' : 'GENERAL');
   document.getElementById('fSearch').value = '';
   document.getElementById('acList').classList.add('hidden');
   onMarketChange();
@@ -1657,6 +1744,8 @@ function openCashModal() {
   document.getElementById('cKrwGen').value = cash.krwGeneral || 0;
   document.getElementById('cKrwIsa').value = cash.krwIsa || 0;
   document.getElementById('cUsdGen').value = cash.usdGeneral || 0;
+  document.getElementById('cKrwPension').value = cash.krwPension || 0;
+  document.getElementById('cKrwIrp').value = cash.krwIrp || 0;
   document.getElementById('cashModal').classList.remove('hidden');
 }
 function saveCash(e) {
@@ -1664,11 +1753,13 @@ function saveCash(e) {
   cash = {
     krwGeneral: Number(document.getElementById('cKrwGen').value || 0),
     krwIsa: Number(document.getElementById('cKrwIsa').value || 0),
-    usdGeneral: Number(document.getElementById('cUsdGen').value || 0)
+    usdGeneral: Number(document.getElementById('cUsdGen').value || 0),
+    krwPension: Number(document.getElementById('cKrwPension').value || 0),
+    krwIrp: Number(document.getElementById('cKrwIrp').value || 0)
   };
   saveLS(STORAGE_KEYS.CASH, cash);
   closeModal('cashModal'); renderAll();
-  showToast('원화·달러 현금이 총자산과 차트에 반영되었습니다.');
+  showToast('원화·달러·연금 예수금이 반영되었습니다.');
 }
 
 function switchModalKind(kind) {
@@ -1711,7 +1802,7 @@ function openEditModal(kind, idx) {
   document.getElementById('fName').value = item.name;
   document.getElementById('fQty').value = item.qty || '';
   document.getElementById('fAvg').value = item.avg || '';
-  document.getElementById('fIsIsa').checked = item.account === 'ISA';
+  document.getElementById('fAccount').value = item.account || 'GENERAL';
   const livePrice = q?.price ?? '';
   const shownPrice = (item.useManualPrice && item.manualPrice) ? item.manualPrice : (livePrice || item.manualPrice || '');
   const fPriceEl = document.getElementById('fPrice');
@@ -1761,7 +1852,7 @@ function saveItem(e) {
   const target = document.getElementById('fTarget').value ? Number(document.getElementById('fTarget').value) : null;
 
   if (kind === 'holding') {
-    const obj = { market, ticker, name, account: document.getElementById('fIsIsa').checked ? 'ISA' : 'GENERAL', qty: Number(document.getElementById('fQty').value), avg: avgVal, manualPrice: price, useManualPrice, manualDiv: divVal, divMonths, target };
+    const obj = { market, ticker, name, account: document.getElementById('fAccount').value || 'GENERAL', qty: Number(document.getElementById('fQty').value), avg: avgVal, manualPrice: price, useManualPrice, manualDiv: divVal, divMonths, target };
     if (idx >= 0) holdings[idx] = obj; else holdings.push(obj);
     saveLS(STORAGE_KEYS.HOLDINGS, holdings);
     activeTab = 'holdings';
@@ -1910,6 +2001,12 @@ async function triggerCollect() {
 }
 
 // 유틸
+function setViewScope(sc) {
+  viewScope = sc;
+  marketFilter = 'ALL';
+  saveLS('mad_scope_v2', sc);
+  renderAll();
+}
 function setTab(t) { activeTab = t; renderAll(); }
 function setMarketFilter(m) { marketFilter = m; renderAll(); }
 function setHoldingSort(s) { holdingSort = s; renderAll(); }
