@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "mode": "live",
-  "updated_kst": "2026-12-01 19:48 KST",
+  "updated_kst": "2026-12-01 20:07 KST",
   "fx": {
     "usd_krw": 1330.89,
     "source": "Frankfurter(ECB)",
@@ -1129,6 +1129,224 @@
       "leverage": 1,
       "nasdaq_exposure": false,
       "source": "yfinance(0198A0.KS)"
+    },
+    "0183J0": {
+      "ticker": "0183J0",
+      "market": "KR",
+      "name": "TIGER 미국우주테크",
+      "sector": "미국테크/우주 ETF",
+      "price": 5725.0,
+      "prev_close": 5575.0,
+      "day_pct": 2.69,
+      "div_annual": 0,
+      "div_yield": 0.0,
+      "div_months": [],
+      "div_schedule": {},
+      "div_freq": "무배당",
+      "low_52": 4980.0,
+      "high_52": 18635.0,
+      "rsi": 46.8,
+      "vol_20": 82.4,
+      "isa_eligible": true,
+      "leverage": 1,
+      "nasdaq_exposure": false,
+      "source": "yfinance(0183J0.KS)"
+    },
+    "0185L0": {
+      "ticker": "0185L0",
+      "market": "KR",
+      "name": "TIME 글로벌휴머노이드로봇산업액티브",
+      "sector": "AI/로봇 ETF",
+      "price": 6535.0,
+      "prev_close": 6500.0,
+      "day_pct": 0.54,
+      "div_annual": 0,
+      "div_yield": 0.0,
+      "div_months": [],
+      "div_schedule": {},
+      "div_freq": "무배당",
+      "low_52": 5670.0,
+      "high_52": 10920.0,
+      "rsi": 55.6,
+      "vol_20": 59.9,
+      "isa_eligible": true,
+      "leverage": 1,
+      "nasdaq_exposure": false,
+      "source": "yfinance(0185L0.KS)"
+    },
+    "381180": {
+      "ticker": "381180",
+      "market": "KR",
+      "name": "TIGER 미국필라델피아반도체나스닥",
+      "sector": "반도체 ETF",
+      "price": 32460.0,
+      "prev_close": 32345.0,
+      "day_pct": 0.36,
+      "div_annual": 178.0,
+      "div_yield": 0.55,
+      "div_months": [
+        1,
+        4,
+        7,
+        10
+      ],
+      "div_schedule": {
+        "1": {
+          "amt": 37.0,
+          "status": "actual",
+          "ref": "2026.01"
+        },
+        "4": {
+          "amt": 46.0,
+          "status": "actual",
+          "ref": "2026.04"
+        },
+        "7": {
+          "amt": 49.0,
+          "status": "actual",
+          "ref": "2026.07"
+        },
+        "10": {
+          "amt": 46.0,
+          "status": "actual",
+          "ref": "2026.10"
+        }
+      },
+      "div_freq": "분기",
+      "low_52": 26405.0,
+      "high_52": 57815.0,
+      "rsi": 43.0,
+      "vol_20": 76.4,
+      "isa_eligible": true,
+      "leverage": 1,
+      "nasdaq_exposure": true,
+      "source": "yfinance(381180.KS)"
+    },
+    "476030": {
+      "ticker": "476030",
+      "market": "KR",
+      "name": "SOL 미국나스닥100",
+      "sector": "미국지수 ETF",
+      "price": 15030.0,
+      "prev_close": 15055.0,
+      "day_pct": -0.17,
+      "div_annual": 76.0,
+      "div_yield": 0.51,
+      "div_months": [
+        1,
+        4,
+        7,
+        10
+      ],
+      "div_schedule": {
+        "1": {
+          "amt": 19.0,
+          "status": "actual",
+          "ref": "2026.01"
+        },
+        "4": {
+          "amt": 22.0,
+          "status": "actual",
+          "ref": "2026.04"
+        },
+        "7": {
+          "amt": 17.0,
+          "status": "actual",
+          "ref": "2026.07"
+        },
+        "10": {
+          "amt": 18.0,
+          "status": "actual",
+          "ref": "2026.10"
+        }
+      },
+      "div_freq": "분기",
+      "low_52": 14555.0,
+      "high_52": 19655.0,
+      "rsi": 42.6,
+      "vol_20": 33.1,
+      "isa_eligible": true,
+      "leverage": 1,
+      "nasdaq_exposure": true,
+      "source": "yfinance(476030.KS)"
+    },
+    "379800": {
+      "ticker": "379800",
+      "market": "KR",
+      "name": "KODEX 미국S&P500",
+      "sector": "미국지수 ETF",
+      "price": 21880.0,
+      "prev_close": 21915.0,
+      "day_pct": -0.16,
+      "div_annual": 486.0,
+      "div_yield": 2.22,
+      "div_months": [
+        1,
+        4,
+        7,
+        10
+      ],
+      "div_schedule": {
+        "1": {
+          "amt": 119.0,
+          "status": "actual",
+          "ref": "2026.01"
+        },
+        "4": {
+          "amt": 118.0,
+          "status": "actual",
+          "ref": "2026.04"
+        },
+        "7": {
+          "amt": 132.0,
+          "status": "actual",
+          "ref": "2026.07"
+        },
+        "10": {
+          "amt": 117.0,
+          "status": "actual",
+          "ref": "2026.10"
+        }
+      },
+      "div_freq": "분기",
+      "low_52": 21365.0,
+      "high_52": 26320.0,
+      "rsi": 41.5,
+      "vol_20": 22.6,
+      "isa_eligible": true,
+      "leverage": 1,
+      "nasdaq_exposure": false,
+      "source": "yfinance(379800.KS)"
+    },
+    "447620": {
+      "ticker": "447620",
+      "market": "KR",
+      "name": "SOL 미국TOP5채권혼합50",
+      "sector": "채권혼합 ETF",
+      "price": 14985.0,
+      "prev_close": 14870.0,
+      "day_pct": 0.77,
+      "div_annual": 65.0,
+      "div_yield": 0.43,
+      "div_months": [
+        4
+      ],
+      "div_schedule": {
+        "4": {
+          "amt": 65.0,
+          "status": "actual",
+          "ref": "2026.04"
+        }
+      },
+      "div_freq": "연배당",
+      "low_52": 14370.0,
+      "high_52": 16445.0,
+      "rsi": 44.4,
+      "vol_20": 20.4,
+      "isa_eligible": true,
+      "leverage": 1,
+      "nasdaq_exposure": false,
+      "source": "yfinance(447620.KS)"
     },
     "SCHD": {
       "ticker": "SCHD",
