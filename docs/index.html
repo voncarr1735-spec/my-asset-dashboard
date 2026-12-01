@@ -248,6 +248,7 @@
       <div class="hdr-actions">
         <button class="btn btn-sm" onclick="openCashModal()">💵 현금</button>
         <button class="btn btn-sm" onclick="openItemModal('holding')">➕ 종목</button>
+        <button id="liveBtn" class="btn btn-sm btn-green hidden" onclick="fetchLiveQuotesFromWorker(false)" title="Cloudflare+KIS 1초 실시간 갱신">🟢 실시간</button>
         <button id="refreshBtn" class="btn btn-sm btn-primary" onclick="triggerCollect()">⚡ 수집</button>
       </div>
     </div>
@@ -531,6 +532,19 @@
       <div id="ghTestMsg" class="muted" style="font-size:11px;"></div>
     </div>
 
+    <div class="subbox" style="margin-bottom:12px; border-color:rgba(52,211,153,0.35);">
+      <div style="font-size:12px; font-weight:700; color:var(--green); margin-bottom:8px;">🟢 실시간 시세 서버 (Cloudflare + 한투 KIS · 0원 · 선택)</div>
+      <div class="field">
+        <label>Cloudflare Worker 주소 (설정 시 열자마자 1초 만에 실시간 시세 반영)</label>
+        <input id="cfgLiveUrl" placeholder="https://my-asset-live.내서브도메인.workers.dev" />
+      </div>
+      <div class="field" style="margin-bottom:4px;">
+        <label>접근 비밀번호 SHARED_SECRET (Worker에 설정한 경우만 입력)</label>
+        <input id="cfgLiveSecret" type="password" placeholder="선택 입력" />
+      </div>
+      <div class="muted" style="font-size:11px;">※ 설정 방법은 저장소의 <code>cloudflare-worker/README.md</code> 참고.</div>
+    </div>
+
     <div class="flex-between">
       <button class="btn btn-sm" onclick="testGitHubConn()">연결 테스트</button>
       <div class="flex-wrap">
@@ -614,7 +628,8 @@ let masterList = []; // [[ticker, name, market, sector], ...]
 let holdings = loadLS(STORAGE_KEYS.HOLDINGS, DEFAULT_HOLDINGS);
 let watchlist = loadLS(STORAGE_KEYS.WATCH, DEFAULT_WATCH);
 let cash = { ...DEFAULT_CASH, ...loadLS(STORAGE_KEYS.CASH, {}) };
-let config = { geminiKey:'', geminiModel:'gemini-4-hydrogen', ghOwner:'', ghRepo:'', ghPat:'', ...loadLS(STORAGE_KEYS.CONFIG, {}) };
+let config = { geminiKey:'', geminiModel:'gemini-4-hydrogen', ghOwner:'', ghRepo:'', ghPat:'', liveUrl:'', liveSecret:'', ...loadLS(STORAGE_KEYS.CONFIG, {}) };
+let liveKisActive = false;
 let smaState = { ...DEFAULT_SMA_STATE, ...loadLS(STORAGE_KEYS.SMA_STATE, {}) };
 let divOpt = { afterTax:true, isaTaxRate:0, selectedMonth:0, ...loadLS(STORAGE_KEYS.DIV_OPT, {}) };
 let aiHistory = loadLS(STORAGE_KEYS.AI_HISTORY, []);
@@ -682,6 +697,47 @@ async function bootstrap() {
   if (!marketData) marketData = buildOfflineFallbackData();
   updateCfgButton();
   renderAll();
+  if (config.liveUrl) fetchLiveQuotesFromWorker(true);
+}
+
+async function fetchLiveQuotesFromWorker(silent = false) {
+  const baseUrl = (config.liveUrl || '').trim().replace(/\/+$/, '');
+  if (!baseUrl) return;
+  const liveBtn = document.getElementById('liveBtn');
+  if (liveBtn) { liveBtn.disabled = true; liveBtn.textContent = '⏳'; }
+  try {
+    const krSet = new Set(), usSet = new Set(['QQQ', 'TQQQ', 'SPYM', 'SGOV']);
+    [...holdings, ...watchlist].forEach(it => {
+      const tk = String(it.ticker || '').toUpperCase();
+      if (!tk) return;
+      if (it.market === 'KR') krSet.add(tk); else usSet.add(tk);
+    });
+    const qs = new URLSearchParams();
+    if (krSet.size) qs.set('kr', [...krSet].join(','));
+    if (usSet.size) qs.set('us', [...usSet].join(','));
+    const headers = {};
+    if (config.liveSecret) headers['X-Api-Secret'] = config.liveSecret;
+    const r = await fetch(`${baseUrl}/?${qs.toString()}`, { headers, cache: 'no-store' });
+    const j = await r.json();
+    if (!r.ok || !j.ok) throw new Error(j.error || `HTTP ${r.status}`);
+    if (!marketData) marketData = buildOfflineFallbackData();
+    if (!marketData.quotes) marketData.quotes = {};
+    Object.entries(j.quotes || {}).forEach(([tk, q]) => {
+      const prev = marketData.quotes[tk] || {};
+      marketData.quotes[tk] = { ...prev, ...q };
+    });
+    if (j.fx && j.fx.usd_krw) marketData.fx = j.fx;
+    if (j.updated_kst) marketData.updated_kst = j.updated_kst;
+    marketData.mode = 'live';
+    liveKisActive = true;
+    holdings.forEach(h => { if (j.quotes?.[h.ticker]) h.useManualPrice = false; });
+    renderAll();
+    if (!silent) showToast(`🟢 KIS 실시간 시세 ${j.count || 0}종목 갱신 완료!`);
+  } catch (e) {
+    if (!silent) showToast(`실시간 시세 조회 실패: ${e.message}`);
+  } finally {
+    if (liveBtn) { liveBtn.disabled = false; liveBtn.textContent = '🟢 실시간'; }
+  }
 }
 
 function buildOfflineFallbackData() {
@@ -862,7 +918,9 @@ function renderAll() {
   if (stEl) stEl.textContent = scopeTitles[viewScope] || scopeTitles.LIQUID;
 
   const modeMap = { live: '실시간 수집', demo: '초기 샘플', offline: '오프라인' };
-  document.getElementById('modeBadge').textContent = modeMap[marketData?.mode] || '준비됨';
+  const mb = document.getElementById('modeBadge');
+  mb.textContent = liveKisActive ? '🟢 KIS 실시간' : (modeMap[marketData?.mode] || '준비됨');
+  mb.className = liveKisActive ? 'badge badge-green' : 'badge badge-blue';
   document.getElementById('hdrFx').textContent = fx.toLocaleString('ko-KR', { maximumFractionDigits:1 });
   document.getElementById('hdrUpdated').textContent = (marketData?.updated_kst || '-').replace('2026-', '').replace(' KST', '');
   document.getElementById('hdrCount').textContent = `종목 ${items.length} · 현금 ${sum.totalAssets>0?(sum.totalCashKrw/sum.totalAssets*100).toFixed(0):0}%`;
@@ -1879,16 +1937,20 @@ function deleteItem() {
 // 설정 & GitHub 신규 티커 자동 동기화 + 즉시 수집
 // =========================================================================
 function updateCfgButton() {
-  const ok = Boolean(config.geminiKey || (config.ghOwner && config.ghRepo && config.ghPat));
+  const ok = Boolean(config.geminiKey || config.liveUrl || (config.ghOwner && config.ghRepo && config.ghPat));
   const btn = document.getElementById('cfgBtn');
   btn.textContent = ok ? '⚙️✓' : '⚙️';
   btn.style.color = ok ? 'var(--green)' : 'var(--text)';
+  const lb = document.getElementById('liveBtn');
+  if (lb) lb.classList.toggle('hidden', !Boolean(config.liveUrl && config.liveUrl.trim()));
 }
 function openSettingsModal() {
   document.getElementById('cfgGeminiKey').value = config.geminiKey || '';
   document.getElementById('cfgGhOwner').value = config.ghOwner || '';
   document.getElementById('cfgGhRepo').value = config.ghRepo || '';
   document.getElementById('cfgGhPat').value = config.ghPat || '';
+  document.getElementById('cfgLiveUrl').value = config.liveUrl || '';
+  document.getElementById('cfgLiveSecret').value = config.liveSecret || '';
   document.getElementById('ghTestMsg').textContent = '';
   document.getElementById('settingsModal').classList.remove('hidden');
 }
@@ -1898,11 +1960,14 @@ function saveSettings() {
     geminiModel: 'gemini-4-hydrogen',
     ghOwner: document.getElementById('cfgGhOwner').value.trim(),
     ghRepo: document.getElementById('cfgGhRepo').value.trim(),
-    ghPat: document.getElementById('cfgGhPat').value.trim()
+    ghPat: document.getElementById('cfgGhPat').value.trim(),
+    liveUrl: document.getElementById('cfgLiveUrl').value.trim(),
+    liveSecret: document.getElementById('cfgLiveSecret').value.trim()
   };
   saveLS(STORAGE_KEYS.CONFIG, config);
   updateCfgButton(); closeModal('settingsModal'); renderAll();
-  showToast('설정이 저장되었습니다.');
+  if (config.liveUrl) fetchLiveQuotesFromWorker(false);
+  else showToast('설정이 저장되었습니다.');
 }
 
 async function testGitHubConn() {
@@ -1974,8 +2039,8 @@ async function triggerCollect() {
     showToast('실시간 시세·배당·200일선 수집을 시작했습니다. (약 30~60초)');
 
     let finished = false;
-    for (let i = 0; i < 30; i++) {
-      await new Promise(r => setTimeout(r, 4000));
+    for (let i = 0; i < 45; i++) {
+      await new Promise(r => setTimeout(r, 2500));
       const runs = await fetch(`https://api.github.com/repos/${config.ghOwner}/${config.ghRepo}/actions/workflows/update.yml/runs?per_page=3`, { headers }).then(r => r.json());
       const run = (runs?.workflow_runs || []).find(r => r.id !== prevRunId);
       if (!run) { btn.textContent = '⏳ 대기 중...'; continue; }

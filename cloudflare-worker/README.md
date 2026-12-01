@@ -1,0 +1,32 @@
+# Cloudflare Workers (무료 0원) + 한국투자증권 KIS Open API 실시간 시세 연동 가이드
+
+브라우저 대시보드에서 열자마자 **0.5~1초 만에 국내·미국 실시간 체결가**를 띄우기 위한 무료 중계 서버 설정 가이드입니다.
+
+- **비용**: **월 0원** (Cloudflare Workers Free 일 10만 회 무료 + KV 일 10만 읽기 무료 + KIS Open API 0원)
+- **보안**: 주문 API는 코드에 단 한 줄도 없으며(조회 전용), `KIS_APP_KEY` / `KIS_APP_SECRET`는 Cloudflare 암호화 Secrets에만 보관됩니다.
+
+---
+
+## 1단계: 한국투자증권 KIS Open API 키 발급 (5분 · 0원)
+1. 스마트폰 **`한국투자`** 앱에서 계좌 보유 확인(없으면 비대면 개설, 잔고 0원 OK)
+2. [KIS Developers 포털](https://apiportal.koreainvestment.com/) 로그인 → **`API 신청`**
+3. **실전투자 App Key / App Secret** 발급 *(모의투자는 초당 1건 제한이라 **실전투자 키(초당 18건)**를 권장합니다. 주문 기능은 아예 없으므로 잔고 0원 계좌여도 안전합니다!)*
+
+## 2단계: Cloudflare Workers 무료 배포 (3분 · 0원 · 카드 불필요)
+1. [Cloudflare 대시보드](https://dash.cloudflare.com/) 무료 가입 & 로그인
+2. 왼쪽 메뉴 **`Compute (Workers)` → `Workers & Pages`** → **`Create`** → **`Create Worker`**
+3. 이름: `my-asset-live` 입력 → **`Deploy`** 클릭
+4. 생성된 Worker 화면에서 **`Edit code`** 클릭 → 기존 코드를 지우고 이 폴더의 [`worker.js`](./worker.js) 내용을 그대로 붙여넣기 → 우측 상단 **`Deploy`** 클릭
+5. 뒤로 나와 Worker의 **`Settings` → `Variables and Secrets`** → **`Add`** 로 아래 2개(또는 3개) 등록:
+   - `KIS_APP_KEY` *(Type: **Secret**)*: 1단계에서 발급받은 App Key
+   - `KIS_APP_SECRET` *(Type: **Secret**)*: 1단계에서 발급받은 App Secret
+   - *(선택)* `SHARED_SECRET` *(Type: **Secret**)*: 나만 호출할 비밀번호 (예: `mysecret123`)
+6. *(권장 · 무료)* 토큰을 20시간 안전 보관하려면:
+   - 왼쪽 메뉴 **`Storage & Databases` → `KV`** → **`Create a namespace`** (`KIS_CACHE`)
+   - Worker의 **`Settings` → `Bindings`** → **`Add`** → **`KV Namespace`** → Variable name: `KIS_CACHE`, Namespace: `KIS_CACHE` 연결 후 저장
+7. Worker 상단에 표시된 주소(예: `https://my-asset-live.내서브도메인.workers.dev`)를 복사!
+
+## 3단계: 내 대시보드 `⚙️`에 주소 입력 (10초)
+1. https://voncarr1735-spec.github.io/my-asset-dashboard/ → 우측 상단 **`⚙️`** 클릭
+2. **`⚡ 실시간 시세 서버 URL (Cloudflare Worker)`** 칸에 2단계에서 복사한 주소 입력 (+ `SHARED_SECRET` 설정했다면 비밀번호도 입력) → **`저장`**
+3. 이제 대시보드를 열거나 **`⚡ 수집`**을 누를 때마다 **1초 만에 국내·미국 실시간 KIS 체결가**가 바로 반영됩니다!
