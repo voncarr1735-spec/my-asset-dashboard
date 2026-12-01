@@ -3,9 +3,11 @@
 원/달러 환율, 그리고 QQQ SMA200 ±2% (TQQQ–SPYM–SGOV) 추세매매 신호 고속 병렬 수집기.
 
 - 고속화: ThreadPoolExecutor(8스레드) 병렬 수집 + 느린 .info 호출 제거 (tickers_master.json 참조)
-- 기본 수집: yfinance + 공식 무료 환율 API (Frankfurter / open.er-api)
+- 안정화: QQQ를 먼저 1회 받아 yfinance 세션을 초기화(동시 시작 충돌 방지)한 뒤 병렬 수집,
+  종목별 최대 3회 재시도, 그래도 실패하면 직전 data.json 값을 유지(stale 표시)하고 실패 원인을 기록
+- 환율: Yahoo 시장환율(KRW=X) -> Frankfurter(ECB) -> open.er-api -> 직전 값 순
 - 선택 업그레이드: KIS_APP_KEY / KIS_APP_SECRET 설정 시 한국투자증권 공식 시세 보강
-- 오프라인 테스트: `python scripts/collect.py --demo`
+- 설정 점검: `python scripts/collect.py --check`
 """
 
 from __future__ import annotations
@@ -15,6 +17,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 import json
 import math
 import os
+import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
@@ -31,9 +34,37 @@ OUTPUT_PATH = DOCS_DIR / "data.json"
 
 KST = timezone(timedelta(hours=9))
 
+# 재시도 간격(초): 1차 실패 후 0.7초, 2차 실패 후 1.8초 대기
+RETRY_DELAYS = (0.7, 1.8)
+FX_SANE_RANGE = (800.0, 2500.0)
+
 
 def load_json(path: Path) -> Any:
     return json.loads(path.read_text(encoding="utf-8"))
+
+
+def load_previous_output() -> dict[str, Any]:
+    """직전 data.json (수집 실패 종목의 값을 유지하기 위한 용도)."""
+    try:
+        if OUTPUT_PATH.exists():
+            prev = load_json(OUTPUT_PATH)
+            if isinstance(prev, dict):
+                return prev
+    except Exception as exc:
+        print(f"[WARN] previous data.json unreadable: {exc}")
+    return {}
+
+
+def _err_text(exc: Exception) -> str:
+    return f"{type(exc).__name__}: {exc}".replace("\n", " ")[:180]
+
+
+def _sane_fx(rate: Any) -> bool:
+    try:
+        r = float(rate)
+    except (TypeError, ValueError):
+        return False
+    return FX_SANE_RANGE[0] < r < FX_SANE_RANGE[1]
 
 
 def build_catalog_lookup() -> dict[str, dict[str, Any]]:
@@ -63,13 +94,30 @@ def build_catalog_lookup() -> dict[str, dict[str, Any]]:
     return lookup
 
 
-def fetch_usd_krw() -> dict[str, Any]:
-    """공식 무료 환율 API 우선 조회 (Frankfurter -> open.er-api -> yfinance)."""
+def fetch_usd_krw(prev_fx: dict[str, Any] | None = None) -> dict[str, Any]:
+    """원/달러 환율: 장중에도 움직이는 Yahoo 시장환율(KRW=X)을 우선 사용.
+
+    ECB(Frankfurter)·open.er-api는 하루 1회 고시값이라 보조로만 사용하고,
+    전부 실패하면 직전 data.json 환율을 유지한다.
+    """
+    now_str = datetime.now(KST).strftime("%Y-%m-%d %H:%M")
+
+    hist, _err = fetch_history_with_retry(["KRW=X"], period="5d", actions=False, attempts=2)
+    if hist is not None:
+        try:
+            rate = float(hist["Close"].dropna().iloc[-1])
+            if _sane_fx(rate):
+                return {"rate": round(rate, 2), "source": "Yahoo 시장환율(KRW=X)", "date": now_str}
+        except Exception:
+            pass
+
     try:
         r = requests.get("https://api.frankfurter.app/latest?from=USD&to=KRW", timeout=8)
         if r.ok:
             j = r.json()
-            return {"rate": round(float(j["rates"]["KRW"]), 2), "source": "Frankfurter(ECB)", "date": j.get("date", "")}
+            rate = float(j["rates"]["KRW"])
+            if _sane_fx(rate):
+                return {"rate": round(rate, 2), "source": "Frankfurter(ECB 고시)", "date": j.get("date", "")}
     except Exception:
         pass
 
@@ -77,20 +125,17 @@ def fetch_usd_krw() -> dict[str, Any]:
         r = requests.get("https://open.er-api.com/v6/latest/USD", timeout=8)
         if r.ok:
             j = r.json()
-            return {"rate": round(float(j["rates"]["KRW"]), 2), "source": "open.er-api", "date": j.get("time_last_update_utc", "")[:16]}
+            rate = float(j["rates"]["KRW"])
+            if _sane_fx(rate):
+                return {"rate": round(rate, 2), "source": "open.er-api(일 1회)", "date": j.get("time_last_update_utc", "")[:16]}
     except Exception:
         pass
 
-    try:
-        import yfinance as yf
+    if prev_fx and _sane_fx(prev_fx.get("usd_krw")):
+        src = str(prev_fx.get("source", "")).replace(" · 이전값", "")
+        return {"rate": float(prev_fx["usd_krw"]), "source": f"{src} · 이전값", "date": prev_fx.get("date", "")}
 
-        hist = yf.Ticker("KRW=X").history(period="5d")
-        if not hist.empty:
-            return {"rate": round(float(hist["Close"].dropna().iloc[-1]), 2), "source": "yfinance(KRW=X)", "date": str(hist.index[-1].date())}
-    except Exception:
-        pass
-
-    return {"rate": 1395.0, "source": "fallback", "date": datetime.now(KST).strftime("%Y-%m-%d")}
+    return {"rate": 1395.0, "source": "fallback", "date": now_str}
 
 
 def calc_rsi(closes: list[float], period: int = 14) -> float:
@@ -155,17 +200,22 @@ def build_domino_schedule(
 
         for m in range(1, 13):
             if (cur_year, m) in by_ym:
+                # 올해 실제로 배당락이 지난 달 = 확정
                 schedule[str(m)] = {"amt": round(by_ym[(cur_year, m)], decimals), "status": "actual", "ref": f"{cur_year}.{m:02d}"}
             elif (cur_year - 1, m) in by_ym:
-                status = "estimated" if m >= cur_month else "actual"
-                schedule[str(m)] = {"amt": round(by_ym[(cur_year - 1, m)], decimals), "status": status, "ref": f"{cur_year - 1}.{m:02d}"}
+                # 작년 동월 기준 예상. 이미 지난 달인데 올해 기록이 없으면 '올해 미지급' 표시
+                entry: dict[str, Any] = {"amt": round(by_ym[(cur_year - 1, m)], decimals), "status": "estimated", "ref": f"{cur_year - 1}.{m:02d}"}
+                if m < cur_month:
+                    entry["missed"] = True
+                schedule[str(m)] = entry
 
     if not schedule and fallback_annual > 0 and fallback_months:
+        # 실제 배당 기록이 없는 종목: 카탈로그 추정치이므로 전부 '예상'
         per_pay = fallback_annual / len(fallback_months)
         for m in fallback_months:
             schedule[str(m)] = {
                 "amt": round(per_pay, decimals),
-                "status": "actual" if m < cur_month else "estimated",
+                "status": "estimated",
                 "ref": "동월추정",
             }
 
@@ -217,9 +267,44 @@ def fetch_kis_kr_price(token: str, ticker: str) -> tuple[float, float] | None:
     return None
 
 
-def fetch_quote_yf(ticker: str, market: str, meta: dict[str, Any], kis_token: str | None) -> dict[str, Any] | None:
+def fetch_history_with_retry(
+    symbols: list[str], period: str, actions: bool = True, attempts: int = 3
+) -> tuple[Any, str]:
+    """후보 심볼을 순서대로 시도하고, 전부 실패하면 잠시 쉬었다가 다시 시도.
+
+    반환: (history DataFrame 또는 None, 사용한 심볼 또는 마지막 실패 사유)
+    한 바퀴에 모든 후보(.KS -> .KQ 등)를 먼저 돌기 때문에 코스닥 종목도 첫 바퀴에 바로 잡힌다.
+    """
     import yfinance as yf
 
+    reasons: dict[str, str] = {}
+    for attempt in range(attempts):
+        for sym in symbols:
+            try:
+                # actions=True: 1회 호출로 가격+배당을 동시에 받아 네트워크 왕복 절감
+                h = yf.Ticker(sym).history(period=period, auto_adjust=False, actions=actions)
+                if h is not None and not h.empty and len(h["Close"].dropna()) >= 2:
+                    if attempt > 0:
+                        print(f"[RETRY-OK] {sym} (attempt {attempt + 1})")
+                    h.attrs["used_symbol"] = sym
+                    return h, sym
+                reasons[sym] = "빈 데이터(empty history)"
+            except Exception as exc:
+                reasons[sym] = _err_text(exc)
+        if attempt < attempts - 1:
+            time.sleep(RETRY_DELAYS[min(attempt, len(RETRY_DELAYS) - 1)])
+    reason = " / ".join(f"{s}: {r}" for s, r in reasons.items()) or "unknown"
+    return None, reason
+
+
+def fetch_quote_yf(
+    ticker: str,
+    market: str,
+    meta: dict[str, Any],
+    kis_token: str | None,
+    preloaded_hist: Any = None,
+) -> tuple[dict[str, Any] | None, str]:
+    """반환: (시세 dict 또는 None, 실패 사유)."""
     yf_symbol = meta.get("yf") or (f"{ticker}.KS" if market == "KR" else ticker)
     symbols_to_try = [yf_symbol]
     if market == "KR" and yf_symbol.endswith(".KS"):
@@ -227,21 +312,14 @@ def fetch_quote_yf(ticker: str, market: str, meta: dict[str, Any], kis_token: st
     if ticker == "SPYM":
         symbols_to_try.append("SPLG")
 
-    hist = None
-    used_symbol = yf_symbol
-    for sym in symbols_to_try:
-        try:
-            # actions=True로 1회 호출에서 가격+배당을 동시에 가져와 네트워크 왕복 절반 단축!
-            h = yf.Ticker(sym).history(period="15mo", auto_adjust=False, actions=True)
-            if h is not None and not h.empty and len(h["Close"].dropna()) >= 2:
-                hist = h
-                used_symbol = sym
-                break
-        except Exception:
-            continue
-
-    if hist is None:
-        return None
+    if preloaded_hist is not None:
+        hist = preloaded_hist
+        used_symbol = preloaded_hist.attrs.get("used_symbol", yf_symbol)
+    else:
+        hist, used_or_reason = fetch_history_with_retry(symbols_to_try, period="15mo")
+        if hist is None:
+            return None, used_or_reason
+        used_symbol = used_or_reason
 
     # 최근 1년 종가 기준 통계
     closes_1y = [float(x) for x in hist["Close"].dropna().tail(252).tolist()]
@@ -286,13 +364,12 @@ def fetch_quote_yf(ticker: str, market: str, meta: dict[str, Any], kis_token: st
         "leverage": int(meta.get("leverage", 1)),
         "nasdaq_exposure": bool(meta.get("nasdaqExposure", False)),
         "source": source,
-    }
+        "as_of": str(hist.index[-1].date()),
+    }, ""
 
 
-def compute_qqq_sma200() -> dict[str, Any] | None:
-    import yfinance as yf
-
-    hist = yf.Ticker("QQQ").history(period="2y", auto_adjust=False)
+def compute_qqq_sma200(hist: Any) -> dict[str, Any] | None:
+    """QQQ 일봉(이미 받아둔 history)으로 200일선 ±2% 신호 계산."""
     if hist is None or hist.empty or len(hist) < 205:
         return None
 
@@ -373,6 +450,7 @@ def send_telegram_signal(data: dict[str, Any]) -> None:
 
 
 def collect_live() -> dict[str, Any]:
+    started = time.monotonic()
     catalog = build_catalog_lookup()
     tracked = load_json(TRACKED_PATH)
 
@@ -394,38 +472,80 @@ def collect_live() -> dict[str, Any]:
             seen.add(k[0])
             targets.append(k)
 
-    # 환율, KIS 토큰, QQQ SMA200, 전 종목 시세·배당을 동시에 병렬 수집!
-    quotes: dict[str, dict[str, Any]] = {}
-    with ThreadPoolExecutor(max_workers=8) as pool:
-        fx_future = pool.submit(fetch_usd_krw)
-        sma_future = pool.submit(compute_qqq_sma200)
-        kis_token = get_kis_token()
+    prev = load_previous_output()
+    prev_quotes: dict[str, Any] = prev.get("quotes") or {}
+    prev_as_of_fallback = str(prev.get("updated_kst", ""))[:10]
 
-        quote_futures = {
-            pool.submit(fetch_quote_yf, tk, market, catalog.get(tk, {"market": market, "name": tk}), kis_token): (tk, market)
-            for tk, market in targets
-        }
+    quotes: dict[str, dict[str, Any]] = {}
+    failed: list[dict[str, Any]] = []
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        kis_future = pool.submit(get_kis_token)
+
+        # 1) QQQ를 먼저 1회 받아 yfinance 세션(쿠키·캐시)을 초기화 -> 8개 동시 시작 시 첫 종목이 실패하던 문제 방지.
+        #    같은 데이터로 200일선과 QQQ 시세를 함께 계산(중복 다운로드 제거).
+        qqq_hist, qqq_reason = fetch_history_with_retry(["QQQ"], period="2y")
+        sma200: dict[str, Any] | None = None
+        if qqq_hist is not None:
+            try:
+                sma200 = compute_qqq_sma200(qqq_hist)
+            except Exception as exc:
+                print(f"[WARN] SMA200 calc failed: {_err_text(exc)}")
+        else:
+            print(f"[WARN] QQQ history failed: {qqq_reason}")
+
+        # 2) 환율 + 전 종목 시세·배당 병렬 수집
+        fx_future = pool.submit(fetch_usd_krw, prev.get("fx"))
+        kis_token = kis_future.result()
+        quote_futures = {}
+        for tk, market in targets:
+            meta = catalog.get(tk, {"market": market, "name": tk})
+            pre = qqq_hist if (tk == "QQQ" and qqq_hist is not None) else None
+            quote_futures[pool.submit(fetch_quote_yf, tk, market, meta, kis_token, pre)] = (tk, market)
+
         for fut in as_completed(quote_futures):
             tk, market = quote_futures[fut]
             try:
-                q = fut.result()
-                if q:
-                    quotes[tk] = q
-                    print(f"[OK] {tk} ({market}): {q['price']} | div={q['div_annual']}")
-                else:
-                    print(f"[SKIP] {tk} ({market}): fetch failed")
+                q, reason = fut.result()
             except Exception as exc:
-                print(f"[ERR] {tk} ({market}): {exc}")
+                q, reason = None, _err_text(exc)
+            if q:
+                quotes[tk] = q
+                print(f"[OK] {tk} ({market}): {q['price']} | div={q['div_annual']}")
+                continue
+            prev_q = prev_quotes.get(tk)
+            if prev_q:
+                kept = dict(prev_q)
+                kept["stale"] = True
+                kept["stale_reason"] = reason[:180]
+                kept.setdefault("as_of", prev_as_of_fallback)
+                quotes[tk] = kept
+                print(f"[KEEP] {tk} ({market}): 수집 실패 -> 직전 값 유지 (as_of {kept.get('as_of')}) | {reason}")
+            else:
+                print(f"[FAIL] {tk} ({market}): {reason}")
+            failed.append({"ticker": tk, "market": market, "reason": reason[:180], "kept_previous": bool(prev_q)})
 
         fx = fx_future.result()
-        sma200 = sma_future.result()
+
+    if sma200 is None and prev.get("sma200_signal"):
+        sma200 = dict(prev["sma200_signal"])
+        sma200["stale"] = True
+        print(f"[KEEP] QQQ SMA200: 계산 실패 -> 직전 값 유지 (as_of {sma200.get('as_of')})")
+
+    # 추적 목록 순서로 정렬 (커밋 diff를 작게 유지)
+    ordered = {tk: quotes[tk] for tk, _ in targets if tk in quotes}
+
+    if failed:
+        names = ", ".join(f["ticker"] for f in failed)
+        print(f"::warning title=시세 수집 일부 실패::{names} (직전 값 유지 여부는 로그 [KEEP]/[FAIL] 참고)")
 
     return {
-        "schema_version": 2,
+        "schema_version": 3,
         "mode": "live",
         "updated_kst": datetime.now(KST).strftime("%Y-%m-%d %H:%M KST"),
         "fx": {"usd_krw": fx["rate"], "source": fx["source"], "date": fx["date"]},
-        "quotes": quotes,
+        "quotes": ordered,
+        "failed": failed,
+        "collect_sec": round(time.monotonic() - started, 1),
         "sma200_signal": sma200,
     }
 
@@ -442,7 +562,11 @@ def main() -> None:
     data = collect_live()
     DOCS_DIR.mkdir(parents=True, exist_ok=True)
     OUTPUT_PATH.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"[DONE] Wrote {OUTPUT_PATH} ({len(data.get('quotes', {}))} tickers, mode={data['mode']})")
+    stale_n = sum(1 for q in data.get("quotes", {}).values() if q.get("stale"))
+    print(
+        f"[DONE] Wrote {OUTPUT_PATH} ({len(data.get('quotes', {}))} tickers, stale={stale_n}, "
+        f"fx={data['fx']['usd_krw']} [{data['fx']['source']}], {data.get('collect_sec')}s)"
+    )
     send_telegram_signal(data)
 
 

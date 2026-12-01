@@ -5,6 +5,10 @@
  * - IP 제한 없음 (KIS Open API는 IP 화이트리스트 불필요)
  * - 24시간 KIS Access Token을 KV(선택) 또는 메모리에 안전 캐시 (1분 재발급 제한 회피)
  * - 시세 응답은 Cloudflare Edge Cache로 20초 캐싱 (0.2초 초고속 응답 + KIS 초당 호출 제한 보호)
+ * - KIS 초당 호출 한도(약 20건)를 넘지 않도록 초당 15건으로 나눠 요청 + 한도 초과 응답 시 1회 재시도
+ * - 미국 종목 거래소(NAS/NYS/AMS)를 한 번 찾으면 기억(메모리·KV) -> 다음부터 1번 요청으로 끝
+ * - 환율: Yahoo 시장환율(장중 실시간) 우선, 실패 시 open.er-api(일 1회 고시)
+ * - 응답에 failed(조회 실패 종목) 목록 포함 -> 대시보드가 '실시간 일부'로 정확히 표시
  *
  * [Cloudflare 대시보드 Variables and Secrets 설정]
  *   - KIS_APP_KEY      (Secret): 한국투자증권 실전(권장, 초당 18건) App Key
@@ -17,6 +21,57 @@
 const KIS_BASE = "https://openapi.koreainvestment.com:9443";
 let memToken = null;
 let memTokenExp = 0;
+const excdMem = new Map(); // 미국 종목 -> 찾아낸 거래소 코드
+
+// ---- KIS 초당 호출 한도 보호 (실전 약 20건/초 -> 여유 두고 15건/초) ----
+const KIS_MAX_PER_SEC = 15;
+let kisCallTimes = [];
+async function kisSlot() {
+  for (;;) {
+    const now = Date.now();
+    kisCallTimes = kisCallTimes.filter((t) => now - t < 1000);
+    if (kisCallTimes.length < KIS_MAX_PER_SEC) {
+      kisCallTimes.push(now);
+      return;
+    }
+    await new Promise((r) => setTimeout(r, 1000 - (now - kisCallTimes[0]) + 5));
+  }
+}
+function isRateLimited(status, text) {
+  return status === 429 || /EGW00201|초당|거래건수/.test(text || "");
+}
+// KIS GET 호출: 한도 대기 + 한도 초과 응답이면 1초 뒤 1회 재시도
+async function kisGet(url, headers) {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    await kisSlot();
+    let r;
+    try {
+      r = await fetch(url, { headers, signal: AbortSignal.timeout(6000) });
+    } catch {
+      if (attempt === 0) continue;
+      return null;
+    }
+    const text = await r.text();
+    if (!r.ok || isRateLimited(r.status, r.ok ? "" : text)) {
+      if (attempt === 0 && isRateLimited(r.status, text)) {
+        await new Promise((res) => setTimeout(res, 1000));
+        continue;
+      }
+      return null;
+    }
+    try {
+      const j = JSON.parse(text);
+      if (j && j.rt_cd && j.rt_cd !== "0" && isRateLimited(0, `${j.msg_cd || ""} ${j.msg1 || ""}`) && attempt === 0) {
+        await new Promise((res) => setTimeout(res, 1000));
+        continue;
+      }
+      return j;
+    } catch {
+      return null;
+    }
+  }
+  return null;
+}
 
 function corsHeaders(req, env) {
   const allowed = env.ALLOWED_ORIGIN || "https://voncarr1735-spec.github.io";
@@ -80,17 +135,13 @@ async function getKisToken(env) {
 
 async function fetchKrQuote(token, env, ticker) {
   const url = `${KIS_BASE}/uapi/domestic-stock/v1/quotations/inquire-price?fid_cond_mrkt_div_code=J&fid_input_iscd=${encodeURIComponent(ticker)}`;
-  const r = await fetch(url, {
-    headers: {
-      "content-type": "application/json",
-      authorization: `Bearer ${token}`,
-      appkey: env.KIS_APP_KEY,
-      appsecret: env.KIS_APP_SECRET,
-      tr_id: "FHKST01010100",
-    },
+  const j = await kisGet(url, {
+    "content-type": "application/json",
+    authorization: `Bearer ${token}`,
+    appkey: env.KIS_APP_KEY,
+    appsecret: env.KIS_APP_SECRET,
+    tr_id: "FHKST01010100",
   });
-  if (!r.ok) return null;
-  const j = await r.json();
   const o = j?.output;
   const price = Number(o?.stck_prpr || 0);
   if (!price) return null;
@@ -107,32 +158,53 @@ async function fetchKrQuote(token, env, ticker) {
 const US_EXCD_HINT = {
   QQQ: "NAS", TQQQ: "NAS", QQQM: "NAS", NVDA: "NAS", AAPL: "NAS", MSFT: "NAS",
   GOOGL: "NAS", AMZN: "NAS", META: "NAS", TSLA: "NAS", AVGO: "NAS", PLTR: "NAS",
-  JEPQ: "NAS", TLT: "NAS", SOXX: "NAS",
+  JEPQ: "NAS", TLT: "NAS", SOXX: "NAS", GPIQ: "NAS",
   QLD: "AMS", SPYM: "AMS", SPLG: "AMS", SGOV: "AMS", SCHD: "AMS", VOO: "AMS",
   VTI: "AMS", JEPI: "AMS", SOXL: "AMS", GLD: "AMS",
   O: "NYS", MAIN: "NYS", KO: "NYS", LLY: "NYS", TSM: "NYS", "BRK-B": "NYS",
 };
 
+async function knownExcd(env, ticker) {
+  if (excdMem.has(ticker)) return excdMem.get(ticker);
+  if (env.KIS_CACHE) {
+    try {
+      const v = await env.KIS_CACHE.get(`excd:${ticker}`);
+      if (v) {
+        excdMem.set(ticker, v);
+        return v;
+      }
+    } catch {}
+  }
+  return US_EXCD_HINT[ticker] || null;
+}
+
+async function rememberExcd(env, ticker, excd) {
+  if (excdMem.get(ticker) === excd) return;
+  excdMem.set(ticker, excd);
+  if (env.KIS_CACHE && US_EXCD_HINT[ticker] !== excd) {
+    try {
+      await env.KIS_CACHE.put(`excd:${ticker}`, excd, { expirationTtl: 60 * 60 * 24 * 30 });
+    } catch {}
+  }
+}
+
 async function fetchUsQuote(token, env, ticker) {
-  const hint = US_EXCD_HINT[ticker];
+  const hint = await knownExcd(env, ticker);
   const order = hint ? [hint, ...["NAS", "AMS", "NYS"].filter((x) => x !== hint)] : ["NAS", "AMS", "NYS"];
 
   for (const excd of order) {
     const url = `${KIS_BASE}/uapi/overseas-price/v1/quotations/price?AUTH=&EXCD=${excd}&SYMB=${encodeURIComponent(ticker)}`;
-    const r = await fetch(url, {
-      headers: {
-        "content-type": "application/json",
-        authorization: `Bearer ${token}`,
-        appkey: env.KIS_APP_KEY,
-        appsecret: env.KIS_APP_SECRET,
-        tr_id: "HHDFS00000300",
-      },
+    const j = await kisGet(url, {
+      "content-type": "application/json",
+      authorization: `Bearer ${token}`,
+      appkey: env.KIS_APP_KEY,
+      appsecret: env.KIS_APP_SECRET,
+      tr_id: "HHDFS00000300",
     });
-    if (!r.ok) continue;
-    const j = await r.json();
     const o = j?.output;
     const price = Number(o?.last || 0);
     if (price > 0) {
+      await rememberExcd(env, ticker, excd);
       return {
         ticker,
         market: "US",
@@ -147,12 +219,25 @@ async function fetchUsQuote(token, env, ticker) {
 }
 
 async function fetchFxUsdKrw() {
+  // 1) Yahoo 시장환율 (장중 실시간으로 움직임) — 대시보드는 live:true 환율만 덮어씀
   try {
-    const r = await fetch("https://open.er-api.com/v6/latest/USD");
+    const r = await fetch("https://query1.finance.yahoo.com/v8/finance/chart/KRW=X?interval=1m&range=1d", {
+      headers: { "User-Agent": "Mozilla/5.0 (compatible; asset-dashboard-live/1.0)", Accept: "application/json" },
+      signal: AbortSignal.timeout(4000),
+    });
+    if (r.ok) {
+      const j = await r.json();
+      const rate = Number(j?.chart?.result?.[0]?.meta?.regularMarketPrice || 0);
+      if (rate > 800 && rate < 2500) return { usd_krw: Math.round(rate * 100) / 100, source: "Yahoo 시장환율(KRW=X)", live: true };
+    }
+  } catch {}
+  // 2) open.er-api (하루 1회 고시값 -> live:false, 대시보드는 수집 데이터 환율을 유지)
+  try {
+    const r = await fetch("https://open.er-api.com/v6/latest/USD", { signal: AbortSignal.timeout(4000) });
     if (r.ok) {
       const j = await r.json();
       const rate = Number(j?.rates?.KRW || 0);
-      if (rate > 0) return { usd_krw: Math.round(rate * 100) / 100, source: "open.er-api" };
+      if (rate > 0) return { usd_krw: Math.round(rate * 100) / 100, source: "open.er-api", live: false };
     }
   } catch {}
   return null;
@@ -199,13 +284,13 @@ export default {
       return hit;
     }
 
-    const krList = (url.searchParams.get("kr") || "").split(",").map((s) => s.trim().toUpperCase()).filter(Boolean).slice(0, 20);
-    const usList = (url.searchParams.get("us") || "").split(",").map((s) => s.trim().toUpperCase()).filter(Boolean).slice(0, 20);
+    const krList = (url.searchParams.get("kr") || "").split(",").map((s) => s.trim().toUpperCase()).filter(Boolean).slice(0, 40);
+    const usList = (url.searchParams.get("us") || "").split(",").map((s) => s.trim().toUpperCase()).filter(Boolean).slice(0, 40);
 
     try {
       const [token, fx] = await Promise.all([getKisToken(env), fetchFxUsdKrw()]);
 
-      // 초당 호출 제한(실전 18 TPS) 안에서 안전하게 병렬 조회
+      // 초당 호출 제한 안에서 병렬 조회 (kisGet이 초당 15건으로 자동 조절)
       const quotes = {};
       const tasks = [
         ...krList.map((tk) => fetchKrQuote(token, env, tk)),
@@ -224,6 +309,7 @@ export default {
         updated_kst: nowKst,
         fx,
         count: Object.keys(quotes).length,
+        failed: [...krList, ...usList].filter((tk) => !quotes[tk]),
         quotes,
       });
 

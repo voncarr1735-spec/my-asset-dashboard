@@ -16,28 +16,55 @@ on:
 permissions:
   contents: write
 
+# 수집이 겹치면 data.json push가 충돌하므로 한 번에 하나씩 순서대로 실행
+concurrency:
+  group: market-data-collect
+  cancel-in-progress: false
+
+env:
+  VENV_DIR: /home/runner/.venv-collect
+
 jobs:
   collect:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Set up Python
+        id: py
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-          cache: 'pip'
-          cache-dependency-path: requirements-fast.txt
 
-      - name: Install fast runtime dependencies
-        run: pip install -q -r requirements-fast.txt
+      # 설치가 끝난 가상환경 통째로 캐시 -> 매번 10초 걸리던 pip 설치 생략.
+      # yfinance는 Yahoo 변경에 맞춰 자주 업데이트되므로 캐시는 주 1회 새로 만든다.
+      - name: Cache key (weekly)
+        id: week
+        run: echo "key=$(date -u +%G-%V)" >> "$GITHUB_OUTPUT"
 
-      - name: Build KR + US All-Tickers Master Catalog (weekly or manual)
+      - name: Restore Python venv cache
+        id: venv
+        uses: actions/cache@v4
+        with:
+          path: /home/runner/.venv-collect
+          key: venv-${{ runner.os }}-py${{ steps.py.outputs.python-version }}-${{ hashFiles('requirements-fast.txt') }}-${{ steps.week.outputs.key }}
+
+      - name: Install fast runtime dependencies (cache miss only)
+        if: steps.venv.outputs.cache-hit != 'true'
         run: |
-          if [ "${{ github.event.inputs.rebuild_catalog }}" = "true" ] || [ ! -f docs/tickers_master.json ] || [ "$(date +%u)" = "1" ]; then
-            pip install -q finance-datareader beautifulsoup4 lxml
-            python scripts/build_master_tickers.py
+          python -m venv "$VENV_DIR"
+          "$VENV_DIR/bin/pip" install -q --disable-pip-version-check -r requirements-fast.txt
+
+      # 전 종목 카탈로그는 주 1회(월요일 예약 실행)만 재생성 -> 월요일 ⚡수집도 빠르게
+      - name: Build KR + US All-Tickers Master Catalog (weekly schedule or manual)
+        run: |
+          if [ "${{ github.event.inputs.rebuild_catalog }}" = "true" ] || [ ! -f docs/tickers_master.json ] || { [ "${{ github.event_name }}" = "schedule" ] && [ "$(date -u +%u)" = "1" ]; }; then
+            "$VENV_DIR/bin/pip" install -q --disable-pip-version-check finance-datareader beautifulsoup4 lxml
+            "$VENV_DIR/bin/python" scripts/build_master_tickers.py
+          else
+            echo "skip catalog rebuild"
           fi
 
       - name: Collect quotes, Domino dividend schedule, FX & QQQ SMA200 (parallel)
@@ -47,12 +74,27 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           DASHBOARD_URL: ${{ vars.DASHBOARD_URL }}
-        run: python scripts/collect.py
+        run: '"$VENV_DIR/bin/python" scripts/collect.py'
 
       - name: Commit updated data & catalog
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add docs/data.json docs/tickers_master.json
-          git diff --cached --quiet || git commit -m "chore: update market, dividends & sma200 data"
-          git push
+          if git diff --cached --quiet; then
+            echo "no data changes"
+            exit 0
+          fi
+          git commit -q -m "chore: update market, dividends & sma200 data"
+          # 수집 중에 대시보드 변경(티커 동기화 등)이 main에 올라오면 그 위로 다시 얹어서 재시도
+          for i in 1 2 3; do
+            if git push -q; then
+              echo "pushed"
+              exit 0
+            fi
+            echo "push rejected - rebase onto latest main and retry ($i/3)"
+            git fetch -q --depth=50 origin main
+            git rebase -q origin/main || { git rebase --abort; exit 1; }
+            sleep 2
+          done
+          exit 1
