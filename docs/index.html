@@ -1691,7 +1691,7 @@ function onSearchInput() {
   }).join('');
 
   if (rawQ) {
-    const guessMarket = /^[0-9]{5,6}$/.test(rawQ) ? 'KR' : (/^[A-Za-z.-]{1,6}$/.test(rawQ) ? 'US' : 'KR');
+    const guessMarket = /^[0-9]{4}[0-9A-Za-z]{2}$/.test(rawQ) ? 'KR' : (/^[A-Za-z.-]{1,6}$/.test(rawQ) ? 'US' : 'KR');
     html += `<div class="ac-item" style="background:rgba(59,130,246,0.1);" onclick="applyDirectTicker('${rawQ.replace(/'/g,'')}', '${guessMarket}')">
       <div><b>➕ "${escapeHtml(rawQ.toUpperCase())}" 직접 등록</b><div class="muted" style="font-size:11px;">저장 후 ⚡수집 실행 시 시세·과거 12개월 배당 자동 연동</div></div>
       <span class="badge badge-blue">${guessMarket}</span>
@@ -2041,6 +2041,17 @@ function importPortfolio(ev) {
   r.onload = () => {
     try {
       const j = JSON.parse(r.result);
+      if (j.merge && Array.isArray(j.holdings)) {
+        // 병합 복원: 기존 일반/ISA 계좌는 그대로 유지하고 지정 계좌(예: PENSION/IRP)만 안전하게 반영
+        const replaceSet = new Set(j.replaceAccounts || []);
+        const kept = replaceSet.size ? holdings.filter(h => !replaceSet.has(h.account || 'GENERAL')) : [...holdings];
+        holdings = [...kept, ...j.holdings];
+        saveLS(STORAGE_KEYS.HOLDINGS, holdings);
+        if (j.cash) { cash = { ...cash, ...j.cash }; saveLS(STORAGE_KEYS.CASH, cash); }
+        renderAll();
+        showToast(`기존 계좌를 유지한 채 ${j.holdings.length}개 종목을 병합 반영했습니다!`);
+        return;
+      }
       if (j.holdings) { holdings = j.holdings; saveLS(STORAGE_KEYS.HOLDINGS, holdings); }
       if (j.watchlist) { watchlist = j.watchlist; saveLS(STORAGE_KEYS.WATCH, watchlist); }
       if (j.cash) { cash = { ...DEFAULT_CASH, ...j.cash }; saveLS(STORAGE_KEYS.CASH, cash); }
@@ -2050,6 +2061,7 @@ function importPortfolio(ev) {
     } catch { showToast('올바른 백업 JSON 파일이 아닙니다.'); }
   };
   r.readAsText(f);
+  ev.target.value = '';
 }
 function escapeHtml(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
 let toastTimer;

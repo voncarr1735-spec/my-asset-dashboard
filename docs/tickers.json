@@ -29,7 +29,12 @@
     {"ticker": "411060", "yf": "411060.KS", "name": "ACE KRX금현물", "sector": "원자재/금", "isaEligible": true, "leverage": 1, "nasdaqExposure": false, "divFreq": "무배당", "divMonths": [], "estDiv": 0},
     {"ticker": "381170", "yf": "381170.KS", "name": "TIGER 미국테크TOP10 INDXX", "sector": "미국테크 ETF", "isaEligible": true, "leverage": 1, "nasdaqExposure": true, "divFreq": "분기", "divMonths": [2, 5, 8, 11], "estDiv": 60},
     {"ticker": "453850", "yf": "453850.KS", "name": "ACE 미국30년국채액티브(H)", "sector": "채권 ETF", "isaEligible": true, "leverage": 1, "nasdaqExposure": false, "divFreq": "월배당", "divMonths": [1,2,3,4,5,6,7,8,9,10,11,12], "estDiv": 360},
-    {"ticker": "459580", "yf": "459580.KS", "name": "KODEX CD금리액티브(합성)", "sector": "단기채/현금성", "isaEligible": true, "leverage": 1, "nasdaqExposure": false, "divFreq": "무배당", "divMonths": [], "estDiv": 0}
+    {"ticker": "459580", "yf": "459580.KS", "name": "KODEX CD금리액티브(합성)", "sector": "단기채/현금성", "isaEligible": true, "leverage": 1, "nasdaqExposure": false, "divFreq": "무배당", "divMonths": [], "estDiv": 0},
+    {"ticker": "0183J0", "yf": "0183J0.KS", "name": "TIGER 미국우주테크", "sector": "미국테크/우주 ETF", "isaEligible": true, "leverage": 1, "nasdaqExposure": false, "divFreq": "무배당", "divMonths": [], "estDiv": 0},
+    {"ticker": "0185L0", "yf": "0185L0.KS", "name": "TIME 글로벌휴머노이드로봇산업액티브", "sector": "AI/로봇 ETF", "isaEligible": true, "leverage": 1, "nasdaqExposure": false, "divFreq": "무배당", "divMonths": [], "estDiv": 0},
+    {"ticker": "381180", "yf": "381180.KS", "name": "TIGER 미국필라델피아반도체나스닥", "sector": "반도체 ETF", "isaEligible": true, "leverage": 1, "nasdaqExposure": true, "divFreq": "분기", "divMonths": [2, 5, 8, 11], "estDiv": 110},
+    {"ticker": "476030", "yf": "476030.KS", "name": "SOL 미국나스닥100", "sector": "미국지수 ETF", "isaEligible": true, "leverage": 1, "nasdaqExposure": true, "divFreq": "분기", "divMonths": [2, 5, 8, 11], "estDiv": 80},
+    {"ticker": "447620", "yf": "447620.KS", "name": "SOL 미국TOP5채권혼합50", "sector": "채권혼합 ETF", "isaEligible": true, "leverage": 1, "nasdaqExposure": false, "divFreq": "월배당", "divMonths": [1,2,3,4,5,6,7,8,9,10,11,12], "estDiv": 420}
   ],
   "us": [
     {"ticker": "QQQ", "yf": "QQQ", "name": "Invesco QQQ Trust (나스닥100)", "sector": "미국지수 ETF", "isaEligible": false, "leverage": 1, "nasdaqExposure": true, "divFreq": "분기", "divMonths": [4, 7, 10, 12], "estDiv": 2.95},
