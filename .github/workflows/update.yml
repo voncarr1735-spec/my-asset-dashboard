@@ -57,10 +57,10 @@ jobs:
           python -m venv "$VENV_DIR"
           "$VENV_DIR/bin/pip" install -q --disable-pip-version-check -r requirements-fast.txt
 
-      # 전 종목 카탈로그는 주 1회(월요일 예약 실행)만 재생성 -> 월요일 ⚡수집도 빠르게
+      # 전 종목 카탈로그는 주 1회(월요일 국내장 마감 예약 실행)만 재생성 -> 화요일 아침/수동 ⚡수집 고속 유지
       - name: Build KR + US All-Tickers Master Catalog (weekly schedule or manual)
         run: |
-          if [ "${{ github.event.inputs.rebuild_catalog }}" = "true" ] || [ ! -f docs/tickers_master.json ] || { [ "${{ github.event_name }}" = "schedule" ] && [ "$(date -u +%u)" = "1" ]; }; then
+          if [ "${{ github.event.inputs.rebuild_catalog }}" = "true" ] || [ ! -f docs/tickers_master.json ] || { [ "${{ github.event_name }}" = "schedule" ] && [ "$(date -u +%u)" = "1" ] && [ "$(date -u +%H)" -lt 12 ]; }; then
             "$VENV_DIR/bin/pip" install -q --disable-pip-version-check finance-datareader beautifulsoup4 lxml
             "$VENV_DIR/bin/python" scripts/build_master_tickers.py
           else

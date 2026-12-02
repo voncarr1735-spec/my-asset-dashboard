@@ -203,9 +203,10 @@ def build_domino_schedule(
                 # 올해 실제로 배당락이 지난 달 = 확정
                 schedule[str(m)] = {"amt": round(by_ym[(cur_year, m)], decimals), "status": "actual", "ref": f"{cur_year}.{m:02d}"}
             elif (cur_year - 1, m) in by_ym:
-                # 작년 동월 기준 예상. 이미 지난 달인데 올해 기록이 없으면 '올해 미지급' 표시
+                # 작년 동월 기준 예상. 2달 이상 지난 달인데도 올해 기록이 없으면 '올해 미지급' 표시
+                # (직전 월은 ETF 분배금 데이터 반영 지연이 잦아 오탐 방지)
                 entry: dict[str, Any] = {"amt": round(by_ym[(cur_year - 1, m)], decimals), "status": "estimated", "ref": f"{cur_year - 1}.{m:02d}"}
-                if m < cur_month:
+                if m < cur_month - 1:
                     entry["missed"] = True
                 schedule[str(m)] = entry
 
@@ -283,7 +284,7 @@ def fetch_history_with_retry(
             try:
                 # actions=True: 1회 호출로 가격+배당을 동시에 받아 네트워크 왕복 절감
                 h = yf.Ticker(sym).history(period=period, auto_adjust=False, actions=actions)
-                if h is not None and not h.empty and len(h["Close"].dropna()) >= 2:
+                if h is not None and not h.empty and len(h["Close"].dropna()) >= 1:
                     if attempt > 0:
                         print(f"[RETRY-OK] {sym} (attempt {attempt + 1})")
                     h.attrs["used_symbol"] = sym
@@ -321,10 +322,10 @@ def fetch_quote_yf(
             return None, used_or_reason
         used_symbol = used_or_reason
 
-    # 최근 1년 종가 기준 통계
+    # 최근 1년 종가 기준 통계 (신규 상장 1일차 종목도 안전하게 처리)
     closes_1y = [float(x) for x in hist["Close"].dropna().tail(252).tolist()]
     price = closes_1y[-1]
-    prev_close = closes_1y[-2]
+    prev_close = closes_1y[-2] if len(closes_1y) >= 2 else price
     day_pct = round(((price - prev_close) / prev_close) * 100.0, 2) if prev_close > 0 else 0.0
     source = f"yfinance({used_symbol})"
 

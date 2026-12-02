@@ -21,6 +21,8 @@
 const KIS_BASE = "https://openapi.koreainvestment.com:9443";
 let memToken = null;
 let memTokenExp = 0;
+let memFx = null;
+let memFxExp = 0;
 const excdMem = new Map(); // 미국 종목 -> 찾아낸 거래소 코드
 
 // ---- KIS 초당 호출 한도 보호 (실전 약 20건/초 -> 여유 두고 15건/초) ----
@@ -76,9 +78,8 @@ async function kisGet(url, headers) {
 function corsHeaders(req, env) {
   const allowed = env.ALLOWED_ORIGIN || "https://voncarr1735-spec.github.io";
   const origin = req.headers.get("Origin") || "";
-  const allowOrigin = (origin === allowed || origin.startsWith("http://localhost") || origin.startsWith("http://127.0.0.1"))
-    ? origin
-    : allowed;
+  const isLocal = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
+  const allowOrigin = (origin === allowed || isLocal) ? origin : allowed;
   return {
     "Access-Control-Allow-Origin": allowOrigin,
     "Access-Control-Allow-Methods": "GET, OPTIONS",
@@ -218,7 +219,9 @@ async function fetchUsQuote(token, env, ticker) {
   return null;
 }
 
-async function fetchFxUsdKrw() {
+async function fetchFxUsdKrw(forceFresh = false) {
+  const now = Date.now();
+  if (!forceFresh && memFx && now < memFxExp) return memFx;
   // 1) Yahoo 시장환율 (장중 실시간으로 움직임) — 대시보드는 live:true 환율만 덮어씀
   try {
     const r = await fetch("https://query1.finance.yahoo.com/v8/finance/chart/KRW=X?interval=1m&range=1d", {
@@ -228,7 +231,11 @@ async function fetchFxUsdKrw() {
     if (r.ok) {
       const j = await r.json();
       const rate = Number(j?.chart?.result?.[0]?.meta?.regularMarketPrice || 0);
-      if (rate > 800 && rate < 2500) return { usd_krw: Math.round(rate * 100) / 100, source: "Yahoo 시장환율(KRW=X)", live: true };
+      if (rate > 800 && rate < 2500) {
+        const res = { usd_krw: Math.round(rate * 100) / 100, source: "Yahoo 시장환율(KRW=X)", live: true };
+        memFx = res; memFxExp = now + 45000;
+        return res;
+      }
     }
   } catch {}
   // 2) open.er-api (하루 1회 고시값 -> live:false, 대시보드는 수집 데이터 환율을 유지)
@@ -237,10 +244,14 @@ async function fetchFxUsdKrw() {
     if (r.ok) {
       const j = await r.json();
       const rate = Number(j?.rates?.KRW || 0);
-      if (rate > 0) return { usd_krw: Math.round(rate * 100) / 100, source: "open.er-api", live: false };
+      if (rate > 0) {
+        const res = { usd_krw: Math.round(rate * 100) / 100, source: "open.er-api", live: false };
+        memFx = res; memFxExp = now + 60000;
+        return res;
+      }
     }
   } catch {}
-  return null;
+  return memFx || null;
 }
 
 export default {
@@ -273,22 +284,32 @@ export default {
       });
     }
 
-    // 20초 엣지 캐시 (연타 방지 + 초고속 응답)
+    // 20초 엣지 캐시 (연타 방지 + 초고속 응답, 수동 '🟢 실시간' 클릭 시 fresh=1로 캐시 우회)
+    const forceFresh = url.searchParams.get("fresh") === "1";
+    const cacheUrl = new URL(url.toString());
+    cacheUrl.searchParams.delete("fresh");
+    cacheUrl.searchParams.delete("secret");
     const cache = caches.default;
-    const cacheKey = new Request(url.toString(), { method: "GET" });
-    const cachedRes = await cache.match(cacheKey);
-    if (cachedRes) {
-      const hit = new Response(cachedRes.body, cachedRes);
-      Object.entries(cors).forEach(([k, v]) => hit.headers.set(k, v));
-      hit.headers.set("X-Cache", "HIT");
-      return hit;
+    const cacheKey = new Request(cacheUrl.toString(), { method: "GET" });
+    if (!forceFresh) {
+      const cachedRes = await cache.match(cacheKey);
+      if (cachedRes) {
+        const hit = new Response(cachedRes.body, cachedRes);
+        Object.entries(cors).forEach(([k, v]) => hit.headers.set(k, v));
+        hit.headers.set("X-Cache", "HIT");
+        return hit;
+      }
     }
 
-    const krList = (url.searchParams.get("kr") || "").split(",").map((s) => s.trim().toUpperCase()).filter(Boolean).slice(0, 40);
-    const usList = (url.searchParams.get("us") || "").split(",").map((s) => s.trim().toUpperCase()).filter(Boolean).slice(0, 40);
+    // Cloudflare 무료 티어(요청당 50 subrequest) 안전 상한: 합산 최대 35종목 (클라이언트가 25개씩 자동 분할 호출)
+    const rawKr = (url.searchParams.get("kr") || "").split(",").map((s) => s.trim().toUpperCase()).filter(Boolean);
+    const rawUs = (url.searchParams.get("us") || "").split(",").map((s) => s.trim().toUpperCase()).filter(Boolean);
+    const MAX_TOTAL = 35;
+    const krList = rawKr.slice(0, MAX_TOTAL);
+    const usList = rawUs.slice(0, Math.max(0, MAX_TOTAL - krList.length));
 
     try {
-      const [token, fx] = await Promise.all([getKisToken(env), fetchFxUsdKrw()]);
+      const [token, fx] = await Promise.all([getKisToken(env), fetchFxUsdKrw(forceFresh)]);
 
       // 초당 호출 제한 안에서 병렬 조회 (kisGet이 초당 15건으로 자동 조절)
       const quotes = {};
