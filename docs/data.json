@@ -1,11 +1,11 @@
 {
   "schema_version": 3,
   "mode": "live",
-  "updated_kst": "2026-12-02 21:18 KST",
+  "updated_kst": "2026-12-02 21:24 KST",
   "fx": {
     "usd_krw": 1328.3,
     "source": "Yahoo 시장환율(KRW=X)",
-    "date": "2026-12-02 21:18"
+    "date": "2026-12-02 21:24"
   },
   "quotes": {
     "QQQ": {
@@ -2090,7 +2090,7 @@
     }
   },
   "failed": [],
-  "collect_sec": 1.8,
+  "collect_sec": 2.2,
   "sma200_signal": {
     "as_of": "2026-12-01",
     "qqq_close": 670.01,
