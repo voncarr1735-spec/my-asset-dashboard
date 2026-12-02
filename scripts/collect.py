@@ -490,13 +490,13 @@ def send_telegram_signal(data: dict[str, Any]) -> None:
         print(f"[WARN] Telegram notify failed: {exc}")
 
 
-def _fetch_fred_latest(series_id: str) -> dict[str, Any] | None:
-    """FRED 공개 CSV에서 최신 유효 관측치 1건 조회 (API 키 불필요 · 0원)."""
+def _fetch_fred_latest(series_id: str, timeout: float = 2.5) -> dict[str, Any] | None:
+    """FRED 공개 CSV에서 최신 유효 관측치 1건 조회 (API 키 불필요 · 0원 · 짧은 타임아웃으로 수집 지연 방지)."""
     try:
         r = requests.get(
             f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={series_id}",
             headers={"User-Agent": "Mozilla/5.0"},
-            timeout=8,
+            timeout=timeout,
         )
         if not r.ok:
             return None

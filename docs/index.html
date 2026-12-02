@@ -1222,7 +1222,7 @@ function computeWatchlist() {
     const dayPct = q ? Number(q.day_pct || 0) : 0;
     const divAnnual = Number(q?.div_annual ?? w.manualDiv ?? cat?.estDiv ?? 0);
     const divYield = price > 0 ? (divAnnual / price) * 100 : 0;
-    const gapPct = w.targetBuy ? ((price - Number(w.targetBuy)) / Number(w.targetBuy)) * 100 : null;
+    const gapPct = (price > 0 && Number(w.targetBuy) > 0) ? ((price - Number(w.targetBuy)) / Number(w.targetBuy)) * 100 : null;
     return { ...w, idx, price, dayPct, divAnnual, divYield, gapPct, rsi: q?.rsi ?? 50 };
   });
 }
@@ -2129,16 +2129,18 @@ function renderMarketTab(items, watchItems, sum) {
           <div class="mt-sub">${rates.kr10y ? `국고채10Y <b>${rates.kr10y.value.toFixed(2)}%</b><br/>` : ''}한미금리차 <b>${krUsSpread}</b></div>
         </div>
       </div>
-      <div class="grid-2">
+      <div class="grid-2" style="margin-bottom:8px;">
         <div class="macro-tile tap num" onclick="openMacroGuide('usdkrw')">
           <div class="mt-lbl"><span>💱 원/달러 환율</span><span class="info-dot">ⓘ</span></div>
           <div class="mt-val">${getFx().toLocaleString('ko-KR', { maximumFractionDigits: 1 })}원</div>
           <div class="mt-sub">${m.dxy ? `DXY ${m.dxy.value.toFixed(1)} (<b class="${pnlCls(m.dxy.day_pct)}">${fmtSignedPct(m.dxy.day_pct)}</b>)` : escapeHtml(marketData?.fx?.source || '')}</div>
         </div>
         ${fmtIdxTile('dxy', '💵', '달러인덱스 (DXY)', m.dxy, '', 2)}
-        ${fmtIdxTile('gold', '🥇', '국제 금 (oz)', m.gold, '$', 1)}
-        ${fmtIdxTile('wti', '🛢️', 'WTI 유가 (bbl)', m.wti, '$', 2)}
-        ${fmtIdxTile('copper', '🔶', '구리 (경기선행)', m.copper, '$', 2)}
+      </div>
+      <div class="grid-3">
+        ${fmtIdxTile('gold', '🥇', '금 (oz)', m.gold, '$', 0)}
+        ${fmtIdxTile('wti', '🛢️', 'WTI 유가', m.wti, '$', 1)}
+        ${fmtIdxTile('copper', '🔶', '구리', m.copper, '$', 2)}
       </div>
     </section>
 
@@ -2528,20 +2530,22 @@ async function runWatchStockAi(wIdx) {
     });
     const j = await res.json();
     if (!res.ok) throw new Error(j?.error?.message || `HTTP ${res.status}`);
-    const p = JSON.parse(j.candidates[0].content.parts[0].text);
+    const txtPart = (j.candidates?.[0]?.content?.parts || []).find(pt => pt.text && !pt.thought) || j.candidates?.[0]?.content?.parts?.[0];
+    const p = JSON.parse(txtPart.text);
+    const clamp10 = v => Number.isFinite(Number(v)) ? Math.max(0, Math.min(10, Number(v))) : 5.0;
     const rep = {
       model: 'Gemini 4 Hydrogen', time: timeStr,
-      total_10: Math.max(0, Math.min(10, Number(p.total_10 || 0))),
+      total_10: clamp10(p.total_10),
       verdict: p.verdict || '관망',
       summary: p.summary || '',
       pillars: [
-        { title: '1. 🌍 현재 시장 흐름', basis: '실측+AI', score_10: p.market_flow_score, comment: p.market_flow_comment },
-        { title: '2. 📊 기업·자산 펀더멘털', basis: 'AI 분석', score_10: p.fundamentals_score, comment: p.fundamentals_comment },
-        { title: '3. 🔭 기업·산업 전망', basis: 'AI 분석', score_10: p.business_outlook_score, comment: p.business_outlook_comment },
-        { title: '4. 💸 자금 흐름', basis: '실측 MFI', score_10: p.money_flow_score, comment: p.money_flow_comment },
-        { title: '5. 📈 주가 흐름 및 거래량', basis: '실측', score_10: p.price_volume_score, comment: p.price_volume_comment },
-        { title: '6. 🔥 사람들의 관심', basis: 'AI 분석', score_10: p.public_interest_score, comment: p.public_interest_comment },
-        { title: '7. 🚀 향후 전망 & 진입 전략', basis: '종합', score_10: p.future_outlook_score, comment: p.future_outlook_comment }
+        { title: '1. 🌍 현재 시장 흐름', basis: '실측+AI', score_10: clamp10(p.market_flow_score), comment: p.market_flow_comment },
+        { title: '2. 📊 기업·자산 펀더멘털', basis: 'AI 분석', score_10: clamp10(p.fundamentals_score), comment: p.fundamentals_comment },
+        { title: '3. 🔭 기업·산업 전망', basis: 'AI 분석', score_10: clamp10(p.business_outlook_score), comment: p.business_outlook_comment },
+        { title: '4. 💸 자금 흐름', basis: '실측 MFI', score_10: clamp10(p.money_flow_score), comment: p.money_flow_comment },
+        { title: '5. 📈 주가 흐름 및 거래량', basis: '실측', score_10: clamp10(p.price_volume_score), comment: p.price_volume_comment },
+        { title: '6. 🔥 사람들의 관심', basis: 'AI 분석', score_10: clamp10(p.public_interest_score), comment: p.public_interest_comment },
+        { title: '7. 🚀 향후 전망 & 진입 전략', basis: '종합', score_10: clamp10(p.future_outlook_score), comment: p.future_outlook_comment }
       ],
       pros: Array.isArray(p.pros) ? p.pros.slice(0, 3) : [],
       risks: Array.isArray(p.risks) ? p.risks.slice(0, 3) : []
@@ -3011,7 +3015,8 @@ async function runHydrogenAnalysis() {
     });
     const j = await res.json();
     if (!res.ok) throw new Error(j?.error?.message || `HTTP ${res.status}`);
-    const parsed = JSON.parse(j.candidates[0].content.parts[0].text);
+    const txtPart = (j.candidates?.[0]?.content?.parts || []).find(pt => pt.text && !pt.thought) || j.candidates?.[0]?.content?.parts?.[0];
+    const parsed = JSON.parse(txtPart.text);
     const rep = {
       model: 'Gemini 4 Hydrogen', time: timeStr,
       total: parsed.total, grade: parsed.grade,
@@ -3908,7 +3913,7 @@ function applyPastedJson() {
 }
 
 async function copyPortfolioText() {
-  const txt = JSON.stringify({ holdings, watchlist, cash, smaState, divOpt, aiHistory, trades, assetHistory });
+  const txt = JSON.stringify({ holdings, watchlist, cash, smaState, divOpt, aiHistory, watchAiMap, trades, assetHistory });
   try {
     await navigator.clipboard.writeText(txt);
     showToast('내 전체 포트폴리오 JSON을 클립보드에 복사했습니다!');
