@@ -277,17 +277,28 @@
     }
     .macro-tile {
       background: var(--card2); border: 1px solid var(--border); border-radius: 12px;
-      padding: 10px 11px; min-width: 0;
+      padding: 10px 11px; min-width: 0; transition: border-color 0.15s;
     }
+    .macro-tile.tap { cursor: pointer; }
+    .macro-tile.tap:hover { border-color: var(--primary); }
     .macro-tile .mt-lbl { font-size: 11px; color: var(--muted); display: flex; justify-content: space-between; align-items: center; gap: 4px; }
     .macro-tile .mt-val { font-size: 16px; font-weight: 800; margin-top: 3px; letter-spacing: -0.3px; }
     .macro-tile .mt-sub { font-size: 11px; margin-top: 2px; color: var(--muted); }
+    .info-dot { font-size: 10px; opacity: 0.7; }
     .rec-card {
       background: var(--card2); border: 1px solid var(--border); border-radius: 13px;
       padding: 11px 12px; margin-bottom: 8px;
     }
     .rec-card:last-child { margin-bottom: 0; }
     .rec-risk { font-size: 11px; color: #fca5a5; margin-top: 5px; line-height: 1.45; }
+    .score10-pill {
+      display: inline-flex; align-items: center; gap: 3px; padding: 2px 8px;
+      border-radius: 999px; font-size: 12px; font-weight: 900;
+      background: rgba(52, 211, 153, 0.15); border: 1px solid rgba(52, 211, 153, 0.4); color: var(--green);
+    }
+    .guide-sec { background: var(--card2); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; font-size: 12px; line-height: 1.55; }
+    .pillar7-row { background: var(--card2); border: 1px solid var(--border); border-radius: 11px; padding: 9px 11px; margin-bottom: 7px; }
+    .pillar7-row:last-child { margin-bottom: 0; }
     @media (max-width: 430px) {
       .wrap { padding: 8px 9px 72px; }
       header.topbar { padding: 9px 10px; }
@@ -695,6 +706,31 @@
   </div>
 </div>
 
+<!-- 시장 지표 해설 모달 (터치 시 상승/하락 영향 & 유리 섹터 안내) -->
+<div id="macroGuideModal" class="modal-bg hidden" onclick="if(event.target===this) closeModal('macroGuideModal')">
+  <div class="modal">
+    <div class="flex-between" style="padding-bottom:10px; border-bottom:1px solid var(--border); margin-bottom:10px;">
+      <h2 id="mgTitle" style="font-size:15px; font-weight:800;">지표 해설</h2>
+      <button class="btn btn-sm" onclick="closeModal('macroGuideModal')">✕</button>
+    </div>
+    <div id="mgBody"></div>
+    <div style="text-align:right; margin-top:8px;">
+      <button class="btn btn-primary" onclick="closeModal('macroGuideModal')">확인</button>
+    </div>
+  </div>
+</div>
+
+<!-- 관심종목 개별 AI 7대 항목 정밀 분석 모달 -->
+<div id="watchAiModal" class="modal-bg hidden" onclick="if(event.target===this) closeModal('watchAiModal')">
+  <div class="modal" style="max-width:490px;">
+    <div class="flex-between" style="padding-bottom:10px; border-bottom:1px solid var(--border); margin-bottom:10px;">
+      <h2 id="waTitle" style="font-size:15px; font-weight:800;">🤖 관심종목 AI 정밀분석</h2>
+      <button class="btn btn-sm" onclick="closeModal('watchAiModal')">✕</button>
+    </div>
+    <div id="waBody"></div>
+  </div>
+</div>
+
 <div id="toast" class="hidden"></div>
 
 <script>
@@ -708,7 +744,8 @@ const STORAGE_KEYS = {
   AI_HISTORY: 'mad_ai_history_v2',
   TRADES: 'mad_trades_v1',            // 매수·매도 거래내역 (되돌리기용 스냅샷 포함)
   ASSET_HISTORY: 'mad_asset_history_v1', // 하루 1개 총자산 기록
-  MARKET_CACHE: 'mad_market_cache_v1'    // 마지막으로 받은 data.json (열자마자 즉시 표시용)
+  MARKET_CACHE: 'mad_market_cache_v1',   // 마지막으로 받은 data.json (열자마자 즉시 표시용)
+  WATCH_AI: 'mad_watch_ai_v1'            // 관심종목 개별 7대 지표 AI 분석 캐시
 };
 
 const CHART_COLORS = ['#3b82f6', '#34d399', '#f59e0b', '#a78bfa', '#f472b6', '#22d3ee', '#fb7185', '#84cc16'];
@@ -780,6 +817,8 @@ let config = { geminiKey:'', geminiModel:'gemini-4-hydrogen', ghOwner:'', ghRepo
 let smaState = { ...DEFAULT_SMA_STATE, ...loadLS(STORAGE_KEYS.SMA_STATE, {}) };
 let divOpt = { afterTax:true, isaTaxRate:0, selectedMonth:0, ...loadLS(STORAGE_KEYS.DIV_OPT, {}) };
 let aiHistory = loadLS(STORAGE_KEYS.AI_HISTORY, []);
+let watchAiMap = loadLS(STORAGE_KEYS.WATCH_AI, {});
+let watchAiLoading = null;
 let trades = loadLS(STORAGE_KEYS.TRADES, []);
 let assetHistory = loadLS(STORAGE_KEYS.ASSET_HISTORY, []);
 let trendRange = loadLS('mad_trend_range_v1', '3M');
@@ -1594,8 +1633,162 @@ function renderHoldingCard(x, sum) {
 }
 
 // =========================================================================
-// 탭 2: 🌍 전체 시장 흐름 (지수·금리·환율·원자재·VIX·공포탐욕 + 종합 추천)
+// 탭 2: 🌍 전체 시장 흐름 (지수·반도체·금리·환율·원자재·BTC·VIX·공포탐욕 + 터치 해설 + 10점 만점 추천)
 // =========================================================================
+const MACRO_GUIDES = {
+  fear_greed: {
+    title: '😱 공포 · 탐욕 지수 (CNN Fear & Greed)',
+    desc: '미국 주식시장의 모멘텀·변동성·풋/콜 옵션·안전자산 수요 등 7개 심리를 0(극단적 공포)~100(극단적 탐욕)으로 점수화한 지표입니다.',
+    high: '75 이상(극단적 탐욕)은 투자자 낙관론이 과열된 상태로, 단기 차익실현·조정 위험이 커집니다. 신규 추격 매수보다 분할 익절·배당/현금 비중 유지가 유리합니다.',
+    low: '25~35 이하(공포)는 악재가 가격에 과도하게 반영되는 경우가 많아, 중장기 관점에서 S&P500·나스닥100·우량 성장주 분할 매수 기회로 자주 활용됩니다.',
+    winnersUp: '현금·단기채(SGOV), 배당성장(SCHD), 분할 익절',
+    winnersDown: 'S&P500(SPYM/VOO), 나스닥100(QQQM), 반도체·우량 성장주 분할매수'
+  },
+  vix: {
+    title: '⚡ VIX 변동성 지수 (월가 공포지수)',
+    desc: 'S&P 500 옵션 가격에서 향후 30일 예상 변동성을 산출합니다. 보통 15 미만은 안정, 20 이상은 경계, 30 이상은 패닉 구간으로 봅니다.',
+    high: 'VIX가 20~30 이상으로 급등하면 주식시장이 단기 급락·출렁임을 겪으며 안전자산(미 국채·달러·금)으로 자금이 이동합니다. 레버리지 상품은 변동성 끌림(음의 복리)이 커져 주의가 필요합니다.',
+    low: 'VIX가 12~16의 낮은 구간이면 시장이 안정적인 상승 추세를 이어가기 쉬워 성장주·기술주·지수 추종 ETF에 우호적입니다.',
+    winnersUp: '초단기채(SGOV), 금(GLD/KRX금현물), 저변동 배당주',
+    winnersDown: '나스닥100(QQQ/QQQM), 반도체(SOXX), S&P500, 성장주'
+  },
+  sp500: {
+    title: '🇺🇸 S&P 500 지수',
+    desc: '미국 대표 대형주 500개 기업을 시가총액 가중으로 담은 글로벌 주식시장의 가장 기본이 되는 벤치마크입니다.',
+    high: '미국 기업 이익과 경기 기대감이 탄탄하다는 신호로, 글로벌 증시 전반에 위험자산 선호(Risk-On) 흐름이 확산됩니다.',
+    low: '경기 둔화·고금리·실적 우려가 반영되며 글로벌 증시 전체가 동반 약세를 보입니다. 장기 투자자에게는 적립식 매수 단가를 낮추는 구간이 됩니다.',
+    winnersUp: '미국 대표 지수(VOO/SPYM/TIGER 미국S&P500), 경기민감주',
+    winnersDown: '방어주(필수소비재·헬스케어), 단기채(SGOV), 분할 적립'
+  },
+  nasdaq: {
+    title: '🇺🇸 나스닥 종합 지수 (NASDAQ)',
+    desc: '애플·엔비디아·마이크로소프트 등 빅테크와 AI·소프트웨어·바이오 성장기업 비중이 높은 미국 기술주 중심 지수입니다.',
+    high: 'AI·기술 혁신 기대감과 금리 안정이 맞물리며 성장주·반도체·소프트웨어로 자금이 집중됩니다.',
+    low: '금리 상승(할인율 부담)이나 빅테크 실적 우려 시 S&P500보다 낙폭이 크게 나타나며 가치주·배당주로 순환매가 일어납니다.',
+    winnersUp: '나스닥100(QQQM/TIGER 미국나스닥100), AI·빅테크, 반도체',
+    winnersDown: '배당성장(SCHD/미국배당다우존스), 단기채, 가치주'
+  },
+  sox: {
+    title: '💾 필라델피아 반도체 지수 (SOX)',
+    desc: '엔비디아·TSMC·브로드컴·ASML 등 글로벌 핵심 반도체 기업 30곳으로 구성되어, AI 투자 사이클과 한국 코스피의 최강 선행 지표입니다.',
+    high: 'AI 서버·데이터센터 투자와 메모리 업황이 호조라는 신호로, 미국 빅테크는 물론 한국 삼성전자·SK하이닉스·코스피에도 강한 훈풍으로 작용합니다.',
+    low: '반도체 재고 부담이나 AI 설비투자(CapEx) 둔화 우려가 커지며 기술주와 한국 증시 전반에 부담을 줍니다.',
+    winnersUp: '미국 반도체(SOXX/TIGER 미국필라델피아반도체), 삼성전자·SK하이닉스, AI 전력망',
+    winnersDown: '비기술 배당주, 유틸리티·통신, 현금성 자산'
+  },
+  kospi: {
+    title: '🇰🇷 코스피 (KOSPI)',
+    desc: '한국 유가증권시장 대표 지수로, 반도체(삼성전자·하이닉스)·자동차·조선·방산·금융 등 수출 대형주 비중이 매우 높습니다.',
+    high: '글로벌 제조업·반도체 수출 호조, 외국인 자금 유입, 환율 안정이 동반될 때 강세를 보입니다.',
+    low: '원화 약세(고환율), 반도체 업황 둔화, 외국인 순매도 시 약세를 보이며 저PBR 배당·금융주가 상대적으로 방어합니다.',
+    winnersUp: '코스피 대형주·반도체·조선·방산, 국내 배당·금융 ETF',
+    winnersDown: '미국 지수(환노출 ETF), 달러 자산, 국내 고배당 방어주'
+  },
+  kosdaq: {
+    title: '🇰🇷 코스닥 (KOSDAQ)',
+    desc: '한국의 바이오·2차전지·소부장(반도체 소재/부품/장비)·엔터 등 중소형 성장주 중심 시장입니다.',
+    high: '금리 인하 기대감과 개인·기관의 위험선호 심리가 살아날 때 탄력적으로 급등하는 경향이 있습니다.',
+    low: '고금리 장기화나 유동성 위축 시 대형주보다 변동성과 낙폭이 크게 확대됩니다.',
+    winnersUp: '바이오·반도체 소부장·성장 테마 ETF',
+    winnersDown: '대형주(코스피200), 배당 ETF, 현금 비중 확대'
+  },
+  us_rate: {
+    title: '🇺🇸 미국 기준금리 & 국채금리 (10Y / 2Y)',
+    desc: '연준(Fed) 기준금리는 전 세계 돈의 가격 기준이고, 10년물 국채금리는 주식(특히 기술주)의 밸류에이션 할인율로 직결됩니다.',
+    high: '금리가 높아지면 기업의 이자 부담이 커지고 기술·성장주 밸류에이션이 압박받습니다. 반면 현금·단기채 이자가 높아지고 은행·보험 등 금융주에 유리합니다.',
+    low: '금리가 내려가면 유동성이 풀리고 미래 이익의 현재가치가 높아져 빅테크·나스닥·장기채(TLT)·리츠(O)·금이 강세를 보입니다.',
+    winnersUp: '초단기채(SGOV), 금융/은행주, 현금흐름 탄탄한 가치·배당주',
+    winnersDown: '나스닥·AI 성장주, 장기 국채(TLT), 리츠(O), 금(GLD)'
+  },
+  kr_rate: {
+    title: '🇰🇷 한국은행 기준금리 & 한미 금리차',
+    desc: '한국은행이 결정하는 국내 기준금리입니다. 미국보다 금리가 많이 낮으면(한미 금리 역전폭 확대) 원/달러 환율 상승 압력이 커집니다.',
+    high: '국내 예금·채권 금리가 높아져 안전자산 매력이 커지고 은행주 수익성이 개선되지만, 내수·부동산·코스닥 성장주에는 부담입니다.',
+    low: '국내 대출 부담이 줄어 내수·리츠·인프라(맥쿼리인프라)·코스닥 성장주에 숨통이 트이지만, 미국 금리가 높게 유지되면 원화 약세(환율 상승) 요인이 됩니다.',
+    winnersUp: '국내 금융/은행주(KB금융 등), 국내 단기채/CD금리 ETF',
+    winnersDown: '국내 성장주·리츠·인프라, 미국 주식(환노출)'
+  },
+  usdkrw: {
+    title: '💱 원/달러 환율 (USD/KRW)',
+    desc: '1달러를 사는 데 필요한 원화 가격입니다. 한국 투자자가 미국 주식(환노출 ETF 포함)에 투자할 때 주가 수익률에 환율 변동이 그대로 더해집니다.',
+    high: '고환율(1,400원↑) 구간은 이미 보유한 미국 주식·달러의 원화 평가액이 늘어나고 국내 수출주(자동차·조선·반도체) 실적에 유리합니다. 다만 원화로 새 달러를 환전해 살 때는 환차손 부담을 고려해 분할 환전이 안전합니다.',
+    low: '환율 하락(원화 강세) 시에는 미국 주식의 원화 환산액이 줄어들지만, 원화로 달러·미국 ETF를 싸게 모을 수 있는 좋은 기회이며 국내 증시 외국인 유입에 긍정적입니다.',
+    winnersUp: '보유 중인 미국 주식/달러, 국내 수출주(자동차·조선·방산), 환헤지(H) 신규 진입',
+    winnersDown: '원화로 미국 지수/ETF 신규 매수, 국내 내수·항공·코스피'
+  },
+  dxy: {
+    title: '💵 달러 인덱스 (DXY)',
+    desc: '유로·엔·파운드 등 주요 6개국 통화 대비 미국 달러의 절대 강도를 나타내는 지표입니다(기준 100).',
+    high: '글로벌 자금이 미국 달러로 쏠리는 위험회피(Risk-Off) 신호로, 신흥국(한국 포함) 증시와 금·원자재 가격에 하방 압력을 줍니다.',
+    low: '달러 약세는 글로벌 유동성이 미국 밖으로 퍼지는 신호로, 한국 등 신흥국 주식·금·구리·비트코인 등 위험자산 전반에 강력한 호재입니다.',
+    winnersUp: '달러 현금·미국 단기채(SGOV), 미국 대형주',
+    winnersDown: '신흥국/한국 증시, 금(GLD), 구리·원자재, 비트코인'
+  },
+  gold: {
+    title: '🥇 국제 금 가격 (Gold · $/oz)',
+    desc: '화폐가치 하락(인플레이션)·지정학적 위기·중앙은행 매입 수요를 반영하는 대표적인 실물 안전자산입니다.',
+    high: '인플레이션 우려, 지정학 긴장, 실질금리 하락 기대, 각국 중앙은행의 달러 다변화 매입이 강할 때 상승합니다. 주식과 상관관계가 낮아 포트폴리오 분산 효과가 탁월합니다.',
+    low: '미국 실질금리가 급등하거나 달러가 초강세이고 시장이 위험자산(주식)에만 집중할 때 쉬어갑니다.',
+    winnersUp: '금 현물 ETF(ACE KRX금현물·GLD), 금광 기업(GDX)',
+    winnersDown: '주식·성장주 중심 비중 확대'
+  },
+  wti: {
+    title: '🛢️ WTI 국제유가 ($/bbl)',
+    desc: '미국 서부텍사스산 원유 가격으로 글로벌 물가(인플레이션)와 에너지·운송 기업 비용에 직결됩니다.',
+    high: '유가가 $85~90 이상으로 치솟으면 인플레이션 재점화 → 금리 인하 지연 우려로 기술주·항공·소비재에 부담이 되며, 정유·에너지·방산 섹터가 수혜를 입습니다.',
+    low: '유가가 $60~75 구간으로 안정되면 물가 부담과 기업 원가가 줄어 연준 금리 인하 여력이 커지고 주식시장 전반(특히 기술·소비·운송)에 우호적입니다.',
+    winnersUp: '미국 에너지(XLE), 정유·방산, 인플레 헤지(금)',
+    winnersDown: '기술·성장주(QQQ), 소비재, 항공·물류'
+  },
+  copper: {
+    title: '🔶 국제 구리 선물 (Doctor Copper)',
+    desc: '전기차·전력망·AI 데이터센터·건설 등 실물 산업 전반에 쓰여 "경기 박사(닥터 코퍼)"로 불리는 글로벌 실물 경기 선행 지표입니다.',
+    high: '글로벌 제조업·인프라·AI 전력망 투자가 활발하다는 신호로, 경기민감주·산업재·전력기기·한국 수출 대형주에 긍정적입니다.',
+    low: '글로벌 경기 침체나 중국 제조업 둔화 우려를 선반영하며, 이때는 필수소비재·채권·현금 등 방어 자산이 상대적으로 강합니다.',
+    winnersUp: '전력기기·AI 인프라·산업재·구리/원자재(COPX)·수출주',
+    winnersDown: '국채(SGOV/TLT), 필수소비재, 고배당 방어주'
+  },
+  btc: {
+    title: '₿ 비트코인 (BTC)',
+    desc: '24시간 365일 거래되는 디지털 자산으로, 글로벌 유동성(M2)과 투자자들의 위험자산 선호(Risk-On) 심리를 주식보다 먼저 반영하는 경향이 있습니다.',
+    high: '글로벌 유동성 확대 및 강한 위험선호 심리를 뜻하며, 나스닥 성장주·고베타 기술주와 동반 강세를 보이는 경우가 많습니다.',
+    low: '유동성 긴축·위험회피(Risk-Off)가 시작될 때 가장 먼저 흔들리는 조기 경보 역할을 하곤 합니다.',
+    winnersUp: '나스닥·AI 성장주, 코인 관련주/ETF, 고성장 테마',
+    winnersDown: '현금·단기채 비중 점검, 레버리지 축소'
+  }
+};
+
+function openMacroGuide(key) {
+  const g = MACRO_GUIDES[key];
+  if (!g) return;
+  const m = marketData?.macro || {};
+  const r = m.rates || {};
+  let nowLine = '';
+  if (key === 'fear_greed' && m.fear_greed) nowLine = `현재 ${m.fear_greed.score}점 (${fgMeta(m.fear_greed.score).lbl}) · 1주전 ${m.fear_greed.prev_1w}점`;
+  else if (key === 'vix' && m.vix) nowLine = `현재 ${m.vix.value} (${vixMeta(m.vix.value).lbl}) · 전일 ${fmtSignedPct(m.vix.day_pct)}`;
+  else if (key === 'us_rate') nowLine = `연준 기준 ${r.us_fed_low && r.us_fed_high ? `${r.us_fed_low.value.toFixed(2)}~${r.us_fed_high.value.toFixed(2)}%` : '-'} · 10년물 ${r.us10y ? r.us10y.value.toFixed(2)+'%' : '-'} · 2년물 ${r.us2y ? r.us2y.value.toFixed(2)+'%' : '-'}`;
+  else if (key === 'kr_rate') nowLine = `한은 기준 ${r.kr_base ? r.kr_base.value.toFixed(2)+'%' : '-'} · 한미금리차 ${r.kr_us_spread !== undefined ? (r.kr_us_spread>=0?'+':'')+r.kr_us_spread.toFixed(2)+'%p' : '-'}`;
+  else if (key === 'usdkrw') nowLine = `현재 ${getFx().toLocaleString('ko-KR', { maximumFractionDigits:1 })}원`;
+  else if (m[key]) nowLine = `현재 ${Number(m[key].value).toLocaleString('en-US')} (일간 ${fmtSignedPct(m[key].day_pct)} · 1개월 ${fmtSignedPct(m[key].m1_pct || 0)})`;
+
+  document.getElementById('mgTitle').textContent = g.title;
+  document.getElementById('mgBody').innerHTML = `
+    ${nowLine ? `<div class="subbox num" style="margin-bottom:8px; border-color:rgba(59,130,246,0.45); font-size:12px;"><b>📍 현재 상태:</b> ${escapeHtml(nowLine)}</div>` : ''}
+    <div class="guide-sec"><b>💡 이 지표는?</b><br/><span class="muted">${escapeHtml(g.desc)}</span></div>
+    <div class="guide-sec" style="border-color:rgba(248,113,113,0.35);">
+      <b class="up">📈 높아질 때 (상승 시)</b>
+      <div style="margin-top:3px; color:#e2e8f0;">${escapeHtml(g.high)}</div>
+      <div style="margin-top:5px; font-size:11px; color:var(--green);">✅ 유리한 자산: ${escapeHtml(g.winnersUp)}</div>
+    </div>
+    <div class="guide-sec" style="border-color:rgba(96,165,250,0.35);">
+      <b class="down">📉 낮아질 때 (하락 시)</b>
+      <div style="margin-top:3px; color:#e2e8f0;">${escapeHtml(g.low)}</div>
+      <div style="margin-top:5px; font-size:11px; color:var(--green);">✅ 유리한 자산: ${escapeHtml(g.winnersDown)}</div>
+    </div>
+  `;
+  document.getElementById('macroGuideModal').classList.remove('hidden');
+}
+
 function fgMeta(score) {
   const s = Number(score || 50);
   if (s < 25) return { lbl: '극단적 공포', cls: 'badge-red', col: '#ef4444' };
@@ -1619,27 +1812,28 @@ function summarizeMacroRegime(m, sma) {
   const vix = m?.vix?.value;
   const us10y = m?.rates?.us10y?.value;
   const wti = m?.wti?.value;
+  const soxM1 = m?.sox?.m1_pct;
   const fx = getFx();
   if (fg !== undefined) tags.push(`투자심리 ${fgMeta(fg).lbl}(${fg})`);
   if (vix !== undefined) tags.push(`VIX ${vix}(${vixMeta(vix).lbl})`);
-  if (us10y !== undefined) tags.push(`미 10년물 ${us10y}%${us10y >= 4.5 ? ' 고금리' : ''}`);
+  if (us10y !== undefined) tags.push(`미 10Y ${us10y}%`);
+  if (soxM1 !== undefined) tags.push(`반도체 1M ${fmtSignedPct(soxM1)}`);
   if (wti !== undefined && wti >= 85) tags.push(`유가 강세($${wti})`);
   if (fx >= 1400) tags.push(`고환율(${Math.round(fx)}원)`);
-  let stance = '균형 적립 구간';
-  if ((fg !== undefined && fg < 35) || (vix !== undefined && vix >= 22) || sma?.zone === 'BELOW_LOWER') {
-    stance = '변동성 경계 · 방어(단기채/현금) 유지 + 우량 지수 분할매수 탐색 구간';
+  let stance = '성장·배당 균형 적립 구간';
+  if ((fg !== undefined && fg < 35) || (vix !== undefined && vix >= 22)) {
+    stance = '심리 위축(공포) 구간 · 방어 실탄 유지 + 우량 성장/반도체 분할매수 기회';
   } else if (fg !== undefined && fg > 72 && sma?.zone === 'ABOVE_UPPER') {
-    stance = '강세·과열 구간 · 추격 매수 자제 및 배당·안전자산 일부 비중 유지 권장';
+    stance = '강세·과열 구간 · 추격 매수 자제 및 배당·실물 헤지 비중 유지';
   } else if (sma?.zone === 'ABOVE_UPPER') {
-    stance = '상승 추세 구간 · 핵심 지수/성장주 보유 유지 + 배당 바벨 균형';
+    stance = '상승 추세 구간 · 성장·지수 코어 비중 확대 유리';
   }
   return { line: tags.join(' · ') || '주요 거시지표 요약', stance };
 }
 
-// 거시지표 + 내 포트폴리오 빈틈을 종합한 합리적 정량 ETF 후보 산출 (AI 키 미설정 시 또는 즉석 참고용)
+// 거시지표 + 내 포트폴리오 종합 정량 ETF 후보 (성장/기회 + 핵심 코어 + 전술 방어 균형 · 10점 만점 표기)
 function computeMacroRecommendations(m, items, sum) {
   const recs = [];
-  const heldSet = new Set(items.map(x => String(x.ticker).toUpperCase()));
   const total = Math.max(1, sum.totalAssets);
   const cashPct = (sum.totalCashKrw / total) * 100;
   const usdPct = (sum.totalUsdExposureKrw / total) * 100;
@@ -1647,62 +1841,92 @@ function computeMacroRecommendations(m, items, sum) {
   const vix = Number(m?.vix?.value ?? 18);
   const us10y = Number(m?.rates?.us10y?.value ?? 4.2);
   const wti = Number(m?.wti?.value ?? 75);
+  const soxDay = Number(m?.sox?.day_pct ?? 0);
+  const soxM1 = Number(m?.sox?.m1_pct ?? 0);
+  const copperM1 = Number(m?.copper?.m1_pct ?? 0);
   const goldM1 = Number(m?.gold?.m1_pct ?? 0);
-  const smaZone = marketData?.sma200_signal?.zone || 'IN_BAND';
+  const spM1 = Number(m?.sp500?.m1_pct ?? 0);
 
-  // 1) 방어/이자 후보 (공포·고변동·고금리·200일선 하방 또는 현금 부족 시)
-  if (smaZone === 'BELOW_LOWER' || vix >= 19 || fg < 40 || cashPct < 10) {
+  // 1) 🚀 성장/기회형 (안정형에 치우치지 않도록 반드시 1~2개 성장·기회 축 포함!)
+  if (soxM1 >= -5 || fg < 40) {
+    const useKrSemi = usdPct >= 50;
+    const score10 = Math.min(9.4, Math.max(6.8, +(7.6 + (fg < 40 ? 0.7 : 0) + (soxDay > 0 ? 0.4 : 0) - (us10y > 5.0 ? 0.3 : 0)).toFixed(1)));
+    recs.push({
+      ticker: useKrSemi ? '381180' : 'SOXX',
+      name: useKrSemi ? 'TIGER 미국필라델피아반도체나스닥' : 'iShares Semiconductor ETF',
+      market: useKrSemi ? 'KR' : 'US',
+      score_10: score10,
+      account_fit: useKrSemi ? 'ISA / 연금' : '일반(달러)',
+      role: '🚀 성장·기회 (AI·반도체)',
+      reason: `필라델피아 반도체(SOX 1개월 ${fmtSignedPct(soxM1)})와 공포·탐욕 ${fg}점 구간은 AI 설비투자 장기 추세 대비 단기 밸류 부담이 낮아지는 분할 진입 기회입니다. ${useKrSemi ? '국내 상장 ETF로 ISA·연금 절세 계좌에서 모으기 좋습니다.' : '글로벌 AI·반도체 주도주에 집중 노출됩니다.'}`,
+      risk: '반도체 업황 사이클과 금리(미 10년물 ' + us10y + '%) 변동에 민감해 단기 변동성이 큽니다.'
+    });
+  } else {
+    const score10 = Math.min(9.2, Math.max(6.8, +(7.8 + (fg < 45 ? 0.5 : 0)).toFixed(1)));
+    recs.push({
+      ticker: 'QQQM', name: 'Invesco NASDAQ 100 ETF', market: 'US',
+      score_10: score10,
+      account_fit: '일반(달러)', role: '🚀 핵심 성장 (저보수 나스닥100)',
+      reason: `나스닥100을 연 0.15% 저보수로 추종하며, 레버리지 끌림 없이 AI·빅테크 성장 탄력을 온전히 가져갑니다. 공포·탐욕 ${fg}점 구간에서의 분할 적립은 장기 기대수익률이 높습니다.`,
+      risk: '빅테크 상위 10개 종목 집중도가 높아 기술주 조정 시 S&P500 대비 낙폭이 클 수 있습니다.'
+    });
+  }
+
+  // 2) ⚖️ 핵심 코어 / 섹터 모멘텀 (구리·유가·S&P500 흐름 반영)
+  if (copperM1 >= 2 || wti >= 82) {
+    const score10 = Math.min(9.0, Math.max(6.8, +(7.4 + (wti >= 85 ? 0.6 : 0.2) + (copperM1 >= 3 ? 0.4 : 0)).toFixed(1)));
+    recs.push({
+      ticker: 'XLE', name: 'Energy Select Sector SPDR', market: 'US',
+      score_10: score10,
+      account_fit: '일반(달러)', role: '⚡ 인플레·에너지 수혜 + 배당',
+      reason: `WTI 유가($${wti}) 강세와 구리(1개월 ${fmtSignedPct(copperM1)}) 흐름은 실물·에너지 섹터의 현금흐름에 직접 우호적입니다. 기술주 위주 포트폴리오에 3%대 배당과 유가 상승 헤지를 동시에 더합니다.`,
+      risk: '국제유가가 경기 침체 우려로 급락하면 에너지 업종 이익과 주가가 빠르게 조정받습니다.'
+    });
+  } else {
+    const useKrSp = usdPct >= 45;
+    const score10 = Math.min(9.2, Math.max(7.2, +(8.1 + (spM1 < 0 ? 0.4 : 0)).toFixed(1)));
+    recs.push({
+      ticker: useKrSp ? '360750' : 'SPYM',
+      name: useKrSp ? 'TIGER 미국S&P500' : 'SPDR Portfolio S&P 500',
+      market: useKrSp ? 'KR' : 'US',
+      score_10: score10,
+      account_fit: useKrSp ? 'ISA / 연금' : '일반(달러)',
+      role: '⚖️ 핵심 코어 (미국 대표 500)',
+      reason: `S&P 500 1개월(${fmtSignedPct(spM1)}) 조정 구간에서 나스닥 레버리지(${sum.nasdaqEffPct.toFixed(1)}%) 편중을 완화하면서 금융·헬스케어·산업재까지 고르게 담는 가장 합리적인 중심축입니다.`,
+      risk: '미국 증시 전반의 경기 침체 시 단기 손실이 불가피하며 환노출 변동을 받습니다.'
+    });
+  }
+
+  // 3) 🛡️ 전술 밸런스/방어 (현금·변동성·배당 상황에 따라 배당성장 vs 금 vs 단기채 중 최적 1개만)
+  if (vix >= 21 || cashPct < 8) {
+    const score10 = Math.min(9.0, Math.max(7.0, +(7.5 + (vix >= 22 ? 0.7 : 0.3) + (us10y >= 4.5 ? 0.4 : 0)).toFixed(1)));
     recs.push({
       ticker: 'SGOV', name: 'iShares 0-3M Treasury Bond', market: 'US',
-      account_fit: '일반(달러)', role: '변동성 방어 · 단기이자',
-      reason: `현재 공포·탐욕 ${fg}점, VIX ${vix}, 미국 기준금리·단기금리(10년물 ${us10y}%)가 높은 구간입니다. 현금 비중(${cashPct.toFixed(1)}%)을 초단기 미 국채로 운용하면 가격 변동 위험을 최소화하면서 연 4%대 월배당 이자를 수취하고 향후 저점 매수 실탄을 확보할 수 있습니다.`,
-      risk: '원/달러 환율 하락 시 원화 환산 평가액이 줄어들 수 있으며, 연준 금리 인하 시 분배금 수익률이 점진적으로 낮아집니다.'
+      score_10: score10,
+      account_fit: '일반(달러)', role: '🛡️ 변동성 완충 · 연 4%대 이자',
+      reason: `VIX ${vix}·미국 고금리(10년물 ${us10y}%) 환경에서 현금 비중(${cashPct.toFixed(1)}%)을 초단기 미 국채로 두면 변동성 없이 매월 이자를 받으며 급락 시 성장주 매수 실탄으로 즉시 전환할 수 있습니다.`,
+      risk: '상승장에서는 주식 대비 수익 기회가 제한되며, 원/달러 환율 하락 시 원화 환산액이 줄어듭니다.'
+    });
+  } else if (goldM1 >= 0 || us10y >= 4.5) {
+    const score10 = Math.min(8.8, Math.max(6.8, +(7.4 + (fg < 40 ? 0.5 : 0.2) + (us10y >= 4.8 ? 0.3 : 0)).toFixed(1)));
+    recs.push({
+      ticker: '458730', name: 'TIGER 미국배당다우존스', market: 'KR',
+      score_10: score10,
+      account_fit: 'ISA / 연금', role: '💰 절세 월배당 · 하락 방어',
+      reason: `현재 배당률(${sum.divYield.toFixed(2)}%)을 보강하면서 고금리(${us10y}%)·심리 위축(${fg}점) 구간에서 현금흐름이 탄탄한 미국 배당성장주 100곳에 ISA·연금 절세로 분산 투자할 수 있습니다.`,
+      risk: '기술·성장주 급등장에서는 나스닥 대비 수익률이 뒤처질 수 있습니다.'
+    });
+  } else {
+    recs.push({
+      ticker: '411060', name: 'ACE KRX금현물', market: 'KR',
+      score_10: 7.7,
+      account_fit: 'ISA / 연금', role: '🛡️ 실물 분산 (금 현물)',
+      reason: `주식과 상관관계가 낮은 실물 금을 ISA·연금에서 절세로 5~10% 담아두면 인플레이션·지정학 돌발 악재 시 포트폴리오 낙폭을 효과적으로 줄여줍니다.`,
+      risk: '배당/이자가 없고 실질금리 급등 시 단기 조정을 받을 수 있습니다.'
     });
   }
 
-  // 2) 인플레·지정학·고금리 헤지 (유가 강세 or 금 추세 강세 or VIX 경계)
-  if (wti >= 80 || goldM1 >= 2 || vix >= 19 || us10y >= 4.5) {
-    const useKrGold = usdPct >= 55;
-    recs.push({
-      ticker: useKrGold ? '411060' : 'GLD',
-      name: useKrGold ? 'ACE KRX금현물' : 'SPDR Gold Shares (금 ETF)',
-      market: useKrGold ? 'KR' : 'US',
-      account_fit: useKrGold ? 'ISA / 연금' : '일반(달러)',
-      role: '인플레·지정학 헤지',
-      reason: `WTI 유가($${wti})·미국 10년물 금리(${us10y}%) 부담과 금 모멘텀(1개월 ${fmtSignedPct(goldM1)})이 동반되는 국면입니다. 주식과 상관관계가 낮은 실물 금 비중을 5~10% 섞으면 하락장 방어력이 올라가며${useKrGold ? `, 현재 달러 노출도(${usdPct.toFixed(1)}%)가 높아 국내 ISA·연금에서 절세로 담기 유리합니다.` : '.'}`,
-      risk: '배당(이자)이 발생하지 않으며, 실질금리 급등이나 달러 초강세 시 단기 조정을 받을 수 있습니다.'
-    });
-  }
-
-  // 3) 포트폴리오 균형(배당 현금흐름 vs 비레버리지 지수 분산)
-  if (sum.nasdaqEffPct >= 65) {
-    recs.push({
-      ticker: '360750', name: 'TIGER 미국S&P500', market: 'KR',
-      account_fit: 'ISA / 연금', role: '레버리지 희석 · 광범위 분산',
-      reason: `현재 나스닥100 실효 레버리지 노출도가 ${sum.nasdaqEffPct.toFixed(1)}%로 기술주 변동성에 민감합니다. 1배수 S&P500(현재 ${m?.sp500?.value ? m.sp500.value.toLocaleString('en-US') : '-'})을 ISA·연금 계좌에서 분할 적립하면 빅테크 외 금융·헬스케어·산업재까지 자동 분산됩니다.`,
-      risk: '단기 지수 하락 시 손실이 발생하며, 환노출형이므로 원/달러 환율 하락 시 원화 수익률이 일부 상쇄됩니다.'
-    });
-  } else if (sum.divYield < 2.8 || fg < 45) {
-    const tk = heldSet.has('458730') ? '446720' : '458730';
-    const nm = tk === '446720' ? 'SOL 미국배당다우존스' : 'TIGER 미국배당다우존스';
-    recs.push({
-      ticker: tk, name: nm, market: 'KR',
-      account_fit: 'ISA / 연금', role: '하락장 완충 · 월배당 성장',
-      reason: `공포·탐욕 ${fg}점 구간에서 현재 포트폴리오 배당률은 ${sum.divYield.toFixed(2)}%입니다. 미국 우량 배당성장주 100종목에 분산 투자해 월배당 현금흐름을 키우고, ISA·연금 계좌 활용 시 배당소득세 절세 효과까지 확보할 수 있습니다.`,
-      risk: '기술·성장주 급등장에서는 나스닥 지수 대비 수익률이 뒤처질 수 있으며, 환율 변동 영향을 받습니다.'
-    });
-  }
-
-  // 4) 공포 구간 저평가 분할매수 기회 (최소 3개 채우기)
-  if (recs.length < 3) {
-    recs.push({
-      ticker: 'SPYM', name: 'SPDR Portfolio S&P 500 (구 SPLG)', market: 'US',
-      account_fit: '일반(달러)', role: '핵심 코어 · 초저보수',
-      reason: `S&P 500(${m?.sp500?.value ? m.sp500.value.toLocaleString('en-US') : '-'}, 1개월 ${fmtSignedPct(m?.sp500?.m1_pct || 0)})을 연 0.02% 초저보수로 추종하는 핵심 지수 ETF입니다. 시장 심리(${fg}점)가 위축될수록 1배수 코어 비중을 분할 확보하는 전략이 장기 복리에 유리합니다.`,
-      risk: '경기 침체 본격화 시 주가 하락 기간이 길어질 수 있어 일괄 매수보다 분할 접근이 필요합니다.'
-    });
-  }
-  return recs.slice(0, 3);
+  return recs.sort((a, b) => Number(b.score_10 || 0) - Number(a.score_10 || 0)).slice(0, 3);
 }
 
 function quickAddRecToWatch(ticker, name, market, memo) {
@@ -1728,6 +1952,8 @@ function quickAddRecToWatch(ticker, name, market, memo) {
   showToast(`⭐ ${tk}를 관심종목에 추가했습니다! (⚡수집 시 최신 시세 자동 연동)`);
 }
 
+function score10Color(s) { const n = Number(s || 0); return n >= 8.5 ? 'var(--green)' : n >= 7.0 ? 'var(--primary)' : n >= 5.5 ? 'var(--amber)' : 'var(--up)'; }
+
 function renderRecommendationsBlock(recs, title, badgeTxt, showAiBtn = false) {
   if (!recs || !recs.length) return '';
   const watchSet = new Set(watchlist.map(w => String(w.ticker).toUpperCase()));
@@ -1744,6 +1970,8 @@ function renderRecommendationsBlock(recs, title, badgeTxt, showAiBtn = false) {
         const tk = String(r.ticker || '').toUpperCase();
         const inWatch = watchSet.has(tk);
         const mkFlag = r.market === 'KR' ? '🇰🇷' : '🇺🇸';
+        const sc = Number.isFinite(Number(r.score_10)) ? Math.max(0, Math.min(10, Number(r.score_10))) : null;
+        const scCol = sc !== null ? score10Color(sc) : 'var(--green)';
         return `
           <div class="rec-card">
             <div class="flex-between" style="align-items:flex-start; gap:6px;">
@@ -1753,6 +1981,7 @@ function renderRecommendationsBlock(recs, title, badgeTxt, showAiBtn = false) {
                   <span class="mono muted" style="font-size:11px;">${escapeHtml(r.market === 'US' ? r.name : tk)}</span>
                 </div>
                 <div class="flex-wrap" style="gap:4px; margin-top:4px;">
+                  ${sc !== null ? `<span class="score10-pill num" style="color:${scCol}; border-color:${scCol};">⭐ ${sc.toFixed(1)} / 10</span>` : ''}
                   ${r.role ? `<span class="badge badge-green">${escapeHtml(r.role)}</span>` : ''}
                   ${r.account_fit ? `<span class="badge badge-isa">${escapeHtml(r.account_fit)}</span>` : ''}
                 </div>
@@ -1761,7 +1990,8 @@ function renderRecommendationsBlock(recs, title, badgeTxt, showAiBtn = false) {
                 ${inWatch ? '✓ 관심등록됨' : '⭐ 관심추가'}
               </button>
             </div>
-            <p style="font-size:12px; color:#cbd5e1; margin-top:7px; line-height:1.55;">${escapeHtml(r.reason || '')}</p>
+            ${sc !== null ? `<div class="score-track" style="height:5px; margin:7px 0 5px;"><div class="score-fill" style="width:${(sc * 10).toFixed(0)}%; background:${scCol};"></div></div>` : ''}
+            <p style="font-size:12px; color:#cbd5e1; margin-top:5px; line-height:1.55;">${escapeHtml(r.reason || '')}</p>
             ${r.risk ? `<div class="rec-risk">⚠️ 리스크: ${escapeHtml(r.risk)}</div>` : ''}
           </div>`;
       }).join('')}
@@ -1777,7 +2007,7 @@ function renderMarketTab(items, watchItems, sum) {
         <div style="font-size:28px; margin-bottom:8px;">🌍</div>
         <div style="font-weight:800; font-size:15px; margin-bottom:6px;">시장 거시지표 수집 준비 완료!</div>
         <p class="muted" style="font-size:12px; line-height:1.6; margin-bottom:14px;">
-          S&amp;P 500 · 나스닥 · 코스피 · 코스닥 · 금 · 유가 · 한/미 금리 · VIX · 공포탐욕지수가<br/>
+          S&amp;P 500 · 나스닥 · 반도체 · 코스피 · 코스닥 · 금 · 유가 · 구리 · BTC · 한/미 금리 · VIX · 공포탐욕지수가<br/>
           다음 <b>⚡ 수집</b> 실행 시 무료로 자동 채워집니다.
         </p>
         <button class="btn btn-primary" onclick="triggerCollect()">⚡ 지금 시장 지표 수집하기</button>
@@ -1792,12 +2022,12 @@ function renderMarketTab(items, watchItems, sum) {
   const sma = marketData?.sma200_signal;
   const regime = summarizeMacroRegime(m, sma);
 
-  const fmtIdxTile = (flag, title, obj, unit = '', decimals = 2) => {
-    if (!obj) return `<div class="macro-tile"><div class="mt-lbl"><span>${flag} ${title}</span></div><div class="mt-val muted">-</div></div>`;
+  const fmtIdxTile = (guideKey, flag, title, obj, unit = '', decimals = 2) => {
+    if (!obj) return `<div class="macro-tile tap" onclick="openMacroGuide('${guideKey}')"><div class="mt-lbl"><span>${flag} ${title}</span><span class="info-dot">ⓘ</span></div><div class="mt-val muted">-</div></div>`;
     const valStr = Number(obj.value).toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
     return `
-      <div class="macro-tile num">
-        <div class="mt-lbl"><span>${flag} ${title}</span><span style="font-size:10px;">${escapeHtml((obj.as_of || '').slice(5))}</span></div>
+      <div class="macro-tile tap num" onclick="openMacroGuide('${guideKey}')">
+        <div class="mt-lbl"><span>${flag} ${title}</span><span style="font-size:10px;">${escapeHtml((obj.as_of || '').slice(5))} ⓘ</span></div>
         <div class="mt-val">${unit === '$' ? '$' + valStr : valStr + unit}</div>
         <div class="mt-sub">
           <b class="${pnlCls(obj.day_pct)}">${fmtSignedPct(obj.day_pct)}</b>
@@ -1808,31 +2038,30 @@ function renderMarketTab(items, watchItems, sum) {
 
   const usFedStr = (rates.us_fed_low && rates.us_fed_high)
     ? `${rates.us_fed_low.value.toFixed(2)}~${rates.us_fed_high.value.toFixed(2)}%`
-    : '-';
+    : (rates.us10y ? `10Y ${rates.us10y.value.toFixed(2)}%` : '-');
   const krBaseStr = rates.kr_base ? `${rates.kr_base.value.toFixed(2)}%` : '-';
   const spread102 = rates.us_spread_10_2 !== undefined ? `${rates.us_spread_10_2 >= 0 ? '+' : ''}${rates.us_spread_10_2.toFixed(2)}%p` : '-';
   const krUsSpread = rates.kr_us_spread !== undefined ? `${rates.kr_us_spread >= 0 ? '+' : ''}${rates.kr_us_spread.toFixed(2)}%p` : '-';
   const smaLbl = sma ? (sma.zone === 'ABOVE_UPPER' ? '🟢 상승(+2%↑)' : sma.zone === 'BELOW_LOWER' ? '🔴 방어(-2%↓)' : '🟡 관망(±2%)') : '-';
 
-  // AI 분석에 최신 추천이 있으면 우선 표시, 없으면 정량 거시+포트폴리오 엔진 추천 표시
   const latestAi = aiHistory[0];
   const hasAiRecs = Boolean(latestAi?.recommendations?.length);
   const recsToShow = hasAiRecs ? latestAi.recommendations : computeMacroRecommendations(m, items, sum);
   const recTitle = hasAiRecs ? '시장·내 자산 종합 추천 (AI)' : '현재 시장 국면 맞춤 ETF 후보';
-  const recBadge = hasAiRecs ? `${latestAi.model} · ${latestAi.time}` : '거시지표 + 내 자산 정량 산출';
+  const recBadge = hasAiRecs ? `${latestAi.model} · ${latestAi.time}` : '성장·코어·방어 균형 정량 추천';
 
   return `
     <!-- 1. 시장 심리 (공포·탐욕 지수 & VIX) + 국면 한줄 요약 -->
     <section class="card">
       <div class="flex-between" style="margin-bottom:8px;">
         <span style="font-weight:800; font-size:15px;">🌍 글로벌 시장 흐름</span>
-        <span class="muted num" style="font-size:11px;">${escapeHtml((marketData?.updated_kst || '').slice(5, 16))} 기준</span>
+        <span class="muted" style="font-size:11px;">각 지표 터치 시 해설 ⓘ</span>
       </div>
 
       ${fg ? `
-        <div class="subbox" style="margin-bottom:8px;">
+        <div class="subbox" style="margin-bottom:8px; cursor:pointer;" onclick="openMacroGuide('fear_greed')">
           <div class="flex-between">
-            <span style="font-size:12px; font-weight:700;">😱 공포 · 탐욕 지수 <span class="muted" style="font-weight:400; font-size:10px;">(${escapeHtml(fg.source || 'CNN')})</span></span>
+            <span style="font-size:12px; font-weight:700;">😱 공포 · 탐욕 지수 <span class="muted" style="font-weight:400; font-size:10px;">(${escapeHtml(fg.source || 'CNN')}) ⓘ</span></span>
             <div class="flex-wrap" style="gap:5px;">
               <span class="num" style="font-size:18px; font-weight:900; color:${fgInfo.col};">${fg.score}</span>
               <span class="badge ${fgInfo.cls}">${fgInfo.lbl}</span>
@@ -1848,12 +2077,12 @@ function renderMarketTab(items, watchItems, sum) {
       ` : ''}
 
       <div class="grid-2" style="margin-bottom:8px;">
-        <div class="macro-tile num">
-          <div class="mt-lbl"><span>⚡ VIX 공포지수</span>${vixInfo ? `<span class="badge ${vixInfo.cls}">${vixInfo.lbl}</span>` : ''}</div>
+        <div class="macro-tile tap num" onclick="openMacroGuide('vix')">
+          <div class="mt-lbl"><span>⚡ VIX 공포지수 ⓘ</span>${vixInfo ? `<span class="badge ${vixInfo.cls}">${vixInfo.lbl}</span>` : ''}</div>
           <div class="mt-val">${vix ? vix.value.toFixed(2) : '-'}</div>
           <div class="mt-sub">${vix ? `<b class="${pnlCls(-vix.day_pct)}">전일 ${fmtSignedPct(vix.day_pct)}</b> · 20↑ 경계` : '-'}</div>
         </div>
-        <div class="macro-tile num" style="cursor:pointer;" onclick="setTab('sma200')">
+        <div class="macro-tile tap num" onclick="setTab('sma200')">
           <div class="mt-lbl"><span>🎯 QQQ 200일선</span><span class="muted" style="font-size:10px;">상세 ↗</span></div>
           <div class="mt-val" style="font-size:14px;">${smaLbl}</div>
           <div class="mt-sub">${sma ? `괴리 <b>${fmtSignedPct(sma.dist_sma_pct)}</b> · ${fmtUSD(sma.qqq_close)}` : '-'}</div>
@@ -1867,14 +2096,21 @@ function renderMarketTab(items, watchItems, sum) {
       </div>
     </section>
 
-    <!-- 2. 주요 주가지수 (미국 · 한국) -->
+    <!-- 2. 주요 주가지수 & 반도체 선행지표 -->
     <section class="card">
-      <div style="font-weight:800; font-size:13px; margin-bottom:8px;">📊 주요 주가지수</div>
+      <div class="flex-between" style="margin-bottom:8px;">
+        <span style="font-weight:800; font-size:13px;">📊 주요 주가지수 · 반도체</span>
+        <span class="muted" style="font-size:10px;">미국 정규장 23:30(동절기) 개장 후 당일 반영</span>
+      </div>
+      <div class="grid-2" style="margin-bottom:8px;">
+        ${fmtIdxTile('sp500', '🇺🇸', 'S&P 500', m.sp500, '', 1)}
+        ${fmtIdxTile('nasdaq', '🇺🇸', '나스닥 종합', m.nasdaq, '', 1)}
+        ${fmtIdxTile('kospi', '🇰🇷', '코스피 (KOSPI)', m.kospi, '', 1)}
+        ${fmtIdxTile('kosdaq', '🇰🇷', '코스닥 (KOSDAQ)', m.kosdaq, '', 1)}
+      </div>
       <div class="grid-2">
-        ${fmtIdxTile('🇺🇸', 'S&P 500', m.sp500, '', 1)}
-        ${fmtIdxTile('🇺🇸', '나스닥 종합', m.nasdaq, '', 1)}
-        ${fmtIdxTile('🇰🇷', '코스피 (KOSPI)', m.kospi, '', 1)}
-        ${fmtIdxTile('🇰🇷', '코스닥 (KOSDAQ)', m.kosdaq, '', 1)}
+        ${fmtIdxTile('sox', '💾', '필라델피아 반도체', m.sox, '', 1)}
+        ${fmtIdxTile('btc', '₿', '비트코인 (유동성)', m.btc, '$', 0)}
       </div>
     </section>
 
@@ -1882,26 +2118,27 @@ function renderMarketTab(items, watchItems, sum) {
     <section class="card">
       <div style="font-weight:800; font-size:13px; margin-bottom:8px;">🏦 금리 · 환율 · 원자재</div>
       <div class="grid-2" style="margin-bottom:8px;">
-        <div class="macro-tile num">
-          <div class="mt-lbl"><span>🇺🇸 미국 금리</span><span style="font-size:10px;">연준 기준</span></div>
+        <div class="macro-tile tap num" onclick="openMacroGuide('us_rate')">
+          <div class="mt-lbl"><span>🇺🇸 미국 기준금리</span><span class="info-dot">ⓘ</span></div>
           <div class="mt-val">${usFedStr}</div>
           <div class="mt-sub">10Y <b>${rates.us10y ? rates.us10y.value.toFixed(2) + '%' : '-'}</b> · 2Y ${rates.us2y ? rates.us2y.value.toFixed(2) + '%' : '-'}<br/>장단기차(10-2) <b>${spread102}</b></div>
         </div>
-        <div class="macro-tile num">
-          <div class="mt-lbl"><span>🇰🇷 한국 금리</span><span style="font-size:10px;">한은 기준</span></div>
+        <div class="macro-tile tap num" onclick="openMacroGuide('kr_rate')">
+          <div class="mt-lbl"><span>🇰🇷 한국 기준금리</span><span class="info-dot">ⓘ</span></div>
           <div class="mt-val">${krBaseStr}</div>
-          <div class="mt-sub">국고채10Y <b>${rates.kr10y ? rates.kr10y.value.toFixed(2) + '%' : '-'}</b><br/>한미금리차 <b>${krUsSpread}</b></div>
+          <div class="mt-sub">${rates.kr10y ? `국고채10Y <b>${rates.kr10y.value.toFixed(2)}%</b><br/>` : ''}한미금리차 <b>${krUsSpread}</b></div>
         </div>
       </div>
       <div class="grid-2">
-        <div class="macro-tile num">
-          <div class="mt-lbl"><span>💱 원/달러 환율</span><span style="font-size:10px;">DXY ${m.dxy ? m.dxy.value.toFixed(1) : '-'}</span></div>
+        <div class="macro-tile tap num" onclick="openMacroGuide('usdkrw')">
+          <div class="mt-lbl"><span>💱 원/달러 환율</span><span class="info-dot">ⓘ</span></div>
           <div class="mt-val">${getFx().toLocaleString('ko-KR', { maximumFractionDigits: 1 })}원</div>
-          <div class="mt-sub">${m.dxy ? `달러인덱스 <b class="${pnlCls(m.dxy.day_pct)}">${fmtSignedPct(m.dxy.day_pct)}</b>` : escapeHtml(marketData?.fx?.source || '')}</div>
+          <div class="mt-sub">${m.dxy ? `DXY ${m.dxy.value.toFixed(1)} (<b class="${pnlCls(m.dxy.day_pct)}">${fmtSignedPct(m.dxy.day_pct)}</b>)` : escapeHtml(marketData?.fx?.source || '')}</div>
         </div>
-        ${fmtIdxTile('🥇', '국제 금 (oz)', m.gold, '$', 1)}
-        ${fmtIdxTile('🛢️', 'WTI 유가 (bbl)', m.wti, '$', 2)}
-        ${fmtIdxTile('💵', '달러인덱스 (DXY)', m.dxy, '', 2)}
+        ${fmtIdxTile('dxy', '💵', '달러인덱스 (DXY)', m.dxy, '', 2)}
+        ${fmtIdxTile('gold', '🥇', '국제 금 (oz)', m.gold, '$', 1)}
+        ${fmtIdxTile('wti', '🛢️', 'WTI 유가 (bbl)', m.wti, '$', 2)}
+        ${fmtIdxTile('copper', '🔶', '구리 (경기선행)', m.copper, '$', 2)}
       </div>
     </section>
 
@@ -2026,11 +2263,15 @@ function renderDividendTab(items, sum) {
 }
 
 // =========================================================================
-// 탭 3: 관심종목
+// 탭 4: 관심종목 + 개별 종목 7대 지표 AI 정밀분석
 // =========================================================================
 function renderWatchTab(watchItems) {
-  const top = `<div class="flex-between" style="margin-bottom:8px;"><span class="muted" style="font-size:12px;">목표 매수가 추적 · 원클릭 보유 전환</span><button class="btn btn-sm btn-primary" onclick="openItemModal('watch')">⭐ 관심종목 추가</button></div>`;
+  const top = `<div class="flex-between" style="margin-bottom:8px;"><span class="muted" style="font-size:12px;">목표가 추적 · 개별 종목 7대 지표 AI 분석</span><button class="btn btn-sm btn-primary" onclick="openItemModal('watch')">⭐ 관심종목 추가</button></div>`;
+  if (!watchItems.length) {
+    return top + `<div class="card muted" style="text-align:center; padding:22px;">등록된 관심종목이 없습니다. 상단 <b>⭐ 관심종목 추가</b>나 <b>🌍 시장</b> 추천에서 추가해 보세요.</div>`;
+  }
   return top + watchItems.map(w => {
+    const tk = String(w.ticker).toUpperCase();
     const pStr = w.market === 'US' ? fmtUSD(w.price) : fmtKRW(w.price);
     const tStr = w.targetBuy ? (w.market === 'US' ? fmtUSD(w.targetBuy) : fmtKRW(w.targetBuy)) : '미설정';
     const isBelow = w.gapPct !== null && w.gapPct <= 0;
@@ -2038,11 +2279,15 @@ function renderWatchTab(watchItems) {
     const badgeHtml = isBelow
       ? '<span class="badge badge-green" title="현재가가 내가 설정한 목표 매수가 이하입니다">🎯 목표가 이하</span>'
       : (isNear ? '<span class="badge badge-green" title="현재가가 내가 설정한 목표 매수가 +3% 이내입니다">🎯 목표가 근접</span>' : '');
+    const cachedAi = watchAiMap[tk];
+    const aiBadge = cachedAi
+      ? `<span class="badge badge-blue num" style="cursor:pointer;" onclick="event.stopPropagation(); openWatchAiModal(${w.idx})">🤖 ${Number(cachedAi.total_10).toFixed(1)}/10</span>`
+      : '';
     return `
       <article class="item-card" style="${isNear?'border-color:var(--green);':''}">
         <div class="flex-between" style="align-items:flex-start;" onclick="openEditModal('watch', ${w.idx})">
           <div style="min-width:0;">
-            <div class="flex-wrap" style="gap:5px;">${fmtStockTitle(w)}${badgeHtml}</div>
+            <div class="flex-wrap" style="gap:5px;">${fmtStockTitle(w)}${badgeHtml}${aiBadge}</div>
             <div class="muted num" style="font-size:12px; margin-top:3px;">목표 매수가 ${tStr} ${w.gapPct!==null?`(괴리 ${fmtSignedPct(w.gapPct)})`:''} · 배당 ${w.divYield.toFixed(2)}%</div>
           </div>
           <div style="text-align:right; flex-shrink:0;"><div class="num" style="font-weight:800;">${pStr}</div><div class="num ${pnlCls(w.dayPct)}" style="font-size:12px; font-weight:700;">${fmtSignedPct(w.dayPct)}</div></div>
@@ -2050,12 +2295,267 @@ function renderWatchTab(watchItems) {
         <div class="item-foot">
           <span class="muted" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">📝 ${escapeHtml(w.memo || ('RSI ' + w.rsi))}</span>
           <div class="flex-wrap" style="gap:5px; flex-shrink:0;">
+            <button class="btn btn-sm" style="border-color:rgba(167,139,250,0.6); color:var(--purple);" onclick="openWatchAiModal(${w.idx})">🤖 AI분석</button>
             <button class="btn btn-sm" onclick="openEditModal('watch', ${w.idx})">수정</button>
-            <button class="btn btn-sm btn-primary" onclick="convertWatchToHolding(${w.idx})">🛒 보유 전환</button>
+            <button class="btn btn-sm btn-primary" onclick="convertWatchToHolding(${w.idx})">🛒 보유</button>
           </div>
         </div>
       </article>`;
   }).join('');
+}
+
+function openWatchAiModal(wIdx) {
+  const w = watchlist[wIdx];
+  if (!w) return;
+  const tk = String(w.ticker).toUpperCase();
+  document.getElementById('waTitle').textContent = `🤖 ${w.market === 'US' ? tk : w.name} 개별 AI 분석`;
+  document.getElementById('watchAiModal').classList.remove('hidden');
+  renderWatchAiBody(wIdx);
+  if (!watchAiMap[tk] && watchAiLoading !== tk) {
+    runWatchStockAi(wIdx);
+  }
+}
+
+function renderWatchAiBody(wIdx) {
+  const w = watchlist[wIdx];
+  const body = document.getElementById('waBody');
+  if (!w || !body) return;
+  const tk = String(w.ticker).toUpperCase();
+  const q = lookupQuote(tk);
+  const rep = watchAiMap[tk];
+  const loading = watchAiLoading === tk;
+
+  const techHtml = q ? `
+    <div class="subbox num" style="margin-bottom:10px; font-size:11px; line-height:1.6;">
+      <div style="font-weight:700; color:#93c5fd; margin-bottom:3px;">📡 실측 시세 · 거래량 · 자금흐름 데이터 (${escapeHtml(q.as_of || '-')})</div>
+      현재가 <b>${fmtPx(w.market, q.price)}</b> (<b class="${pnlCls(q.day_pct)}">${fmtSignedPct(q.day_pct || 0)}</b>)
+      ${q.ret_1m !== undefined ? ` · 1M <b class="${pnlCls(q.ret_1m)}">${fmtSignedPct(q.ret_1m)}</b>` : ''}
+      ${q.ret_3m !== undefined ? ` · 3M <b class="${pnlCls(q.ret_3m)}">${fmtSignedPct(q.ret_3m)}</b>` : ''}<br/>
+      RSI <b>${q.rsi ?? '-'}</b>
+      ${q.sma50_gap !== undefined && q.sma50_gap !== null ? ` · 50일선 ${fmtSignedPct(q.sma50_gap)}` : ''}
+      ${q.sma200_gap !== undefined && q.sma200_gap !== null ? ` · 200일선 ${fmtSignedPct(q.sma200_gap)}` : ''}<br/>
+      거래량(5일/20일) <b>${q.vol_ratio ? q.vol_ratio + '배' : '수집 후 표시'}</b> · 자금흐름(MFI14) <b>${q.mfi_14 !== undefined && q.mfi_14 !== null ? q.mfi_14 + (q.mfi_14 >= 60 ? ' (유입)' : q.mfi_14 <= 40 ? ' (유출)' : ' (중립)') : '수집 후 표시'}</b>
+    </div>
+  ` : `<div class="subbox muted" style="margin-bottom:10px; font-size:11px;">⚠️ 아직 시세 데이터가 수집되지 않은 종목입니다. <b>⚡ 수집</b> 후 분석하면 거래량·자금흐름(MFI)·이평선까지 정확히 반영됩니다.</div>`;
+
+  if (loading) {
+    body.innerHTML = techHtml + `<div class="subbox" style="text-align:center; padding:26px 12px;"><div style="font-size:24px; margin-bottom:6px;">✨</div><div style="font-weight:800;">Gemini 4 Hydrogen이 7대 지표를 종합 분석 중...</div><div class="muted" style="font-size:11px; margin-top:4px;">시장흐름 · 펀더멘털 · 기업전망 · 자금흐름 · 주가/거래량 · 관심도 · 향후전망</div></div>`;
+    return;
+  }
+
+  if (!rep) {
+    body.innerHTML = techHtml + `<div style="text-align:center; padding:18px 0;"><button class="btn btn-primary" onclick="runWatchStockAi(${wIdx})">✨ 7대 지표 AI 분석 시작</button></div>`;
+    return;
+  }
+
+  const sc = Number(rep.total_10 || 0);
+  const scCol = score10Color(sc);
+  body.innerHTML = `
+    ${techHtml}
+    <div class="subbox flex-between" style="margin-bottom:10px; padding:11px 13px; border-color:rgba(167,139,250,0.45);">
+      <div>
+        <div class="muted" style="font-size:11px;">종합 추천도 · ${escapeHtml(rep.model || '')}</div>
+        <div class="flex-wrap" style="gap:7px; margin-top:2px;">
+          <span class="num" style="font-size:26px; font-weight:900; color:${scCol};">${sc.toFixed(1)}</span>
+          <span class="muted" style="font-size:12px;">/ 10점</span>
+          <span class="badge badge-blue">${escapeHtml(rep.verdict || '-')}</span>
+        </div>
+        <div class="muted num" style="font-size:10px; margin-top:2px;">분석 시각: ${escapeHtml(rep.time || '')}</div>
+      </div>
+      <button class="btn btn-sm btn-primary" onclick="runWatchStockAi(${wIdx})">🔄 다시 분석</button>
+    </div>
+
+    ${rep.summary ? `<div class="subbox" style="margin-bottom:8px; font-size:12px; line-height:1.55;"><b>📌 한줄 결론:</b> ${escapeHtml(rep.summary)}</div>` : ''}
+
+    <div style="margin-bottom:8px;">
+      ${(rep.pillars || []).map(p => {
+        const pSc = Number(p.score_10 || 0);
+        const pCol = score10Color(pSc);
+        return `
+          <div class="pillar7-row">
+            <div class="flex-between" style="margin-bottom:3px;">
+              <span style="font-weight:800; font-size:12px;">${escapeHtml(p.title)} ${p.basis ? `<span class="badge" style="font-size:10px; font-weight:600;">${escapeHtml(p.basis)}</span>` : ''}</span>
+              <span class="num" style="font-weight:900; font-size:13px; color:${pCol};">${pSc.toFixed(1)} / 10</span>
+            </div>
+            <div class="score-track" style="height:5px; margin:3px 0 5px;"><div class="score-fill" style="width:${Math.min(100, Math.max(0, pSc * 10)).toFixed(0)}%; background:${pCol};"></div></div>
+            <div class="muted" style="font-size:11.5px; line-height:1.5;">${escapeHtml(p.comment || '')}</div>
+          </div>`;
+      }).join('')}
+    </div>
+
+    ${rep.pros?.length || rep.risks?.length ? `
+      <div class="grid-2" style="margin-bottom:8px;">
+        <div class="subbox" style="border-color:rgba(52,211,153,0.35); font-size:11px; line-height:1.5;">
+          <b class="green">✅ 핵심 강점·기회</b>
+          <ul style="padding-left:14px; margin-top:4px; color:#cbd5e1;">${(rep.pros || []).map(x => `<li>${escapeHtml(x)}</li>`).join('')}</ul>
+        </div>
+        <div class="subbox" style="border-color:rgba(248,113,113,0.35); font-size:11px; line-height:1.5;">
+          <b class="up">⚠️ 유의할 리스크</b>
+          <ul style="padding-left:14px; margin-top:4px; color:#fca5a5;">${(rep.risks || []).map(x => `<li>${escapeHtml(x)}</li>`).join('')}</ul>
+        </div>
+      </div>
+    ` : ''}
+
+    <div class="muted" style="font-size:10px; line-height:1.45;">
+      ※ <b>데이터 출처 안내</b>: 시장흐름·자금흐름(MFI)·주가/거래량은 수집된 실측 데이터이며, 펀더멘털·전망·관심도는 Gemini 4 Hydrogen(무료 티어) 학습 지식 기반 정성 분석입니다(실시간 뉴스 검색 미포함). 투자 판단은 본인 책임입니다.
+    </div>
+  `;
+}
+
+function computeWatchFallbackAi(w, q) {
+  const m = marketData?.macro || {};
+  const fg = Number(m.fear_greed?.score ?? 50);
+  const rsi = Number(q?.rsi ?? 50);
+  const mfi = q?.mfi_14 !== undefined && q?.mfi_14 !== null ? Number(q.mfi_14) : 50;
+  const vr = Number(q?.vol_ratio ?? 1.0);
+  const s1 = +(fg < 40 ? 6.5 : fg > 70 ? 6.8 : 7.5).toFixed(1);
+  const s4 = +(Math.max(4.5, Math.min(9.0, 5.0 + (mfi / 100) * 4.0))).toFixed(1);
+  const s5 = +(Math.max(4.5, Math.min(9.0, 6.5 + (vr >= 1.2 ? 0.8 : 0) + (rsi >= 35 && rsi <= 65 ? 0.8 : -0.6)))).toFixed(1);
+  const total = +((s1 + 7.0 + 7.0 + s4 + s5 + 7.0 + 7.0) / 7).toFixed(1);
+  return {
+    model: '정량 기본 진단 (AI 키 미설정)',
+    total_10: total,
+    verdict: total >= 7.5 ? '분할 매수 검토' : '관망 · 추가 확인',
+    summary: `실측 RSI(${rsi}), 자금흐름 MFI(${mfi}), 거래량(${vr}배) 기준 정량 진단입니다. ⚙️ 설정에 무료 Gemini API 키를 넣으면 펀더멘털·기업전망·사람들의 관심까지 심층 분석합니다.`,
+    pillars: [
+      { title: '1. 🌍 현재 시장 흐름', basis: '실측', score_10: s1, comment: `공포·탐욕 ${fg}점, VIX ${m.vix?.value ?? '-'} 환경입니다.` },
+      { title: '2. 📊 기업·자산 펀더멘털', basis: 'AI키 필요', score_10: 7.0, comment: 'Gemini API 키 설정 시 수익성·경쟁력·밸류에이션을 심층 평가합니다.' },
+      { title: '3. 🔭 기업·산업 전망', basis: 'AI키 필요', score_10: 7.0, comment: 'Gemini API 키 설정 시 업황 사이클과 성장 동력을 평가합니다.' },
+      { title: '4. 💸 자금 흐름 (MFI)', basis: '실측', score_10: s4, comment: `14일 자금흐름지수(MFI)는 ${mfi}로 ${mfi >= 60 ? '매수 자금 유입 우세' : mfi <= 40 ? '매도 압력 우세' : '중립 수급'} 구간입니다.` },
+      { title: '5. 📈 주가 흐름 및 거래량', basis: '실측', score_10: s5, comment: `1개월 ${fmtSignedPct(q?.ret_1m || 0)}, RSI ${rsi}, 최근 5일 거래량은 20일 평균 대비 ${vr}배입니다.` },
+      { title: '6. 🔥 사람들의 관심', basis: 'AI키 필요', score_10: 7.0, comment: 'Gemini API 키 설정 시 시장 내 테마 주목도와 투자자 관심도를 평가합니다.' },
+      { title: '7. 🚀 향후 전망 & 진입 전략', basis: '종합', score_10: 7.0, comment: w.targetBuy ? `설정하신 목표 매수가(${fmtPx(w.market, w.targetBuy)}) 기준 분할 접근을 권장합니다.` : '목표 매수가를 정해두고 분할 진입 전략을 세워보세요.' }
+    ],
+    pros: ['실측 수급·거래량·기술적 추세 확인 완료'],
+    risks: ['무료 Gemini API 키 미연동으로 정성 펀더멘털·전망은 기본값 표시']
+  };
+}
+
+async function runWatchStockAi(wIdx) {
+  const w = watchlist[wIdx];
+  if (!w) return;
+  const tk = String(w.ticker).toUpperCase();
+  const q = lookupQuote(tk);
+  const now = new Date();
+  const timeStr = `${String(now.getMonth()+1).padStart(2,'0')}.${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+
+  if (!config.geminiKey || !config.geminiKey.trim()) {
+    const rep = computeWatchFallbackAi(w, q);
+    rep.time = timeStr;
+    watchAiMap[tk] = rep;
+    saveLS(STORAGE_KEYS.WATCH_AI, watchAiMap);
+    renderWatchAiBody(wIdx);
+    renderAll({ soft: true });
+    return;
+  }
+
+  watchAiLoading = tk;
+  renderWatchAiBody(wIdx);
+  const m = marketData?.macro || null;
+  const payload = {
+    stock: {
+      ticker: tk, name: w.name, market: w.market, sector: q?.sector || '',
+      price: q?.price ?? w.manualPrice ?? 0, day_pct: q?.day_pct ?? 0,
+      ret_1m: q?.ret_1m, ret_3m: q?.ret_3m, sma50_gap: q?.sma50_gap, sma200_gap: q?.sma200_gap,
+      rsi: q?.rsi, vol_20: q?.vol_20, vol_ratio_5d_vs_20d: q?.vol_ratio, mfi_14_money_flow: q?.mfi_14,
+      low_52: q?.low_52, high_52: q?.high_52, div_yield: q?.div_yield,
+      user_target_buy: w.targetBuy, user_memo: w.memo
+    },
+    macro_indicators: m ? {
+      sp500: m.sp500, nasdaq: m.nasdaq, kospi: m.kospi, sox: m.sox,
+      vix: m.vix, fear_greed: m.fear_greed, gold: m.gold, wti: m.wti, copper: m.copper, btc: m.btc,
+      usd_krw: getFx(), rates: m.rates
+    } : null
+  };
+
+  const prompt = `당신은 한국 개인 투자자를 위해 개별 종목/ETF의 매수 매력도를 객관적으로 평가하는 시니어 주식 애널리스트입니다.
+아래 실측 시세·거래량·자금흐름(MFI)·거시지표 데이터와 당신의 기업/ETF 지식을 종합해 반드시 지정된 JSON 스키마로만 응답하세요.
+
+[평가할 7대 항목 — 각 항목별 10점 만점(소수점 1자리, 예: 7.8) + 구체적 한국어 코멘트(1~2문장)]
+1. market_flow (현재 시장 흐름): 전달된 macro_indicators 수치를 인용해 이 종목에 현재 거시 환경이 유리한지 평가
+2. fundamentals (기업·자산 펀더멘털): 개별 주식이면 매출/이익/재무건전성/해자, ETF면 구성종목 질·보수·구조 평가
+3. business_outlook (기업·산업 전망): 속한 산업 사이클과 중기 성장 동력 평가
+4. money_flow (자금 흐름): 실측 mfi_14_money_flow(60↑ 유입, 40↓ 유출)와 섹터 수급 맥락을 결합해 평가
+5. price_volume (주가 흐름 및 거래량): 실측 ret_1m, ret_3m, sma50_gap, sma200_gap, rsi, vol_ratio_5d_vs_20d 수치를 인용해 추세·과열·거래량 동반 여부 평가
+6. public_interest (사람들의 관심): 투자자·시장 내 화제성·테마 주목도 및 쏠림 리스크 평가
+7. future_outlook (향후 전망 & 진입 전략): 6~12개월 시계열 전망과 분할매수/관망 전략 제안
+
+[중요 규칙]
+- 실시간 속보/SNS 수치처럼 확인 불가한 최근 숫자를 지어내지 말고, 실측 데이터는 그대로 인용하고 정성 항목은 구조적 특성 중심으로 객관적으로 쓰세요.
+- total_10은 7개 항목 점수의 가중 평균(소수점 1자리)과 일치시키고, verdict는 '적극 검토', '분할 매수', '관망', '신중 접근' 중 하나로 선택하세요.
+데이터: ${JSON.stringify(payload)}`;
+
+  try {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-4-hydrogen:generateContent?key=${encodeURIComponent(config.geminiKey.trim())}`;
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: {
+          temperature: 0.3,
+          responseMimeType: 'application/json',
+          responseSchema: {
+            type: 'OBJECT',
+            properties: {
+              total_10: { type: 'NUMBER' },
+              verdict: { type: 'STRING' },
+              summary: { type: 'STRING' },
+              market_flow_score: { type: 'NUMBER' }, market_flow_comment: { type: 'STRING' },
+              fundamentals_score: { type: 'NUMBER' }, fundamentals_comment: { type: 'STRING' },
+              business_outlook_score: { type: 'NUMBER' }, business_outlook_comment: { type: 'STRING' },
+              money_flow_score: { type: 'NUMBER' }, money_flow_comment: { type: 'STRING' },
+              price_volume_score: { type: 'NUMBER' }, price_volume_comment: { type: 'STRING' },
+              public_interest_score: { type: 'NUMBER' }, public_interest_comment: { type: 'STRING' },
+              future_outlook_score: { type: 'NUMBER' }, future_outlook_comment: { type: 'STRING' },
+              pros: { type: 'ARRAY', items: { type: 'STRING' } },
+              risks: { type: 'ARRAY', items: { type: 'STRING' } }
+            },
+            required: [
+              'total_10','verdict','summary',
+              'market_flow_score','market_flow_comment',
+              'fundamentals_score','fundamentals_comment',
+              'business_outlook_score','business_outlook_comment',
+              'money_flow_score','money_flow_comment',
+              'price_volume_score','price_volume_comment',
+              'public_interest_score','public_interest_comment',
+              'future_outlook_score','future_outlook_comment',
+              'pros','risks'
+            ]
+          }
+        }
+      })
+    });
+    const j = await res.json();
+    if (!res.ok) throw new Error(j?.error?.message || `HTTP ${res.status}`);
+    const p = JSON.parse(j.candidates[0].content.parts[0].text);
+    const rep = {
+      model: 'Gemini 4 Hydrogen', time: timeStr,
+      total_10: Math.max(0, Math.min(10, Number(p.total_10 || 0))),
+      verdict: p.verdict || '관망',
+      summary: p.summary || '',
+      pillars: [
+        { title: '1. 🌍 현재 시장 흐름', basis: '실측+AI', score_10: p.market_flow_score, comment: p.market_flow_comment },
+        { title: '2. 📊 기업·자산 펀더멘털', basis: 'AI 분석', score_10: p.fundamentals_score, comment: p.fundamentals_comment },
+        { title: '3. 🔭 기업·산업 전망', basis: 'AI 분석', score_10: p.business_outlook_score, comment: p.business_outlook_comment },
+        { title: '4. 💸 자금 흐름', basis: '실측 MFI', score_10: p.money_flow_score, comment: p.money_flow_comment },
+        { title: '5. 📈 주가 흐름 및 거래량', basis: '실측', score_10: p.price_volume_score, comment: p.price_volume_comment },
+        { title: '6. 🔥 사람들의 관심', basis: 'AI 분석', score_10: p.public_interest_score, comment: p.public_interest_comment },
+        { title: '7. 🚀 향후 전망 & 진입 전략', basis: '종합', score_10: p.future_outlook_score, comment: p.future_outlook_comment }
+      ],
+      pros: Array.isArray(p.pros) ? p.pros.slice(0, 3) : [],
+      risks: Array.isArray(p.risks) ? p.risks.slice(0, 3) : []
+    };
+    watchAiMap[tk] = rep;
+    saveLS(STORAGE_KEYS.WATCH_AI, watchAiMap);
+    showToast(`🤖 ${tk} 7대 지표 AI 분석 완료! (${rep.total_10.toFixed(1)}/10점)`);
+  } catch (err) {
+    showToast(`개별 AI 분석 실패: ${err.message}`);
+  } finally {
+    watchAiLoading = null;
+    renderWatchAiBody(wIdx);
+    renderAll({ soft: true });
+  }
 }
 
 // =========================================================================
@@ -2435,8 +2935,8 @@ async function runHydrogenAnalysis() {
     weighted_vol_pct: +sum.weightedVol.toFixed(1),
     qqq_sma200: s ? { qqq_close:s.qqq_close, sma200:s.sma200, zone:s.zone, my_state:smaState.status } : null,
     macro_indicators: m ? {
-      sp500: m.sp500, nasdaq: m.nasdaq, kospi: m.kospi, kosdaq: m.kosdaq,
-      vix: m.vix, fear_greed: m.fear_greed, gold: m.gold, wti: m.wti, dxy: m.dxy, rates: m.rates
+      sp500: m.sp500, nasdaq: m.nasdaq, kospi: m.kospi, kosdaq: m.kosdaq, sox: m.sox,
+      vix: m.vix, fear_greed: m.fear_greed, gold: m.gold, wti: m.wti, copper: m.copper, btc: m.btc, dxy: m.dxy, rates: m.rates
     } : null,
     holdings: items.map(x => ({ name:x.name, ticker:x.ticker, market:x.market, account:x.account, weight_pct:+(x.valKrw/Math.max(1,sum.totalAssets)*100).toFixed(1), ret_pct:+x.retPct.toFixed(1), div_yield:+x.divYield.toFixed(2), vol20:x.vol20 }))
   };
@@ -2456,9 +2956,10 @@ async function runHydrogenAnalysis() {
 - total은 4개 항목 점수의 평균(반올림)과 일치시키세요.
 
 [종목/ETF 추천 원칙 — 매우 중요]
-- 전달된 macro_indicators(S&P500, 나스닥, 코스피/코스닥, VIX, 공포탐욕지수, 한/미 금리, 금, 유가, 환율)와 현재 holdings의 비중/빈틈을 모두 종합해 지금 보유·분할매수를 검토할 만한 현실적인 ETF 또는 우량 종목 3개를 제안하세요.
-- 반드시 실제 존재하고 거래량이 풍부한 국내 상장 ETF(6자리 코드, ISA/연금 가능) 또는 미국 대표 ETF/종목(정확한 티커)만 추천하세요.
-- 이미 과도하게 보유 중인 섹터/고레버리지 중복 추천은 피하고, 각 추천마다 ① 왜 지금 이 시장 국면과 내 자산 구조에 필요한지 구체적 수치 근거(reason, 2~3문장)와 ② 반드시 유의할 리스크/단점(risk, 1문장)을 정직하게 적으세요.
+- 전달된 macro_indicators(S&P500, 나스닥, 반도체 SOX, 코스피/코스닥, VIX, 공포탐욕지수, 한/미 금리, 금, 유가, 구리, BTC, 환율)와 현재 holdings의 비중/빈틈을 종합해 지금 보유·분할매수를 검토할 만한 현실적인 ETF 또는 우량 종목 3개를 제안하세요.
+- **너무 안정형(채권·금·배당)에만 치우치지 말고**, 성장/기회형(반도체·AI·지수 등) + 핵심 코어/섹터 모멘텀 + 전술 헤지/배당을 현재 시장 국면에 맞게 균형 있게 구성하세요.
+- 각 종목마다 **10점 만점 추천 점수(score_10, 소수점 1자리 예: 8.4)**를 합리적으로 부여하고, ① 구체적 수치 근거(reason, 2~3문장)와 ② 유의할 리스크(risk, 1문장)를 정직하게 적으세요.
+- 반드시 실제 존재하고 거래량이 풍부한 국내 상장 ETF(6자리 코드) 또는 미국 대표 ETF/종목(정확한 티커)만 추천하세요.
 
 4개 항목(allocation=집중도 및 자산 배분, growth=성장 관련 진단, fx=환율 관련 진단, stability=변동성 대응 및 안정성) 각각 채점하고, macro_summary(현재 시장 국면 2문장 요약), 실행 제안 3개(actions), 합리적 추천 종목/ETF 3개(recommendations)를 작성하세요.
 데이터: ${JSON.stringify(payload)}`;
@@ -2493,12 +2994,13 @@ async function runHydrogenAnalysis() {
                     ticker: { type: 'STRING' },
                     name: { type: 'STRING' },
                     market: { type: 'STRING' },
+                    score_10: { type: 'NUMBER' },
                     account_fit: { type: 'STRING' },
                     role: { type: 'STRING' },
                     reason: { type: 'STRING' },
                     risk: { type: 'STRING' }
                   },
-                  required: ['ticker', 'name', 'market', 'account_fit', 'role', 'reason', 'risk']
+                  required: ['ticker', 'name', 'market', 'score_10', 'account_fit', 'role', 'reason', 'risk']
                 }
               }
             },
@@ -3326,7 +3828,7 @@ function toggleCompactCards() {
 }
 function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') ['tradeModal', 'itemModal', 'cashModal', 'settingsModal', 'pasteModal'].forEach(closeModal);
+  if (e.key === 'Escape') ['watchAiModal', 'macroGuideModal', 'tradeModal', 'itemModal', 'cashModal', 'settingsModal', 'pasteModal'].forEach(closeModal);
 });
 function toggleFxEdit() {
   const el = document.getElementById('fxSimCard'); el.classList.toggle('hidden');
@@ -3345,7 +3847,7 @@ function resetSmaCycle() { smaState = { ...smaState, status:'CASH', tqqqEntryAvg
 function clearAiHistory() { aiHistory = []; saveLS(STORAGE_KEYS.AI_HISTORY, aiHistory); renderAll(); showToast('분석 기록을 초기화했습니다.'); }
 
 function exportPortfolio() {
-  const blob = new Blob([JSON.stringify({ holdings, watchlist, cash, smaState, divOpt, aiHistory, trades, assetHistory }, null, 2)], { type:'application/json' });
+  const blob = new Blob([JSON.stringify({ holdings, watchlist, cash, smaState, divOpt, aiHistory, watchAiMap, trades, assetHistory }, null, 2)], { type:'application/json' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `my-asset-backup-${new Date().toISOString().slice(0,10)}.json`; a.click();
   showToast('포트폴리오·현금·거래내역·자산추이 백업 완료');
 }
@@ -3367,6 +3869,7 @@ function applyPortfolioJsonObject(j) {
   if (j.smaState) { smaState = { ...DEFAULT_SMA_STATE, ...j.smaState }; saveLS(STORAGE_KEYS.SMA_STATE, smaState); }
   if (j.divOpt) { divOpt = { afterTax: true, isaTaxRate: 0, selectedMonth: 0, ...j.divOpt }; saveLS(STORAGE_KEYS.DIV_OPT, divOpt); }
   if (j.aiHistory) { aiHistory = j.aiHistory; saveLS(STORAGE_KEYS.AI_HISTORY, aiHistory); }
+  if (j.watchAiMap && typeof j.watchAiMap === 'object') { watchAiMap = j.watchAiMap; saveLS(STORAGE_KEYS.WATCH_AI, watchAiMap); }
   if (Array.isArray(j.trades)) { trades = j.trades; saveLS(STORAGE_KEYS.TRADES, trades); }
   if (Array.isArray(j.assetHistory)) {
     const byDate = new Map();

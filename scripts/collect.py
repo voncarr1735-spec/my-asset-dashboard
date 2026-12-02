@@ -344,6 +344,40 @@ def fetch_quote_yf(
         divs_series, market, float(meta.get("estDiv", 0)), list(meta.get("divMonths", []))
     )
 
+    # 추가 네트워크 호출 0회: 이미 받은 hist에서 1개월/3개월 추세, 50/200일선 괴리, 거래량 배수, MFI 자금흐름 산출
+    ret_1m = round(((price - closes_1y[-21]) / closes_1y[-21]) * 100.0, 2) if len(closes_1y) >= 21 and closes_1y[-21] > 0 else 0.0
+    ret_3m = round(((price - closes_1y[-61]) / closes_1y[-61]) * 100.0, 2) if len(closes_1y) >= 61 and closes_1y[-61] > 0 else 0.0
+    sma50_gap = round(((price - (sum(closes_1y[-50:]) / 50)) / (sum(closes_1y[-50:]) / 50)) * 100.0, 2) if len(closes_1y) >= 50 else None
+    sma200_gap = round(((price - (sum(closes_1y[-200:]) / 200)) / (sum(closes_1y[-200:]) / 200)) * 100.0, 2) if len(closes_1y) >= 200 else None
+
+    vol_ratio = None
+    mfi_14 = None
+    try:
+        if "Volume" in hist.columns:
+            vols = [float(v) for v in hist["Volume"].dropna().tail(25).tolist() if float(v) > 0]
+            if len(vols) >= 20:
+                v5 = sum(vols[-5:]) / 5.0
+                v20 = sum(vols[-20:]) / 20.0
+                if v20 > 0:
+                    vol_ratio = round(v5 / v20, 2)
+        if all(c in hist.columns for c in ("High", "Low", "Close", "Volume")):
+            hdf = hist[["High", "Low", "Close", "Volume"]].dropna().tail(20)
+            if len(hdf) >= 15:
+                tp = (hdf["High"] + hdf["Low"] + hdf["Close"]) / 3.0
+                mf = tp * hdf["Volume"]
+                pos_mf, neg_mf = 0.0, 0.0
+                tp_vals = tp.tolist()
+                mf_vals = mf.tolist()
+                for i in range(len(tp_vals) - 14, len(tp_vals)):
+                    if tp_vals[i] > tp_vals[i - 1]:
+                        pos_mf += float(mf_vals[i])
+                    elif tp_vals[i] < tp_vals[i - 1]:
+                        neg_mf += float(mf_vals[i])
+                if pos_mf + neg_mf > 0:
+                    mfi_14 = round(100.0 * pos_mf / (pos_mf + neg_mf), 1)
+    except Exception:
+        pass
+
     return {
         "ticker": ticker,
         "market": market,
@@ -352,6 +386,12 @@ def fetch_quote_yf(
         "price": round(price, 2 if market == "US" else 0),
         "prev_close": round(prev_close, 2 if market == "US" else 0),
         "day_pct": day_pct,
+        "ret_1m": ret_1m,
+        "ret_3m": ret_3m,
+        "sma50_gap": sma50_gap,
+        "sma200_gap": sma200_gap,
+        "vol_ratio": vol_ratio,
+        "mfi_14": mfi_14,
         "div_annual": annual_div,
         "div_yield": round((annual_div / price) * 100.0, 2) if price > 0 else 0.0,
         "div_months": div_months,
@@ -473,11 +513,11 @@ def _fetch_fred_latest(series_id: str) -> dict[str, Any] | None:
     return None
 
 
-def _fetch_kr_base_rate() -> dict[str, Any] | None:
-    """BIS(국제결제은행) 공식 한국은행 기준금리 일간 CSV (API 키 불필요 · 0원)."""
+def _fetch_bis_policy_rate(country: str) -> dict[str, Any] | None:
+    """BIS(국제결제은행) 공식 중앙은행 기준금리 일간 CSV (US/KR 공통 · API 키 불필요 · 0원)."""
     try:
         r = requests.get(
-            "https://stats.bis.org/api/v2/data/dataflow/BIS/WS_CBPOL/1.0/D.KR?lastNObservations=3&format=csv",
+            f"https://stats.bis.org/api/v2/data/dataflow/BIS/WS_CBPOL/1.0/D.{country}?lastNObservations=3&format=csv",
             headers={"User-Agent": "Mozilla/5.0"},
             timeout=8,
         )
@@ -491,9 +531,67 @@ def _fetch_kr_base_rate() -> dict[str, Any] | None:
                     import csv
                     for row in reversed(list(csv.reader(lines[1:]))):
                         if len(row) > max(t_idx, v_idx) and row[v_idx]:
-                            return {"value": round(float(row[v_idx]), 2), "as_of": row[t_idx].strip(), "source": "한국은행(BIS)"}
+                            return {"value": round(float(row[v_idx]), 3), "as_of": row[t_idx].strip(), "source": f"BIS({country})"}
     except Exception:
         pass
+    return None
+
+
+def _fetch_us_fed_rate() -> dict[str, Any] | None:
+    """미국 연준 기준금리: 1) 뉴욕연준 공식 EFFR JSON -> 2) BIS 공식 D.US -> 3) FRED 폴백."""
+    try:
+        r = requests.get(
+            "https://markets.newyorkfed.org/api/rates/unsecured/effr/last/1.json",
+            headers={"User-Agent": "Mozilla/5.0", "Accept": "application/json"},
+            timeout=8,
+        )
+        if r.ok:
+            rows = (r.json() or {}).get("refRates") or []
+            if rows:
+                row = rows[0]
+                lo = float(row.get("targetRateFrom") or 0)
+                hi = float(row.get("targetRateTo") or 0)
+                effr = float(row.get("percentRate") or 0)
+                if hi > 0:
+                    return {
+                        "low": round(lo, 2),
+                        "high": round(hi, 2),
+                        "effr": round(effr, 2) if effr > 0 else round((lo + hi) / 2, 2),
+                        "as_of": str(row.get("effectiveDate") or ""),
+                        "source": "미 연준(NY Fed)",
+                    }
+    except Exception:
+        pass
+
+    bis = _fetch_bis_policy_rate("US")
+    if bis and bis.get("value"):
+        mid = float(bis["value"])
+        return {
+            "low": round(mid - 0.125, 2),
+            "high": round(mid + 0.125, 2),
+            "effr": round(mid, 2),
+            "as_of": bis.get("as_of", ""),
+            "source": "미 연준(BIS)",
+        }
+
+    lo = _fetch_fred_latest("DFEDTARL")
+    hi = _fetch_fred_latest("DFEDTARU")
+    if lo and hi:
+        return {
+            "low": lo["value"],
+            "high": hi["value"],
+            "effr": round((lo["value"] + hi["value"]) / 2, 2),
+            "as_of": hi.get("as_of", ""),
+            "source": "미 연준(FRED)",
+        }
+    return None
+
+
+def _fetch_kr_base_rate() -> dict[str, Any] | None:
+    """BIS(국제결제은행) 공식 한국은행 기준금리 일간 CSV (API 키 불필요 · 0원)."""
+    bis = _fetch_bis_policy_rate("KR")
+    if bis:
+        return {"value": round(float(bis["value"]), 2), "as_of": bis["as_of"], "source": "한국은행(BIS)"}
     fb = _fetch_fred_latest("IRSTCI01KRM156N")
     if fb:
         fb["source"] = "FRED(한국 단기금리)"
@@ -574,27 +672,27 @@ def _synthetic_fear_greed(vix: dict[str, Any] | None, sp500: dict[str, Any] | No
 
 
 def collect_macro(prev_macro: dict[str, Any]) -> dict[str, Any]:
-    """주요 주가지수 · 금리(한/미) · 원자재(금/유가) · 환율(DXY) · VIX · 공포탐욕지수 병렬 수집."""
+    """주요 주가지수 · 반도체 · 금리(한/미) · 원자재(금/유가/구리) · 환율(DXY) · BTC · VIX · 공포탐욕 병렬 수집."""
     yf_specs = {
         "sp500": ("^GSPC", 2),
         "nasdaq": ("^IXIC", 2),
         "kospi": ("^KS11", 2),
         "kosdaq": ("^KQ11", 2),
+        "sox": ("^SOX", 1),
         "vix": ("^VIX", 2),
         "gold": ("GC=F", 1),
         "wti": ("CL=F", 2),
+        "copper": ("HG=F", 2),
+        "btc": ("BTC-USD", 0),
         "dxy": ("DX-Y.NYB", 2),
         "us10y": ("^TNX", 2),
+        "us2y": ("2YY=F", 2),
     }
-    with ThreadPoolExecutor(max_workers=8) as mpool:
+    with ThreadPoolExecutor(max_workers=10) as mpool:
         yf_futs = {k: mpool.submit(_fetch_macro_yf, sym, dec) for k, (sym, dec) in yf_specs.items()}
-        fred_futs = {
-            "us_fed_low": mpool.submit(_fetch_fred_latest, "DFEDTARL"),
-            "us_fed_high": mpool.submit(_fetch_fred_latest, "DFEDTARU"),
-            "us2y": mpool.submit(_fetch_fred_latest, "DGS2"),
-            "kr10y": mpool.submit(_fetch_fred_latest, "IRLTLT01KRM156N"),
-        }
+        us_fed_fut = mpool.submit(_fetch_us_fed_rate)
         kr_base_fut = mpool.submit(_fetch_kr_base_rate)
+        kr10y_fut = mpool.submit(_fetch_fred_latest, "IRLTLT01KRM156N")
         fg_fut = mpool.submit(_fetch_fear_greed)
 
         out: dict[str, Any] = {}
@@ -613,16 +711,19 @@ def collect_macro(prev_macro: dict[str, Any]) -> dict[str, Any]:
 
         rates: dict[str, Any] = {}
         prev_rates = prev_macro.get("rates") or {}
-        for k, fut in fred_futs.items():
-            val = None
-            try:
-                val = fut.result()
-            except Exception:
-                pass
-            if val:
-                rates[k] = val
-            elif prev_rates.get(k):
-                rates[k] = dict(prev_rates[k])
+
+        us_fed = None
+        try:
+            us_fed = us_fed_fut.result()
+        except Exception:
+            pass
+        if us_fed:
+            rates["us_fed_low"] = {"value": us_fed["low"], "as_of": us_fed["as_of"], "source": us_fed["source"]}
+            rates["us_fed_high"] = {"value": us_fed["high"], "as_of": us_fed["as_of"], "source": us_fed["source"]}
+            rates["us_effr"] = us_fed["effr"]
+        elif prev_rates.get("us_fed_low") and prev_rates.get("us_fed_high"):
+            rates["us_fed_low"] = dict(prev_rates["us_fed_low"])
+            rates["us_fed_high"] = dict(prev_rates["us_fed_high"])
 
         kr_base = None
         try:
@@ -634,6 +735,16 @@ def collect_macro(prev_macro: dict[str, Any]) -> dict[str, Any]:
         elif prev_rates.get("kr_base"):
             rates["kr_base"] = dict(prev_rates["kr_base"])
 
+        kr10y = None
+        try:
+            kr10y = kr10y_fut.result()
+        except Exception:
+            pass
+        if kr10y:
+            rates["kr10y"] = kr10y
+        elif prev_rates.get("kr10y"):
+            rates["kr10y"] = dict(prev_rates["kr10y"])
+
         fg = None
         try:
             fg = fg_fut.result()
@@ -642,6 +753,11 @@ def collect_macro(prev_macro: dict[str, Any]) -> dict[str, Any]:
 
     if out.get("us10y"):
         rates["us10y"] = {"value": out["us10y"]["value"], "day_pct": out["us10y"].get("day_pct", 0), "as_of": out["us10y"].get("as_of", "")}
+    if out.get("us2y"):
+        rates["us2y"] = {"value": out["us2y"]["value"], "day_pct": out["us2y"].get("day_pct", 0), "as_of": out["us2y"].get("as_of", "")}
+    elif prev_rates.get("us2y"):
+        rates["us2y"] = dict(prev_rates["us2y"])
+
     if rates.get("us10y") and rates.get("us2y"):
         rates["us_spread_10_2"] = round(float(rates["us10y"]["value"]) - float(rates["us2y"]["value"]), 2)
     if rates.get("us_fed_high") and rates.get("kr_base"):
@@ -658,8 +774,9 @@ def collect_macro(prev_macro: dict[str, Any]) -> dict[str, Any]:
         out["fear_greed"] = kept
 
     print(
-        f"[MACRO] S&P={out.get('sp500',{}).get('value')} KOSPI={out.get('kospi',{}).get('value')} "
+        f"[MACRO] S&P={out.get('sp500',{}).get('value')} SOX={out.get('sox',{}).get('value')} "
         f"VIX={out.get('vix',{}).get('value')} F&G={out.get('fear_greed',{}).get('score')} "
+        f"FED={rates.get('us_fed_low',{}).get('value')}~{rates.get('us_fed_high',{}).get('value')} "
         f"US10Y={rates.get('us10y',{}).get('value')} KR={rates.get('kr_base',{}).get('value')}"
     )
     return out
