@@ -1,11 +1,11 @@
 {
   "schema_version": 4,
   "mode": "live",
-  "updated_kst": "2026-12-02 22:13 KST",
+  "updated_kst": "2026-12-02 22:21 KST",
   "fx": {
     "usd_krw": 1328.3,
     "source": "Yahoo 시장환율(KRW=X)",
-    "date": "2026-12-02 22:13"
+    "date": "2026-12-02 22:21"
   },
   "quotes": {
     "QQQ": {
@@ -557,7 +557,7 @@
       "ret_3m": -1.33,
       "sma50_gap": 0.96,
       "sma200_gap": -0.72,
-      "vol_ratio": 0.78,
+      "vol_ratio": 0.77,
       "mfi_14": 41.0,
       "div_annual": 431.0,
       "div_yield": 2.9,
@@ -1492,7 +1492,7 @@
       "sma50_gap": -3.54,
       "sma200_gap": -3.71,
       "vol_ratio": 1.53,
-      "mfi_14": 65.8,
+      "mfi_14": 65.7,
       "div_annual": 65.0,
       "div_yield": 0.43,
       "div_months": [
@@ -2303,6 +2303,64 @@
       "nasdaq_exposure": false,
       "source": "yfinance(GPIQ)",
       "as_of": "2026-12-01"
+    },
+    "APP": {
+      "ticker": "APP",
+      "market": "US",
+      "name": "Applovin Corporation",
+      "sector": "미국주식",
+      "price": 427.82,
+      "prev_close": 408.9,
+      "day_pct": 4.63,
+      "ret_1m": 86.94,
+      "ret_3m": 33.46,
+      "sma50_gap": 34.7,
+      "sma200_gap": 5.99,
+      "vol_ratio": 0.78,
+      "mfi_14": 62.6,
+      "div_annual": 0,
+      "div_yield": 0.0,
+      "div_months": [],
+      "div_schedule": {},
+      "div_freq": "무배당",
+      "low_52": 228.5,
+      "high_52": 733.6,
+      "rsi": 67.5,
+      "vol_20": 118.0,
+      "isa_eligible": false,
+      "leverage": 1,
+      "nasdaq_exposure": false,
+      "source": "yfinance(APP)",
+      "as_of": "2026-12-01"
+    },
+    "IREN": {
+      "ticker": "IREN",
+      "market": "US",
+      "name": "IREN Limited",
+      "sector": "미국주식",
+      "price": 15.78,
+      "prev_close": 14.89,
+      "day_pct": 5.98,
+      "ret_1m": -28.34,
+      "ret_3m": -64.68,
+      "sma50_gap": -42.47,
+      "sma200_gap": -61.39,
+      "vol_ratio": 0.93,
+      "mfi_14": 37.9,
+      "div_annual": 0,
+      "div_yield": 0.0,
+      "div_months": [],
+      "div_schedule": {},
+      "div_freq": "무배당",
+      "low_52": 11.82,
+      "high_52": 67.84,
+      "rsi": 40.2,
+      "vol_20": 177.7,
+      "isa_eligible": false,
+      "leverage": 1,
+      "nasdaq_exposure": false,
+      "source": "yfinance(IREN)",
+      "as_of": "2026-12-01"
     }
   },
   "macro": {
@@ -2342,45 +2400,45 @@
       "as_of": "2026-12-01"
     },
     "vix": {
-      "value": 19.29,
+      "value": 19.44,
       "prev": 19.26,
-      "day_pct": 0.16,
-      "m1_pct": 16.13,
+      "day_pct": 0.93,
+      "m1_pct": 17.04,
       "as_of": "2026-12-02"
     },
     "gold": {
-      "value": 3659.6,
+      "value": 3659.3,
       "prev": 3627.7,
-      "day_pct": 0.88,
+      "day_pct": 0.87,
       "m1_pct": -7.13,
       "as_of": "2026-12-02"
     },
     "wti": {
-      "value": 87.6,
+      "value": 87.46,
       "prev": 86.41,
-      "day_pct": 1.38,
-      "m1_pct": -8.84,
+      "day_pct": 1.22,
+      "m1_pct": -8.98,
       "as_of": "2026-12-02"
     },
     "copper": {
       "value": 5.62,
       "prev": 5.5,
-      "day_pct": 2.13,
-      "m1_pct": -11.87,
+      "day_pct": 2.04,
+      "m1_pct": -11.95,
       "as_of": "2026-12-02"
     },
     "btc": {
-      "value": 59810.0,
+      "value": 59884.0,
       "prev": 59622.0,
-      "day_pct": 0.32,
-      "m1_pct": -16.17,
+      "day_pct": 0.44,
+      "m1_pct": -16.06,
       "as_of": "2026-12-02"
     },
     "dxy": {
-      "value": 104.8,
+      "value": 104.77,
       "prev": 104.72,
-      "day_pct": 0.08,
-      "m1_pct": 2.88,
+      "day_pct": 0.05,
+      "m1_pct": 2.84,
       "as_of": "2026-12-02"
     },
     "us10y": {
@@ -2428,7 +2486,7 @@
       "kr_us_spread": -1.0
     },
     "fear_greed": {
-      "score": 35.1,
+      "score": 34.9,
       "rating": "fear",
       "prev_close": 35.0,
       "prev_1w": 20.9,
@@ -2438,7 +2496,7 @@
     }
   },
   "failed": [],
-  "collect_sec": 10.5,
+  "collect_sec": 10.7,
   "sma200_signal": {
     "as_of": "2026-12-01",
     "qqq_close": 670.01,
