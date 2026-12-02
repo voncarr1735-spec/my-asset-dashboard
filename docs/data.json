@@ -1,11 +1,11 @@
 {
-  "schema_version": 3,
+  "schema_version": 4,
   "mode": "live",
-  "updated_kst": "2026-12-02 21:24 KST",
+  "updated_kst": "2026-12-02 21:44 KST",
   "fx": {
     "usd_krw": 1328.3,
     "source": "Yahoo 시장환율(KRW=X)",
-    "date": "2026-12-02 21:24"
+    "date": "2026-12-02 21:44"
   },
   "quotes": {
     "QQQ": {
@@ -2089,8 +2089,94 @@
       "as_of": "2026-12-01"
     }
   },
+  "macro": {
+    "sp500": {
+      "value": 7404.2,
+      "prev": 7344.73,
+      "day_pct": 0.81,
+      "m1_pct": -1.82,
+      "as_of": "2026-12-01"
+    },
+    "nasdaq": {
+      "value": 24800.05,
+      "prev": 24479.21,
+      "day_pct": 1.31,
+      "m1_pct": -1.45,
+      "as_of": "2026-12-01"
+    },
+    "kospi": {
+      "value": 5348.86,
+      "prev": 5284.58,
+      "day_pct": 1.22,
+      "m1_pct": -5.89,
+      "as_of": "2026-12-02"
+    },
+    "kosdaq": {
+      "value": 732.2,
+      "prev": 731.72,
+      "day_pct": 0.07,
+      "m1_pct": 2.41,
+      "as_of": "2026-12-02"
+    },
+    "vix": {
+      "value": 19.35,
+      "prev": 19.26,
+      "day_pct": 0.47,
+      "m1_pct": 16.5,
+      "as_of": "2026-12-02"
+    },
+    "gold": {
+      "value": 3663.6,
+      "prev": 3627.7,
+      "day_pct": 0.99,
+      "m1_pct": -7.02,
+      "as_of": "2026-12-02"
+    },
+    "wti": {
+      "value": 87.82,
+      "prev": 86.41,
+      "day_pct": 1.63,
+      "m1_pct": -8.61,
+      "as_of": "2026-12-02"
+    },
+    "dxy": {
+      "value": 104.75,
+      "prev": 104.72,
+      "day_pct": 0.03,
+      "m1_pct": 2.83,
+      "as_of": "2026-12-02"
+    },
+    "us10y": {
+      "value": 5.05,
+      "prev": 4.92,
+      "day_pct": 2.66,
+      "m1_pct": 3.27,
+      "as_of": "2026-12-01"
+    },
+    "rates": {
+      "kr_base": {
+        "value": 3.0,
+        "as_of": "2026-11-02",
+        "source": "한국은행(BIS)"
+      },
+      "us10y": {
+        "value": 5.05,
+        "day_pct": 2.66,
+        "as_of": "2026-12-01"
+      }
+    },
+    "fear_greed": {
+      "score": 30.8,
+      "rating": "fear",
+      "prev_close": 35.0,
+      "prev_1w": 20.9,
+      "prev_1m": 19.4,
+      "as_of": "2026-12-02",
+      "source": "CNN Fear & Greed"
+    }
+  },
   "failed": [],
-  "collect_sec": 2.2,
+  "collect_sec": 9.9,
   "sma200_signal": {
     "as_of": "2026-12-01",
     "qqq_close": 670.01,
