@@ -450,6 +450,221 @@ def send_telegram_signal(data: dict[str, Any]) -> None:
         print(f"[WARN] Telegram notify failed: {exc}")
 
 
+def _fetch_fred_latest(series_id: str) -> dict[str, Any] | None:
+    """FRED 공개 CSV에서 최신 유효 관측치 1건 조회 (API 키 불필요 · 0원)."""
+    try:
+        r = requests.get(
+            f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={series_id}",
+            headers={"User-Agent": "Mozilla/5.0"},
+            timeout=8,
+        )
+        if not r.ok:
+            return None
+        for line in reversed(r.text.strip().splitlines()):
+            parts = line.split(",")
+            if len(parts) >= 2 and parts[1] not in ("", "."):
+                try:
+                    val = float(parts[1])
+                    return {"value": round(val, 2), "as_of": parts[0].strip()}
+                except ValueError:
+                    continue
+    except Exception:
+        pass
+    return None
+
+
+def _fetch_kr_base_rate() -> dict[str, Any] | None:
+    """BIS(국제결제은행) 공식 한국은행 기준금리 일간 CSV (API 키 불필요 · 0원)."""
+    try:
+        r = requests.get(
+            "https://stats.bis.org/api/v2/data/dataflow/BIS/WS_CBPOL/1.0/D.KR?lastNObservations=3&format=csv",
+            headers={"User-Agent": "Mozilla/5.0"},
+            timeout=8,
+        )
+        if r.ok:
+            lines = [ln for ln in r.text.strip().splitlines() if ln]
+            if len(lines) >= 2:
+                headers = [h.strip() for h in lines[0].split(",")]
+                if "TIME_PERIOD" in headers and "OBS_VALUE" in headers:
+                    t_idx = headers.index("TIME_PERIOD")
+                    v_idx = headers.index("OBS_VALUE")
+                    import csv
+                    for row in reversed(list(csv.reader(lines[1:]))):
+                        if len(row) > max(t_idx, v_idx) and row[v_idx]:
+                            return {"value": round(float(row[v_idx]), 2), "as_of": row[t_idx].strip(), "source": "한국은행(BIS)"}
+    except Exception:
+        pass
+    fb = _fetch_fred_latest("IRSTCI01KRM156N")
+    if fb:
+        fb["source"] = "FRED(한국 단기금리)"
+        return fb
+    return None
+
+
+def _fetch_macro_yf(symbol: str, decimals: int = 2) -> dict[str, Any] | None:
+    hist, _ = fetch_history_with_retry([symbol], period="2mo", actions=False, attempts=2)
+    if hist is None:
+        return None
+    closes = [float(x) for x in hist["Close"].dropna().tolist()]
+    if not closes:
+        return None
+    val = closes[-1]
+    prev = closes[-2] if len(closes) >= 2 else val
+    day_pct = round(((val - prev) / prev) * 100.0, 2) if prev > 0 else 0.0
+    ref_m1 = closes[-21] if len(closes) >= 21 else closes[0]
+    m1_pct = round(((val - ref_m1) / ref_m1) * 100.0, 2) if ref_m1 > 0 else 0.0
+    return {
+        "value": round(val, decimals),
+        "prev": round(prev, decimals),
+        "day_pct": day_pct,
+        "m1_pct": m1_pct,
+        "as_of": str(hist.index[-1].date()),
+    }
+
+
+def _fetch_fear_greed() -> dict[str, Any] | None:
+    """CNN 공포·탐욕 지수 공식 JSON (0원 · 무인증)."""
+    try:
+        r = requests.get(
+            "https://production.dataviz.cnn.io/index/fearandgreed/graphdata",
+            headers={
+                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+                "Accept": "application/json",
+                "Referer": "https://edition.cnn.com/markets/fear-and-greed",
+            },
+            timeout=8,
+        )
+        if r.ok:
+            fg = (r.json() or {}).get("fear_and_greed") or {}
+            score = float(fg.get("score"))
+            if 0 <= score <= 100:
+                return {
+                    "score": round(score, 1),
+                    "rating": str(fg.get("rating") or ""),
+                    "prev_close": round(float(fg.get("previous_close") or score), 1),
+                    "prev_1w": round(float(fg.get("previous_1_week") or score), 1),
+                    "prev_1m": round(float(fg.get("previous_1_month") or score), 1),
+                    "as_of": str(fg.get("timestamp") or "")[:10],
+                    "source": "CNN Fear & Greed",
+                }
+    except Exception:
+        pass
+    return None
+
+
+def _synthetic_fear_greed(vix: dict[str, Any] | None, sp500: dict[str, Any] | None) -> dict[str, Any] | None:
+    if not vix:
+        return None
+    v = float(vix.get("value", 20))
+    m1 = float(sp500.get("m1_pct", 0)) if sp500 else 0.0
+    # VIX 12 -> 80, VIX 20 -> 50, VIX 32 -> 15 수준 + S&P 1개월 모멘텀 보정
+    vix_score = max(5.0, min(95.0, 100.0 - (v - 10.0) * 3.2))
+    mom_score = max(10.0, min(90.0, 50.0 + m1 * 4.5))
+    score = round(vix_score * 0.65 + mom_score * 0.35, 1)
+    rating = "extreme fear" if score < 25 else ("fear" if score < 45 else ("neutral" if score <= 55 else ("greed" if score <= 75 else "extreme greed")))
+    return {
+        "score": score,
+        "rating": rating,
+        "prev_close": score,
+        "prev_1w": score,
+        "prev_1m": score,
+        "as_of": vix.get("as_of", ""),
+        "source": "VIX·모멘텀 자체산출",
+    }
+
+
+def collect_macro(prev_macro: dict[str, Any]) -> dict[str, Any]:
+    """주요 주가지수 · 금리(한/미) · 원자재(금/유가) · 환율(DXY) · VIX · 공포탐욕지수 병렬 수집."""
+    yf_specs = {
+        "sp500": ("^GSPC", 2),
+        "nasdaq": ("^IXIC", 2),
+        "kospi": ("^KS11", 2),
+        "kosdaq": ("^KQ11", 2),
+        "vix": ("^VIX", 2),
+        "gold": ("GC=F", 1),
+        "wti": ("CL=F", 2),
+        "dxy": ("DX-Y.NYB", 2),
+        "us10y": ("^TNX", 2),
+    }
+    with ThreadPoolExecutor(max_workers=8) as mpool:
+        yf_futs = {k: mpool.submit(_fetch_macro_yf, sym, dec) for k, (sym, dec) in yf_specs.items()}
+        fred_futs = {
+            "us_fed_low": mpool.submit(_fetch_fred_latest, "DFEDTARL"),
+            "us_fed_high": mpool.submit(_fetch_fred_latest, "DFEDTARU"),
+            "us2y": mpool.submit(_fetch_fred_latest, "DGS2"),
+            "kr10y": mpool.submit(_fetch_fred_latest, "IRLTLT01KRM156N"),
+        }
+        kr_base_fut = mpool.submit(_fetch_kr_base_rate)
+        fg_fut = mpool.submit(_fetch_fear_greed)
+
+        out: dict[str, Any] = {}
+        for k, fut in yf_futs.items():
+            val = None
+            try:
+                val = fut.result()
+            except Exception:
+                pass
+            if val:
+                out[k] = val
+            elif prev_macro.get(k):
+                kept = dict(prev_macro[k])
+                kept["stale"] = True
+                out[k] = kept
+
+        rates: dict[str, Any] = {}
+        prev_rates = prev_macro.get("rates") or {}
+        for k, fut in fred_futs.items():
+            val = None
+            try:
+                val = fut.result()
+            except Exception:
+                pass
+            if val:
+                rates[k] = val
+            elif prev_rates.get(k):
+                rates[k] = dict(prev_rates[k])
+
+        kr_base = None
+        try:
+            kr_base = kr_base_fut.result()
+        except Exception:
+            pass
+        if kr_base:
+            rates["kr_base"] = kr_base
+        elif prev_rates.get("kr_base"):
+            rates["kr_base"] = dict(prev_rates["kr_base"])
+
+        fg = None
+        try:
+            fg = fg_fut.result()
+        except Exception:
+            pass
+
+    if out.get("us10y"):
+        rates["us10y"] = {"value": out["us10y"]["value"], "day_pct": out["us10y"].get("day_pct", 0), "as_of": out["us10y"].get("as_of", "")}
+    if rates.get("us10y") and rates.get("us2y"):
+        rates["us_spread_10_2"] = round(float(rates["us10y"]["value"]) - float(rates["us2y"]["value"]), 2)
+    if rates.get("us_fed_high") and rates.get("kr_base"):
+        rates["kr_us_spread"] = round(float(rates["kr_base"]["value"]) - float(rates["us_fed_high"]["value"]), 2)
+    out["rates"] = rates
+
+    if not fg:
+        fg = _synthetic_fear_greed(out.get("vix"), out.get("sp500"))
+    if fg:
+        out["fear_greed"] = fg
+    elif prev_macro.get("fear_greed"):
+        kept = dict(prev_macro["fear_greed"])
+        kept["stale"] = True
+        out["fear_greed"] = kept
+
+    print(
+        f"[MACRO] S&P={out.get('sp500',{}).get('value')} KOSPI={out.get('kospi',{}).get('value')} "
+        f"VIX={out.get('vix',{}).get('value')} F&G={out.get('fear_greed',{}).get('score')} "
+        f"US10Y={rates.get('us10y',{}).get('value')} KR={rates.get('kr_base',{}).get('value')}"
+    )
+    return out
+
+
 def collect_live() -> dict[str, Any]:
     started = time.monotonic()
     catalog = build_catalog_lookup()
@@ -479,10 +694,11 @@ def collect_live() -> dict[str, Any]:
 
     quotes: dict[str, dict[str, Any]] = {}
     failed: list[dict[str, Any]] = []
-    with ThreadPoolExecutor(max_workers=8) as pool:
+    macro: dict[str, Any] = {}
+    with ThreadPoolExecutor(max_workers=10) as pool:
         kis_future = pool.submit(get_kis_token)
 
-        # 1) QQQ를 먼저 1회 받아 yfinance 세션(쿠키·캐시)을 초기화 -> 8개 동시 시작 시 첫 종목이 실패하던 문제 방지.
+        # 1) QQQ를 먼저 1회 받아 yfinance 세션(쿠키·캐시)을 초기화 -> 동시 시작 시 첫 종목 실패 방지.
         #    같은 데이터로 200일선과 QQQ 시세를 함께 계산(중복 다운로드 제거).
         qqq_hist, qqq_reason = fetch_history_with_retry(["QQQ"], period="2y")
         sma200: dict[str, Any] | None = None
@@ -494,7 +710,7 @@ def collect_live() -> dict[str, Any]:
         else:
             print(f"[WARN] QQQ history failed: {qqq_reason}")
 
-        # 2) 환율 + 전 종목 시세·배당 병렬 수집
+        # 2) 환율 + 전 종목 시세·배당 + 거시 시장 지표 병렬 수집
         fx_future = pool.submit(fetch_usd_krw, prev.get("fx"))
         kis_token = kis_future.result()
         quote_futures = {}
@@ -502,6 +718,8 @@ def collect_live() -> dict[str, Any]:
             meta = catalog.get(tk, {"market": market, "name": tk})
             pre = qqq_hist if (tk == "QQQ" and qqq_hist is not None) else None
             quote_futures[pool.submit(fetch_quote_yf, tk, market, meta, kis_token, pre)] = (tk, market)
+
+        macro_fut = pool.submit(collect_macro, prev.get("macro") or {})
 
         for fut in as_completed(quote_futures):
             tk, market = quote_futures[fut]
@@ -526,6 +744,11 @@ def collect_live() -> dict[str, Any]:
             failed.append({"ticker": tk, "market": market, "reason": reason[:180], "kept_previous": bool(prev_q)})
 
         fx = fx_future.result()
+        try:
+            macro = macro_fut.result()
+        except Exception as exc:
+            print(f"[WARN] macro collect failed: {_err_text(exc)}")
+            macro = prev.get("macro") or {}
 
     if sma200 is None and prev.get("sma200_signal"):
         sma200 = dict(prev["sma200_signal"])
@@ -540,11 +763,12 @@ def collect_live() -> dict[str, Any]:
         print(f"::warning title=시세 수집 일부 실패::{names} (직전 값 유지 여부는 로그 [KEEP]/[FAIL] 참고)")
 
     return {
-        "schema_version": 3,
+        "schema_version": 4,
         "mode": "live",
         "updated_kst": datetime.now(KST).strftime("%Y-%m-%d %H:%M KST"),
         "fx": {"usd_krw": fx["rate"], "source": fx["source"], "date": fx["date"]},
         "quotes": ordered,
+        "macro": macro,
         "failed": failed,
         "collect_sec": round(time.monotonic() - started, 1),
         "sma200_signal": sma200,
