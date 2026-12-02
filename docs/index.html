@@ -554,7 +554,7 @@
           <span style="font-size:11px; font-weight:700; color:var(--green);">⚡ 시세·배당 자동 연동 (신규 종목은 수집 시 자동 채움)</span>
           <span id="autoDivFreqBadge" class="badge">자동</span>
         </div>
-        <div class="grid-3">
+        <div id="priceDivGrid" class="grid-2">
           <div class="field" style="margin-bottom:0;">
             <label>현재가</label>
             <input id="fPrice" type="number" step="any" min="0" placeholder="자동수집" />
@@ -563,8 +563,8 @@
             <label>연 주당배당</label>
             <input id="fDiv" type="number" step="any" min="0" placeholder="자동수집" />
           </div>
-          <div class="field" style="margin-bottom:0;">
-            <label id="targetLbl">목표가</label>
+          <div id="targetFieldWrap" class="field hidden" style="margin-bottom:0;">
+            <label id="targetLbl">목표 매수가</label>
             <input id="fTarget" type="number" step="any" placeholder="선택" />
           </div>
         </div>
@@ -1544,14 +1544,12 @@ function renderHoldingsTab(items, sum, pensionSum) {
 function renderHoldingCompactCard(x, sum) {
   const w = sum.totalAssets > 0 ? (x.valKrw / sum.totalAssets) * 100 : 0;
   const accBadge = ACCOUNT_META[x.account || 'GENERAL']?.badge || '';
-  const targetHit = Number(x.target) > 0 && x.price >= Number(x.target);
   return `
     <article class="item-card hold-compact" onclick="openEditModal('holding', ${x.idx})">
       <div class="hc-top">
         <div class="flex-wrap" style="gap:4px; min-width:0; flex:1;">
           ${fmtStockTitle(x)}
           ${accBadge}
-          ${targetHit ? '<span class="badge badge-green">🎯목표</span>' : ''}
         </div>
         <div style="text-align:right; flex-shrink:0;" class="num">
           <span style="font-weight:800; font-size:14px;">${maskAmt(fmtKRW(x.valKrw))}</span>
@@ -1565,7 +1563,7 @@ function renderHoldingCompactCard(x, sum) {
     </article>`;
 }
 
-// 보유 종목 카드: 보유수량 · 평균단가 · 현재가를 3칸으로 크게 + 목표가·52주 위치
+// 보유 종목 카드: 보유수량 · 평균단가 · 현재가를 3칸으로 크게 + 52주 위치
 function renderHoldingCard(x, sum) {
   const w = sum.totalAssets > 0 ? (x.valKrw / sum.totalAssets) * 100 : 0;
   const accBadge = ACCOUNT_META[x.account || 'GENERAL']?.badge || '';
@@ -1576,13 +1574,6 @@ function renderHoldingCard(x, sum) {
   else if (x.isStale) {
     const d = x.asOf ? x.asOf.slice(5).replace('-', '.') : '';
     stateBadge = `<span class="badge badge-red" title="최근 수집 실패 → ${escapeHtml(x.asOf)} 값 표시 중&#10;${escapeHtml(x.staleReason)}">⚠️ ${d} 이전값</span>`;
-  }
-  let targetBadge = '';
-  if (Number(x.target) > 0 && x.price > 0) {
-    const gap = ((Number(x.target) - x.price) / x.price) * 100;
-    targetBadge = gap <= 0
-      ? `<span class="badge badge-green" title="목표 매도가 ${fmtPx(x.market, x.target)} 도달">🎯 목표 도달</span>`
-      : `<span class="badge num" title="목표 매도가 ${fmtPx(x.market, x.target)}">🎯 +${gap.toFixed(1)}%</span>`;
   }
   let w52Html = '';
   if (Number(x.high52) > Number(x.low52) && x.price > 0) {
@@ -1601,7 +1592,6 @@ function renderHoldingCard(x, sum) {
         ${fmtStockTitle(x)}
         ${accBadge}
         ${stateBadge}
-        ${targetBadge}
         <span class="badge num">${w.toFixed(1)}%</span>
       </div>
       <div class="hold-stats num">
@@ -3159,9 +3149,11 @@ function switchModalKind(kind) {
   const isH = kind === 'holding';
   document.getElementById('holdingFields').classList.toggle('hidden', !isH);
   document.getElementById('watchMemoWrap').classList.toggle('hidden', isH);
+  document.getElementById('targetFieldWrap').classList.toggle('hidden', isH);
+  document.getElementById('priceDivGrid').className = isH ? 'grid-2' : 'grid-3';
   document.getElementById('fQty').required = isH;
   document.getElementById('fAvg').required = isH;
-  document.getElementById('targetLbl').textContent = isH ? '목표 매도가' : '목표 매수가';
+  document.getElementById('targetLbl').textContent = '목표 매수가';
   document.getElementById('mk-holding').className = isH ? 'btn btn-primary' : 'btn';
   document.getElementById('mk-watch').className = !isH ? 'btn btn-primary' : 'btn';
 }
@@ -3203,7 +3195,7 @@ function openEditModal(kind, idx) {
   document.getElementById('fDiv').value = q?.div_annual ?? item.manualDiv ?? '';
   document.getElementById('fDivMonths').value = (q?.div_months || item.divMonths || []).join(',');
   document.getElementById('autoDivFreqBadge').textContent = !q ? '수동/수집대기' : (q._live ? `실시간 ${q.source || 'KIS'}` : (q.stale ? `이전값 유지(${q.as_of || '-'})` : `수집 ${q.source || ''}`));
-  document.getElementById('fTarget').value = kind === 'holding' ? (item.target || '') : (item.targetBuy || '');
+  document.getElementById('fTarget').value = kind === 'holding' ? '' : (item.targetBuy || '');
   document.getElementById('fMemo').value = item.memo || '';
   onMarketChange();
   document.getElementById('itemModal').classList.remove('hidden');
@@ -3244,7 +3236,7 @@ function saveItem(e) {
   const target = document.getElementById('fTarget').value ? Number(document.getElementById('fTarget').value) : null;
 
   if (kind === 'holding') {
-    const obj = { market, ticker, name, account: document.getElementById('fAccount').value || 'GENERAL', qty: Number(document.getElementById('fQty').value), avg: avgVal, manualPrice: price, useManualPrice, manualDiv: divVal, divMonths, target };
+    const obj = { market, ticker, name, account: document.getElementById('fAccount').value || 'GENERAL', qty: Number(document.getElementById('fQty').value), avg: avgVal, manualPrice: price, useManualPrice, manualDiv: divVal, divMonths };
     if (idx < 0) {
       // 같은 계좌에 이미 있는 종목을 다시 추가하면 '추가 매수'로 합쳐서 평단 재계산
       const exIdx = holdings.findIndex(h => holdingKeyMatch(h, obj));
