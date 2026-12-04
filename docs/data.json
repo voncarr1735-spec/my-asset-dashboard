@@ -1,11 +1,11 @@
 {
   "schema_version": 4,
   "mode": "live",
-  "updated_kst": "2026-12-04 20:00 KST",
+  "updated_kst": "2026-12-04 23:17 KST",
   "fx": {
-    "usd_krw": 1322.24,
+    "usd_krw": 1317.42,
     "source": "Yahoo 시장환율(KRW=X)",
-    "date": "2026-12-04 20:00"
+    "date": "2026-12-04 23:17"
   },
   "quotes": {
     "QQQ": {
@@ -337,8 +337,8 @@
       "ret_3m": -30.07,
       "sma50_gap": -13.95,
       "sma200_gap": -22.25,
-      "vol_ratio": 1.14,
-      "mfi_14": 54.6,
+      "vol_ratio": 1.15,
+      "mfi_14": 54.5,
       "div_annual": 5913.0,
       "div_yield": 3.13,
       "div_months": [
@@ -392,8 +392,8 @@
       "ret_3m": -29.73,
       "sma50_gap": -8.45,
       "sma200_gap": -18.9,
-      "vol_ratio": 1.28,
-      "mfi_14": 64.4,
+      "vol_ratio": 1.27,
+      "mfi_14": 64.7,
       "div_annual": 22625.0,
       "div_yield": 1.81,
       "div_months": [
@@ -764,7 +764,7 @@
       "sma50_gap": -0.68,
       "sma200_gap": -7.95,
       "vol_ratio": 0.81,
-      "mfi_14": 42.5,
+      "mfi_14": 42.4,
       "div_annual": 730.0,
       "div_yield": 7.58,
       "div_months": [
@@ -1381,8 +1381,8 @@
       "ret_3m": -10.29,
       "sma50_gap": -7.13,
       "sma200_gap": -11.24,
-      "vol_ratio": 0.75,
-      "mfi_14": 26.4,
+      "vol_ratio": 0.73,
+      "mfi_14": 26.6,
       "div_annual": 76.0,
       "div_yield": 0.51,
       "div_months": [
@@ -2400,53 +2400,53 @@
       "as_of": "2026-12-03"
     },
     "vix": {
-      "value": 20.46,
+      "value": 19.55,
       "prev": 18.46,
-      "day_pct": 10.83,
-      "m1_pct": -20.2,
+      "day_pct": 5.9,
+      "m1_pct": -23.75,
       "as_of": "2026-12-04"
     },
     "gold": {
-      "value": 3668.9,
+      "value": 3745.2,
       "prev": 3770.9,
-      "day_pct": -2.7,
-      "m1_pct": -10.81,
+      "day_pct": -0.68,
+      "m1_pct": -8.95,
       "as_of": "2026-12-04"
     },
     "wti": {
-      "value": 82.64,
+      "value": 82.23,
       "prev": 84.36,
-      "day_pct": -2.04,
-      "m1_pct": -8.71,
+      "day_pct": -2.52,
+      "m1_pct": -9.16,
       "as_of": "2026-12-04"
     },
     "copper": {
-      "value": 5.58,
+      "value": 5.61,
       "prev": 5.62,
-      "day_pct": -0.71,
-      "m1_pct": -10.74,
+      "day_pct": -0.2,
+      "m1_pct": -10.27,
       "as_of": "2026-12-04"
     },
     "btc": {
-      "value": 51115.0,
+      "value": 51628.0,
       "prev": 52761.0,
-      "day_pct": -3.12,
-      "m1_pct": -20.29,
+      "day_pct": -2.15,
+      "m1_pct": -19.49,
       "as_of": "2026-12-04"
     },
     "dxy": {
-      "value": 105.28,
+      "value": 104.87,
       "prev": 105.04,
-      "day_pct": 0.22,
-      "m1_pct": 3.67,
+      "day_pct": -0.17,
+      "m1_pct": 3.27,
       "as_of": "2026-12-04"
     },
     "us10y": {
-      "value": 5.08,
+      "value": 5.04,
       "prev": 5.08,
-      "day_pct": 0.0,
-      "m1_pct": 3.72,
-      "as_of": "2026-12-03"
+      "day_pct": -0.71,
+      "m1_pct": 4.2,
+      "as_of": "2026-12-04"
     },
     "us2y": {
       "value": 4.83,
@@ -2458,12 +2458,12 @@
     "rates": {
       "us_fed_low": {
         "value": 3.75,
-        "as_of": "2026-12-02",
+        "as_of": "2026-12-03",
         "source": "미 연준(NY Fed)"
       },
       "us_fed_high": {
         "value": 4.0,
-        "as_of": "2026-12-02",
+        "as_of": "2026-12-03",
         "source": "미 연준(NY Fed)"
       },
       "us_effr": 3.89,
@@ -2473,21 +2473,21 @@
         "source": "한국은행(BIS)"
       },
       "us10y": {
-        "value": 5.08,
-        "day_pct": 0.0,
-        "as_of": "2026-12-03"
+        "value": 5.04,
+        "day_pct": -0.71,
+        "as_of": "2026-12-04"
       },
       "us2y": {
         "value": 4.83,
         "day_pct": 0.0,
         "as_of": "2026-11-29"
       },
-      "us_spread_10_2": 0.25,
+      "us_spread_10_2": 0.21,
       "kr_us_spread": -1.0
     },
     "fear_greed": {
-      "score": 47.1,
-      "rating": "neutral",
+      "score": 44.3,
+      "rating": "fear",
       "prev_close": 47.1,
       "prev_1w": 29.5,
       "prev_1m": 34.2,
@@ -2496,7 +2496,7 @@
     }
   },
   "failed": [],
-  "collect_sec": 4.6,
+  "collect_sec": 4.8,
   "sma200_signal": {
     "as_of": "2026-12-03",
     "qqq_close": 672.16,
