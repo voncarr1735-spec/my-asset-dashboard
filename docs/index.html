@@ -293,13 +293,15 @@
 
     /* 보유 카드: 평가액 중심 + 깔끔한 3칸 스탯 */
     .hold-stats {
-      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px;
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
       background: var(--card2); border: 1px solid var(--border-soft); border-radius: 12px;
-      padding: 9px 11px; margin-top: 10px;
+      padding: 8px 3px; margin-top: 10px;
     }
-    .hs-lbl { font-size: 10.5px; color: var(--muted); }
-    .hs-val { font-size: 14px; font-weight: 700; color: var(--text); margin-top: 2px; letter-spacing: -0.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .hs-sub { font-size: 10.5px; font-weight: 700; margin-top: 1px; white-space: nowrap; }
+    .hold-stats > div { padding: 0 9px; min-width: 0; }
+    .hold-stats > div + div { border-left: 1px solid var(--border-soft); }
+    .hs-lbl { font-size: 10.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hs-val { font-size: 13.5px; font-weight: 700; color: var(--text); margin-top: 2px; letter-spacing: -0.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hs-sub { font-size: 10px; font-weight: 700; margin-left: 3px; }
     .hold-val-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 8px; margin-top: 8px; }
     .btn-buy { background: rgba(251, 113, 133, 0.11); border-color: rgba(251, 113, 133, 0.35); color: var(--up); }
     .btn-sell { background: rgba(96, 165, 250, 0.11); border-color: rgba(96, 165, 250, 0.35); color: var(--down); }
@@ -1766,7 +1768,7 @@ function renderHoldingCard(x, sum) {
       <div class="hold-stats num">
         <div><div class="hs-lbl">수량</div><div class="hs-val">${maskAmt(fmtQty(x.qty) + '주')}</div></div>
         <div><div class="hs-lbl">평단</div><div class="hs-val">${fmtAvgPx(x.market, x.avg)}</div></div>
-        <div style="text-align:right;"><div class="hs-lbl">현재가</div><div class="hs-val">${fmtPx(x.market, x.price)}</div><div class="hs-sub ${pnlCls(x.dayPct)}">${fmtSignedPct(x.dayPct)}</div></div>
+        <div><div class="hs-lbl">현재가<span class="hs-sub ${pnlCls(x.dayPct)}">${fmtSignedPct(x.dayPct)}</span></div><div class="hs-val">${fmtPx(x.market, x.price)}</div></div>
       </div>
       ${w52Html}
       <div class="item-foot">
@@ -2358,21 +2360,28 @@ function renderDividendTab(items, sum) {
         if (payKrw <= 0) return;
         monthTotals[m - 1] += payKrw;
         if (entry.status === 'estimated') monthHasEst[m - 1] = true;
-        monthItems[m - 1].push({ ...x, payKrw, payStatus: entry.status, payRef: entry.ref, payMissed: Boolean(entry.missed) });
+        monthItems[m - 1].push({ ...x, payKrw, payPerShare: Number(entry.amt || 0), payStatus: entry.status, payRef: entry.ref, payMissed: Boolean(entry.missed) });
       });
     }
   });
+
+  const fmtDivPerShare = (market, amt) => {
+    const n = Number(amt || 0);
+    if (market === 'US') return '$' + (n > 0 && n < 0.1 ? n.toFixed(3) : n.toFixed(2));
+    return Math.round(n).toLocaleString('ko-KR') + '원';
+  };
 
   const maxM = Math.max(...monthTotals, 1);
   const selM = divOpt.selectedMonth;
   const barsHtml = monthTotals.map((v, i) => {
     const m = i + 1;
-    const h = Math.max(6, Math.round((v / maxM) * 76));
+    const h = v > 0 ? Math.max(6, Math.round((v / maxM) * 76)) : 4;
     const vTxt = privacyMode ? (v > 0 ? '•' : '') : (v >= 10000 ? Math.round(v / 10000) + '만' : (v > 0 ? Math.round(v / 1000) + '천' : ''));
     const isEst = monthHasEst[i] || m > curM;
+    const barStyle = v > 0 ? `height:${h}px;` : `height:4px; background:var(--track-bg); opacity:0.55;`;
     return `<div class="dm-col ${selM===m?'selected':''}" onclick="selectDivMonth(${m})">
       <span class="dm-val num">${vTxt}</span>
-      <div class="dm-bar ${isEst && v > 0 ? 'est' : ''}" style="height:${h}px;"></div>
+      <div class="dm-bar ${isEst && v > 0 ? 'est' : ''}" style="${barStyle}"></div>
       <span class="dm-lbl">${m}월</span>
     </div>`;
   }).join('');
@@ -2408,7 +2417,7 @@ function renderDividendTab(items, sum) {
 
       <div class="flex-between" style="margin-bottom:4px; font-size:11px;">
         <span style="font-weight:700;">월별 배당 <span class="muted" style="font-weight:500;">· <span class="green">■</span> 확정 · ▨ 예상</span></span>
-        ${selM > 0 ? `<button class="btn btn-sm" onclick="selectDivMonth(0)">전체</button>` : ''}
+        <button class="btn btn-sm ${selM === 0 ? 'btn-green' : ''}" onclick="selectDivMonth(0)">전체</button>
       </div>
       <div class="div-months">${barsHtml}</div>
     </section>
@@ -2430,6 +2439,13 @@ function renderDividendTab(items, sum) {
               : x.payMissed ? `<span class="badge badge-red" title="작년(${escapeHtml(x.payRef || '')})엔 지급, 올해는 아직 기록 없음">올해 미지급 · 작년 기준 예상</span>`
               : '<span class="badge">예상(동월)</span>')
             : '';
+          const curMonthAmt = Number(x.divSchedule?.[String(curM)]?.amt || 0);
+          const focusMonth = selM > 0 ? selM : curM;
+          const focusAmt = selM > 0 ? Number(x.payPerShare || 0) : curMonthAmt;
+          const focusLbl = focusMonth === curM ? `이번달(${curM}월)` : `${focusMonth}월`;
+          const focusTxt = focusAmt > 0
+            ? `${focusLbl} 주당 <b class="green">${fmtDivPerShare(x.market, focusAmt)}</b>`
+            : `${focusLbl} 배당 없음`;
           return `
             <article class="item-card" onclick="openEditModal('holding', ${x.idx})">
               <div class="flex-between">
@@ -2440,7 +2456,8 @@ function renderDividendTab(items, sum) {
                     ${stBadge}
                     <span class="badge">${taxLbl}</span>
                   </div>
-                  <div class="muted num" style="font-size:11px; margin-top:3px;">${maskAmt(fmtQty(x.qty) + '주')} · 주당 연 ${x.market==='US'?fmtUSD(x.divAnnualPerShare):fmtKRW(x.divAnnualPerShare)} · 지급: ${monthsTxt}</div>
+                  <div class="muted num" style="font-size:11px; margin-top:4px;">${maskAmt(fmtQty(x.qty) + '주')} · 지급: ${monthsTxt}</div>
+                  <div class="muted num" style="font-size:11px; margin-top:2px;">주당 연 <b style="color:var(--text);">${fmtDivPerShare(x.market, x.divAnnualPerShare)}</b> · ${focusTxt}</div>
                 </div>
                 <div style="text-align:right; flex-shrink:0;">
                   <div class="num green" style="font-weight:800;">${maskAmt(fmtKRW(dispKrw))}</div>
@@ -3566,7 +3583,7 @@ function renderAssetTrendCard() {
   }));
   const line = trendPts.map(p => `${(p.x * 10).toFixed(1)},${p.y.toFixed(2)}`).join(' ');
   const area = `M${(trendPts[0].x * 10).toFixed(1)},100 L${line.replace(/ /g, ' L')} L${(trendPts[trendPts.length - 1].x * 10).toFixed(1)},100 Z`;
-  const grid = [4, 50, 96].map(y => `<line x1="0" x2="1000" y1="${y}" y2="${y}" stroke="#23324d" stroke-width="1" vector-effect="non-scaling-stroke" />`).join('');
+  const grid = [4, 50, 96].map(y => `<line x1="0" x2="1000" y1="${y}" y2="${y}" stroke="var(--border)" stroke-width="1" vector-effect="non-scaling-stroke" />`).join('');
   const first = trendPts[0], last = trendPts[trendPts.length - 1];
   const chg = last.v - first.v, chgPct = first.v > 0 ? (chg / first.v) * 100 : 0;
   const fmtD = d => d.slice(2).replace(/-/g, '.');
