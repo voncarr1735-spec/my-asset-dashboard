@@ -13,19 +13,48 @@
   <title>내 금융자산 대시보드 · 현금 · 배당 · 200일선 · Gemini 4 Hydrogen</title>
   <style>
     :root {
-      --bg: #0b1220;
-      --card: #131d31;
-      --card2: #0f172a;
-      --border: #23324d;
-      --text: #f1f5f9;
+      --bg: #090e1a;
+      --card: #121a2b;
+      --card2: #172136;
+      --border: rgba(148, 163, 184, 0.14);
+      --border-soft: rgba(148, 163, 184, 0.08);
+      --text: #f8fafc;
       --muted: #94a3b8;
+      --subtle: #64748b;
       --primary: #3b82f6;
       --primary-soft: rgba(59, 130, 246, 0.16);
-      --up: #f87171;
+      --up: #fb7185;
       --down: #60a5fa;
       --green: #34d399;
       --amber: #fbbf24;
       --purple: #a78bfa;
+      --glass: rgba(18, 26, 43, 0.90);
+      --nav-bg: rgba(11, 17, 30, 0.94);
+      --track-bg: rgba(148, 163, 184, 0.14);
+      --pill-bg: rgba(148, 163, 184, 0.12);
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+    }
+    [data-theme="light"] {
+      --bg: #f2f4f8;
+      --card: #ffffff;
+      --card2: #f4f6fa;
+      --border: rgba(15, 23, 42, 0.09);
+      --border-soft: rgba(15, 23, 42, 0.05);
+      --text: #0f172a;
+      --muted: #64748b;
+      --subtle: #94a3b8;
+      --primary: #2563eb;
+      --primary-soft: rgba(37, 99, 235, 0.11);
+      --up: #e11d48;
+      --down: #2563eb;
+      --green: #059669;
+      --amber: #d97706;
+      --purple: #7c3aed;
+      --glass: rgba(255, 255, 255, 0.92);
+      --nav-bg: rgba(255, 255, 255, 0.95);
+      --track-bg: rgba(15, 23, 42, 0.08);
+      --pill-bg: rgba(15, 23, 42, 0.06);
+      --shadow: 0 6px 20px rgba(15, 23, 42, 0.07);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -33,10 +62,10 @@
       background: var(--bg);
       color: var(--text);
       font-size: 14px;
-      line-height: 1.45;
+      line-height: 1.48;
       -webkit-font-smoothing: antialiased;
     }
-    .wrap { max-width: 560px; margin: 0 auto; padding: 10px 12px 96px; }
+    .wrap { max-width: 560px; margin: 0 auto; padding: 10px 12px 98px; }
     .num { font-variant-numeric: tabular-nums; }
     .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
     .muted { color: var(--muted); }
@@ -49,48 +78,49 @@
 
     header.topbar {
       position: sticky; top: 8px; z-index: 30;
-      background: rgba(19, 29, 49, 0.94);
-      backdrop-filter: blur(10px);
+      background: var(--glass);
+      backdrop-filter: blur(14px);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 10px 12px;
-      margin-bottom: 10px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      border-radius: 18px;
+      padding: 10px 13px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
     }
     .hdr-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .hdr-row + .hdr-row { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); }
-    .brand { font-size: 16px; font-weight: 800; white-space: nowrap; letter-spacing: -0.3px; }
-    .hdr-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .hdr-row + .hdr-row { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border-soft); }
+    .brand { font-size: 15.5px; font-weight: 800; white-space: nowrap; letter-spacing: -0.4px; }
+    .hdr-actions { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
 
     button, select, input { font-family: inherit; color: inherit; }
     .btn {
       border: 1px solid var(--border); background: var(--card2); color: var(--text);
-      border-radius: 10px; padding: 6px 10px; font-size: 12px; font-weight: 600;
-      cursor: pointer; white-space: nowrap; transition: border-color 0.15s, opacity 0.15s;
+      border-radius: 10px; padding: 6px 11px; font-size: 12px; font-weight: 600;
+      cursor: pointer; white-space: nowrap; transition: border-color 0.15s, opacity 0.15s, transform 0.1s;
     }
     .btn:hover { border-color: var(--primary); }
-    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
     .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
-    .btn-green { background: rgba(52, 211, 153, 0.15); border-color: var(--green); color: var(--green); }
-    .btn-danger { background: rgba(248, 113, 113, 0.12); border-color: var(--up); color: var(--up); }
+    .btn-green { background: rgba(52, 211, 153, 0.14); border-color: rgba(52, 211, 153, 0.45); color: var(--green); }
+    .btn-danger { background: rgba(251, 113, 133, 0.12); border-color: rgba(251, 113, 133, 0.45); color: var(--up); }
     .btn-sm { padding: 4px 8px; font-size: 11px; border-radius: 8px; }
     .badge {
       display: inline-flex; align-items: center; gap: 3px;
-      font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 999px;
-      background: #1e293b; color: #cbd5e1; white-space: nowrap;
+      font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 999px;
+      background: var(--pill-bg); color: var(--muted); white-space: nowrap;
     }
-    .badge-isa { background: rgba(251, 191, 36, 0.16); color: var(--amber); border: 1px solid rgba(251, 191, 36, 0.35); }
-    .badge-green { background: rgba(52, 211, 153, 0.15); color: var(--green); }
-    .badge-red { background: rgba(248, 113, 113, 0.15); color: var(--up); }
-    .badge-blue { background: var(--primary-soft); color: #93c5fd; }
+    .badge-isa { background: rgba(251, 191, 36, 0.13); color: var(--amber); }
+    .badge-green { background: rgba(52, 211, 153, 0.14); color: var(--green); }
+    .badge-red { background: rgba(251, 113, 133, 0.14); color: var(--up); }
+    .badge-blue { background: var(--primary-soft); color: var(--primary); }
+    [data-theme="dark"] .badge-blue, :root:not([data-theme="light"]) .badge-blue { color: #93c5fd; }
 
     .card {
       background: var(--card); border: 1px solid var(--border);
-      border-radius: 16px; padding: 14px; margin-bottom: 10px;
+      border-radius: 18px; padding: 15px 16px; margin-bottom: 11px;
     }
     .subbox {
-      background: var(--card2); border: 1px solid var(--border);
-      border-radius: 12px; padding: 10px;
+      background: var(--card2); border: 1px solid var(--border-soft);
+      border-radius: 13px; padding: 11px 12px;
     }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
@@ -99,11 +129,12 @@
 
     .seg {
       display: inline-flex; background: var(--card2);
-      border: 1px solid var(--border); border-radius: 10px; padding: 2px;
+      border: 1px solid var(--border-soft); border-radius: 11px; padding: 3px;
     }
     .seg button {
       border: 0; background: transparent; color: var(--muted);
-      font-size: 11px; font-weight: 600; padding: 4px 8px; border-radius: 7px; cursor: pointer;
+      font-size: 11.5px; font-weight: 600; padding: 5px 9px; border-radius: 8px; cursor: pointer;
+      transition: background 0.15s, color 0.15s;
     }
     .seg button.active { background: var(--primary); color: #fff; }
 
@@ -111,41 +142,43 @@
       position: fixed; left: 50%; bottom: 0; transform: translateX(-50%); z-index: 45;
       width: 100%; max-width: 560px;
       display: grid; grid-template-columns: repeat(6, 1fr); gap: 2px;
-      background: rgba(15, 23, 42, 0.95);
-      backdrop-filter: blur(14px);
+      background: var(--nav-bg);
+      backdrop-filter: blur(16px);
       border-top: 1px solid var(--border);
       padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
-      box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.42);
+      box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.25);
     }
     nav.tabs button {
       border: 0; background: transparent; color: var(--muted);
-      font-size: 10.5px; font-weight: 700; padding: 6px 2px; border-radius: 10px; cursor: pointer;
+      font-size: 10.5px; font-weight: 700; padding: 6px 2px; border-radius: 11px; cursor: pointer;
       white-space: nowrap; display: flex; flex-direction: column; align-items: center; gap: 2px; line-height: 1.15;
       transition: background 0.15s, color 0.15s;
     }
     nav.tabs button .tab-ic { font-size: 16px; line-height: 1; }
-    nav.tabs button.active { background: var(--primary-soft); color: #93c5fd; }
+    nav.tabs button.active { background: var(--primary-soft); color: var(--primary); }
+    :root:not([data-theme="light"]) nav.tabs button.active { color: #93c5fd; }
     .sum-slim {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
-      padding: 10px 13px; margin-bottom: 10px; cursor: pointer; transition: border-color 0.15s;
+      background: var(--card); border: 1px solid var(--border); border-radius: 15px;
+      padding: 11px 14px; margin-bottom: 11px; cursor: pointer; transition: border-color 0.15s;
     }
     .sum-slim:hover { border-color: var(--primary); }
     .subtabs {
       display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
-      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
-      padding: 3px; margin-bottom: 10px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 13px;
+      padding: 3px; margin-bottom: 11px;
     }
     .subtabs button {
       border: 0; background: transparent; color: var(--muted);
-      font-size: 12px; font-weight: 700; padding: 7px 4px; border-radius: 9px; cursor: pointer; white-space: nowrap;
+      font-size: 12px; font-weight: 700; padding: 7px 4px; border-radius: 10px; cursor: pointer; white-space: nowrap;
+      transition: background 0.15s, color 0.15s;
     }
     .subtabs button.active { background: var(--primary); color: #fff; }
 
-    .alloc-bar { height: 14px; width: 100%; border-radius: 999px; overflow: hidden; display: flex; gap: 1.5px; background: var(--card2); }
+    .alloc-bar { height: 12px; width: 100%; border-radius: 999px; overflow: hidden; display: flex; gap: 2px; background: var(--card2); }
     .alloc-bar > div { height: 100%; transition: flex-grow 0.25s; }
-    .pie-wrap { display: flex; align-items: center; gap: 12px; padding: 4px 0; width: 100%; }
-    .pie-box { position: relative; width: 124px; height: 124px; flex: 0 0 124px; }
+    .pie-wrap { display: flex; align-items: center; gap: 14px; padding: 4px 0; width: 100%; }
+    .pie-box { position: relative; width: 120px; height: 120px; flex: 0 0 120px; }
     .pie-center {
       position: absolute; inset: 0; display: flex; flex-direction: column;
       align-items: center; justify-content: center; text-align: center;
@@ -155,16 +188,20 @@
 
     .item-card {
       background: var(--card); border: 1px solid var(--border);
-      border-radius: 15px; padding: 13px; margin-bottom: 8px;
-      cursor: pointer; transition: border-color 0.15s;
+      border-radius: 17px; padding: 14px 15px; margin-bottom: 9px;
+      cursor: pointer; transition: border-color 0.15s, transform 0.1s;
     }
     .item-card:hover { border-color: var(--primary); }
     .item-foot {
-      margin-top: 9px; padding-top: 8px; border-top: 1px solid var(--border);
-      display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px;
+      margin-top: 10px; padding-top: 9px; border-top: 1px solid var(--border-soft);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11.5px;
     }
+    .quiet-tag { font-size: 10.5px; font-weight: 700; color: var(--muted); opacity: 0.85; }
+    .quiet-tag.isa { color: var(--amber); }
+    .quiet-tag.pen { color: var(--green); }
+    .quiet-tag.irp { color: var(--primary); }
 
-    /* 도미노 스타일 월별 배당 막대 (확정=진초록, 예상=반투명) */
+    /* 도미노 스타일 월별 배당 막대 */
     .div-months {
       display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 3px;
       align-items: end; height: 126px; padding-top: 20px; width: 100%;
@@ -178,64 +215,64 @@
       background: var(--green); transition: opacity 0.15s, height 0.2s;
     }
     .dm-bar.est {
-      background: repeating-linear-gradient(45deg, rgba(52,211,153,0.45), rgba(52,211,153,0.45) 4px, rgba(52,211,153,0.22) 4px, rgba(52,211,153,0.22) 8px);
-      border: 1px dashed rgba(52,211,153,0.6);
+      background: repeating-linear-gradient(45deg, rgba(52,211,153,0.45), rgba(52,211,153,0.45) 4px, rgba(52,211,153,0.2) 4px, rgba(52,211,153,0.2) 8px);
+      border: 1px dashed rgba(52,211,153,0.55);
     }
-    .dm-col.selected .dm-bar { box-shadow: 0 0 10px rgba(52, 211, 153, 0.55); opacity: 1; }
+    .dm-col.selected .dm-bar { box-shadow: 0 0 10px rgba(52, 211, 153, 0.5); opacity: 1; }
     .dm-col.selected .dm-lbl { color: var(--green); font-weight: 800; }
     .dm-lbl { font-size: 10px; color: var(--muted); white-space: nowrap; }
     .dm-val { font-size: 9px; color: var(--muted); white-space: nowrap; letter-spacing: -0.4px; }
 
     /* 점수 바 */
-    .score-track { height: 8px; border-radius: 999px; background: #1e293b; overflow: hidden; margin: 6px 0; }
+    .score-track { height: 7px; border-radius: 999px; background: var(--track-bg); overflow: hidden; margin: 6px 0; }
     .score-fill { height: 100%; border-radius: 999px; transition: width 0.35s ease; }
 
     /* 200일선 직관 신호등 & 게이지 */
     .signal-hero {
-      border-radius: 14px; padding: 14px; margin-bottom: 10px;
+      border-radius: 15px; padding: 14px; margin-bottom: 10px;
       display: flex; align-items: center; gap: 12px;
     }
     .signal-lamp {
-      width: 48px; height: 48px; border-radius: 999px; flex-shrink: 0;
-      display: flex; align-items: center; justify-content: center; font-size: 24px;
+      width: 46px; height: 46px; border-radius: 999px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center; font-size: 22px;
     }
     .gauge-track {
-      position: relative; height: 14px; border-radius: 999px;
-      background: linear-gradient(90deg, rgba(248,113,113,0.5) 0%, rgba(251,191,36,0.45) 38%, rgba(251,191,36,0.45) 62%, rgba(52,211,153,0.55) 100%);
-      border: 1px solid var(--border);
+      position: relative; height: 12px; border-radius: 999px;
+      background: linear-gradient(90deg, rgba(251,113,133,0.5) 0%, rgba(251,191,36,0.45) 38%, rgba(251,191,36,0.45) 62%, rgba(52,211,153,0.55) 100%);
+      border: 1px solid var(--border-soft);
     }
     .gauge-pin {
-      position: absolute; top: -4px; width: 6px; height: 20px;
+      position: absolute; top: -4px; width: 6px; height: 18px;
       background: #fff; border-radius: 4px; transform: translateX(-50%);
-      box-shadow: 0 0 10px rgba(255,255,255,0.9);
+      box-shadow: 0 0 10px rgba(0,0,0,0.45);
     }
 
     /* 모달 & 자동완성 */
     .modal-bg {
       position: fixed; inset: 0; z-index: 60;
-      background: rgba(3, 7, 18, 0.76); backdrop-filter: blur(4px);
+      background: rgba(3, 7, 18, 0.72); backdrop-filter: blur(5px);
       display: flex; align-items: center; justify-content: center; padding: 14px;
     }
     .modal {
       width: 100%; max-width: 450px; max-height: 90vh; overflow-y: auto;
       background: var(--card); border: 1px solid var(--border);
-      border-radius: 18px; padding: 16px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      border-radius: 20px; padding: 18px; box-shadow: 0 24px 56px rgba(0, 0, 0, 0.45);
     }
     .field { margin-bottom: 10px; }
-    .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    .field label { display: block; font-size: 11.5px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
     .field input, .field select {
       width: 100%; background: var(--card2); border: 1px solid var(--border);
-      border-radius: 10px; padding: 8px 10px; font-size: 13px; color: var(--text);
+      border-radius: 11px; padding: 9px 11px; font-size: 13px; color: var(--text);
     }
     .field input:focus, .field select:focus { outline: none; border-color: var(--primary); }
     .ac-wrap { position: relative; }
     .ac-list {
       position: absolute; left: 0; right: 0; top: 100%; margin-top: 4px; z-index: 70;
-      background: #0f1b33; border: 1px solid var(--primary); border-radius: 12px;
-      max-height: 240px; overflow-y: auto; box-shadow: 0 12px 28px rgba(0,0,0,0.6);
+      background: var(--card); border: 1px solid var(--primary); border-radius: 13px;
+      max-height: 240px; overflow-y: auto; box-shadow: 0 14px 32px rgba(0,0,0,0.45);
     }
     .ac-item {
-      padding: 9px 11px; border-bottom: 1px solid rgba(35, 50, 77, 0.65);
+      padding: 9px 12px; border-bottom: 1px solid var(--border-soft);
       cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 8px;
       font-size: 12px;
     }
@@ -243,104 +280,101 @@
     .ac-item:hover { background: var(--primary-soft); }
 
     #toast {
-      position: fixed; bottom: 76px; left: 50%; transform: translateX(-50%); z-index: 80;
-      background: #172540; border: 1px solid var(--primary); color: #fff;
-      padding: 9px 14px; border-radius: 12px; font-size: 12px; font-weight: 600;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.45); max-width: 92vw; text-align: center;
+      position: fixed; bottom: 78px; left: 50%; transform: translateX(-50%); z-index: 80;
+      background: #172540; border: 1px solid rgba(59,130,246,0.55); color: #fff;
+      padding: 9px 15px; border-radius: 13px; font-size: 12px; font-weight: 600;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.4); max-width: 92vw; text-align: center;
     }
     .check-row {
-      display: flex; align-items: center; gap: 8px; padding: 8px 10px;
-      background: var(--card2); border: 1px solid var(--border); border-radius: 10px; font-size: 12px;
+      display: flex; align-items: center; gap: 8px; padding: 9px 11px;
+      background: var(--card2); border: 1px solid var(--border-soft); border-radius: 11px; font-size: 12px;
     }
-    .check-row input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--amber); cursor: pointer; }
+    .check-row input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--primary); cursor: pointer; }
 
-    /* 보유 카드: 수량 · 평단 · 현재가 3칸 */
+    /* 보유 카드: 평가액 중심 + 깔끔한 3칸 스탯 */
     .hold-stats {
       display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px;
-      background: var(--card2); border: 1px solid var(--border); border-radius: 12px;
-      padding: 9px 10px; margin-top: 9px;
+      background: var(--card2); border: 1px solid var(--border-soft); border-radius: 12px;
+      padding: 9px 11px; margin-top: 10px;
     }
-    .hs-lbl { font-size: 11px; color: var(--muted); }
-    .hs-val { font-size: 15px; font-weight: 800; color: var(--text); margin-top: 2px; letter-spacing: -0.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .hs-sub { font-size: 11px; font-weight: 700; margin-top: 1px; white-space: nowrap; }
-    .hold-val-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 8px; margin-top: 9px; }
-    .btn-buy { background: rgba(248, 113, 113, 0.12); border-color: var(--up); color: var(--up); }
-    .btn-sell { background: rgba(96, 165, 250, 0.12); border-color: var(--down); color: var(--down); }
+    .hs-lbl { font-size: 10.5px; color: var(--muted); }
+    .hs-val { font-size: 14px; font-weight: 700; color: var(--text); margin-top: 2px; letter-spacing: -0.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hs-sub { font-size: 10.5px; font-weight: 700; margin-top: 1px; white-space: nowrap; }
+    .hold-val-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 8px; margin-top: 8px; }
+    .btn-buy { background: rgba(251, 113, 133, 0.11); border-color: rgba(251, 113, 133, 0.35); color: var(--up); }
+    .btn-sell { background: rgba(96, 165, 250, 0.11); border-color: rgba(96, 165, 250, 0.35); color: var(--down); }
     .seg button.on-buy { background: var(--up); color: #fff; }
     .seg button.on-sell { background: var(--down); color: #fff; }
-    .trade-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 1px solid var(--border); font-size: 12px; }
+    .trade-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--border-soft); font-size: 12px; }
     .trade-row:last-child { border-bottom: 0; }
 
-    /* 가시성·모바일 편의성 개선 */
+    /* 가시성·모바일 편의성 */
     .btn:active, .item-card:active { transform: scale(0.985); }
     .today-pill {
       display: inline-flex; align-items: center; gap: 4px; margin-top: 5px;
-      padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700;
-      background: var(--card2); border: 1px solid var(--border);
+      padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
+      background: var(--card2); border: 1px solid var(--border-soft);
     }
-    .w52-wrap { display: flex; align-items: center; gap: 6px; margin-top: 7px; font-size: 10px; color: var(--muted); }
-    .w52-track { position: relative; flex: 1; height: 4px; border-radius: 999px; background: #1e293b; overflow: visible; }
-    .w52-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--down), var(--primary), var(--up)); opacity: 0.7; }
-    .w52-dot { position: absolute; top: 50%; width: 7px; height: 7px; border-radius: 999px; background: #fff; transform: translate(-50%, -50%); box-shadow: 0 0 0 2px var(--card); }
-    .hold-compact { padding: 10px 12px; }
+    .w52-wrap { display: flex; align-items: center; gap: 7px; margin-top: 8px; font-size: 10px; color: var(--subtle); }
+    .w52-track { position: relative; flex: 1; height: 3px; border-radius: 999px; background: var(--track-bg); overflow: visible; }
+    .w52-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--down), var(--primary), var(--up)); opacity: 0.65; }
+    .w52-dot { position: absolute; top: 50%; width: 6px; height: 6px; border-radius: 999px; background: var(--text); transform: translate(-50%, -50%); box-shadow: 0 0 0 2px var(--card); }
+    .hold-compact { padding: 11px 13px; }
     .hold-compact .hc-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .hold-compact .hc-bot { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 4px; font-size: 11px; }
     .hdr-meta { font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 
     /* 시장 지표 & AI 추천 카드 */
     .fg-track {
-      position: relative; height: 14px; border-radius: 999px;
+      position: relative; height: 13px; border-radius: 999px;
       display: flex; gap: 2px; padding: 2px;
-      background: #0b1220; border: 1px solid var(--border); margin: 8px 0 6px;
+      background: var(--bg); border: 1px solid var(--border-soft); margin: 8px 0 6px;
     }
-    .fg-seg { height: 100%; border-radius: 3px; opacity: 0.36; transition: opacity 0.2s; }
+    .fg-seg { height: 100%; border-radius: 3px; opacity: 0.34; transition: opacity 0.2s; }
     .fg-seg:first-child { border-radius: 999px 3px 3px 999px; }
     .fg-seg:last-of-type { border-radius: 3px 999px 999px 3px; }
     .fg-seg.active { opacity: 1; box-shadow: 0 0 8px currentColor; }
     .fg-pin {
       position: absolute; top: -3px; width: 6px; height: 18px; border-radius: 4px;
-      background: #fff; transform: translateX(-50%); box-shadow: 0 0 8px rgba(255,255,255,0.95);
+      background: #fff; transform: translateX(-50%); box-shadow: 0 0 8px rgba(0,0,0,0.55);
       pointer-events: none;
     }
     .fg-stages {
       display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px;
       text-align: center; font-size: 10px; margin-bottom: 5px;
     }
-    .fg-stages span { color: var(--muted); opacity: 0.65; line-height: 1.25; }
+    .fg-stages span { color: var(--muted); opacity: 0.6; line-height: 1.25; }
     .fg-stages span.active { opacity: 1; font-weight: 800; }
     .macro-tile {
-      background: var(--card2); border: 1px solid var(--border); border-radius: 12px;
-      padding: 10px 11px; min-width: 0; transition: border-color 0.15s;
+      background: var(--card2); border: 1px solid var(--border-soft); border-radius: 13px;
+      padding: 11px 12px; min-width: 0; transition: border-color 0.15s;
     }
     .macro-tile.tap { cursor: pointer; }
     .macro-tile.tap:hover { border-color: var(--primary); }
     .macro-tile .mt-lbl { font-size: 11px; color: var(--muted); display: flex; justify-content: space-between; align-items: center; gap: 4px; }
-    .macro-tile .mt-val { font-size: 16px; font-weight: 800; margin-top: 3px; letter-spacing: -0.3px; }
-    .macro-tile .mt-sub { font-size: 11px; margin-top: 2px; color: var(--muted); }
-    .info-dot { font-size: 10px; opacity: 0.7; }
+    .macro-tile .mt-val { font-size: 16.5px; font-weight: 800; margin-top: 4px; letter-spacing: -0.4px; }
+    .macro-tile .mt-sub { font-size: 11px; margin-top: 3px; color: var(--muted); }
+    .info-dot { font-size: 10px; opacity: 0.55; }
     .rec-card {
-      background: var(--card2); border: 1px solid var(--border); border-radius: 13px;
-      padding: 11px 12px; margin-bottom: 8px;
+      background: var(--card2); border: 1px solid var(--border-soft); border-radius: 14px;
+      padding: 12px 13px; margin-bottom: 8px;
     }
     .rec-card:last-child { margin-bottom: 0; }
-    .rec-risk { font-size: 11px; color: #fca5a5; margin-top: 5px; line-height: 1.45; }
+    .rec-risk { font-size: 11px; color: var(--muted); margin-top: 6px; line-height: 1.45; }
     .score10-pill {
       display: inline-flex; align-items: center; gap: 3px; padding: 2px 8px;
-      border-radius: 999px; font-size: 12px; font-weight: 900;
-      background: rgba(52, 211, 153, 0.15); border: 1px solid rgba(52, 211, 153, 0.4); color: var(--green);
+      border-radius: 999px; font-size: 11.5px; font-weight: 800;
+      background: rgba(52, 211, 153, 0.13); color: var(--green);
     }
-    .guide-sec { background: var(--card2); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; font-size: 12px; line-height: 1.55; }
-    .pillar7-row { background: var(--card2); border: 1px solid var(--border); border-radius: 11px; padding: 9px 11px; margin-bottom: 7px; }
+    .guide-sec { background: var(--card2); border: 1px solid var(--border-soft); border-radius: 13px; padding: 11px 12px; margin-bottom: 8px; font-size: 12px; line-height: 1.55; }
+    .pillar7-row { background: var(--card2); border: 1px solid var(--border-soft); border-radius: 12px; padding: 10px 12px; margin-bottom: 7px; }
     .pillar7-row:last-child { margin-bottom: 0; }
     @media (max-width: 430px) {
-      .wrap { padding: 8px 9px 72px; }
-      header.topbar { padding: 9px 10px; }
+      .wrap { padding: 8px 10px 98px; }
+      header.topbar { padding: 9px 11px; }
       .brand { font-size: 15px; }
       .hdr-actions { gap: 4px; }
-      .btn-sm { padding: 4px 6px; font-size: 11px; }
-      .hdr-row-actions { flex-wrap: wrap; row-gap: 6px; }
-      .hdr-row-actions .hdr-meta { width: 100%; }
-      .hdr-row-actions .hdr-actions { width: 100%; justify-content: flex-end; }
+      .btn-sm { padding: 4px 7px; font-size: 11px; }
     }
   </style>
 </head>
@@ -351,13 +385,13 @@
   <header class="topbar">
     <div class="hdr-row">
       <div class="flex-wrap" style="gap:6px; min-width:0;">
-        <span class="brand">📈 내 금융자산</span>
+        <span class="brand">내 금융자산</span>
         <span id="modeBadge" class="badge badge-blue">로딩 중</span>
       </div>
       <div class="hdr-actions">
         <button id="privacyBtn" class="btn btn-sm" onclick="togglePrivacyMode()" title="금액 숨김/표시 (프라이버시 모드)">👁️</button>
-        <button class="btn btn-sm num" onclick="toggleFxEdit()" title="원/달러 환율">💱 <span id="hdrFx">-</span>원</button>
-        <button id="cfgBtn" class="btn btn-sm" onclick="openSettingsModal()" title="Gemini Hydrogen & GitHub 설정">⚙️</button>
+        <button class="btn btn-sm num" onclick="toggleFxEdit()" title="원/달러 환율">💱 <span id="hdrFx">-</span></button>
+        <button id="cfgBtn" class="btn btn-sm" onclick="openSettingsModal()" title="설정">⚙️</button>
       </div>
     </div>
     <div class="hdr-row">
@@ -365,7 +399,7 @@
         <span id="hdrUpdated">-</span> · <span id="hdrCount">-</span>
       </div>
       <div class="hdr-actions">
-        <button id="liveBtn" class="btn btn-sm btn-green hidden" onclick="fetchLiveQuotesFromWorker(false)" title="Cloudflare+KIS 1초 실시간 갱신">🟢 실시간</button>
+        <button id="liveBtn" class="btn btn-sm btn-green hidden" onclick="fetchLiveQuotesFromWorker(false)" title="실시간 시세 갱신">🟢 실시간</button>
         <button id="refreshBtn" class="btn btn-sm btn-primary" onclick="triggerCollect()">⚡ 수집</button>
       </div>
     </div>
@@ -374,7 +408,7 @@
   <!-- 환율 시뮬레이션 바 -->
   <section id="fxSimCard" class="card hidden" style="border-color:var(--primary); padding:11px 13px;">
     <div class="flex-between" style="margin-bottom:6px;">
-      <span style="font-size:12px; font-weight:700; color:#93c5fd;">💱 환율 시뮬레이터 (주식·달러현금·배당 즉시 반영)</span>
+      <span style="font-size:12px; font-weight:700; color:var(--primary);">💱 환율 시뮬레이터 (주식·달러현금·배당 즉시 반영)</span>
       <button class="btn btn-sm" onclick="resetFxOverride()">실제 환율 복원</button>
     </div>
     <div class="flex-between">
@@ -398,43 +432,43 @@
 
   <!-- 2-B. 총 금융자산 (유동자산 / 전체자산 / 연금만 3단 전환) + 접이식 비중 차트 -->
   <section id="sumFullCard" class="card">
-    <div class="flex-between" style="margin-bottom:10px; gap:6px;">
+    <div class="flex-between" style="margin-bottom:12px; gap:6px;">
       <div class="seg" style="flex:1; display:grid; grid-template-columns:repeat(3,1fr);">
-        <button id="scp-LIQUID" onclick="setViewScope('LIQUID')">💼 유동자산</button>
-        <button id="scp-ALL" onclick="setViewScope('ALL')">🌐 전체자산</button>
-        <button id="scp-PENSION" onclick="setViewScope('PENSION')">🏦 연금만</button>
+        <button id="scp-LIQUID" onclick="setViewScope('LIQUID')">유동자산</button>
+        <button id="scp-ALL" onclick="setViewScope('ALL')">전체자산</button>
+        <button id="scp-PENSION" onclick="setViewScope('PENSION')">연금만</button>
       </div>
       <button id="sumCollapseBtn" class="btn btn-sm hidden" onclick="toggleSummaryExpand()" title="요약 카드 접기">접기 ▴</button>
     </div>
     <div class="flex-between" style="align-items:flex-start;">
       <div>
-        <div id="sumTitle" class="muted" style="font-size:12px;">유동 금융자산 (일반 + ISA + 현금)</div>
-        <div id="sumVal" class="num" style="font-size:25px; font-weight:800; letter-spacing:-0.5px; margin-top:2px;">-</div>
+        <div id="sumTitle" class="muted" style="font-size:11.5px;">유동자산 · 일반+ISA</div>
+        <div id="sumVal" class="num" style="font-size:28px; font-weight:800; letter-spacing:-0.8px; margin-top:2px; line-height:1.15;">-</div>
         <div id="sumToday" class="today-pill num muted">오늘 -</div>
       </div>
       <div style="text-align:right;">
-        <div class="muted" style="font-size:12px;">투자 수익률</div>
-        <div id="sumRet" class="num" style="font-size:18px; font-weight:800; margin-top:2px;">-</div>
+        <div class="muted" style="font-size:11.5px;">누적 수익률</div>
+        <div id="sumRet" class="num" style="font-size:19px; font-weight:800; margin-top:3px; letter-spacing:-0.4px;">-</div>
       </div>
     </div>
 
-    <div class="grid-3" style="margin-top:11px;">
+    <div class="grid-3" style="margin-top:13px;">
       <div class="subbox">
-        <div class="muted" style="font-size:11px;">주식 평가손익</div>
-        <div id="sumPnl" class="num" style="font-size:12px; font-weight:700; margin-top:3px;">-</div>
+        <div class="muted" style="font-size:10.5px;">평가손익</div>
+        <div id="sumPnl" class="num" style="font-size:12.5px; font-weight:700; margin-top:3px;">-</div>
       </div>
       <div class="subbox" onclick="openCashModal()" style="cursor:pointer;">
-        <div class="muted" style="font-size:11px;">보유 현금·예수금 ✎</div>
-        <div id="sumCash" class="num amber" style="font-size:12px; font-weight:700; margin-top:3px;">-</div>
+        <div class="muted" style="font-size:10.5px;">보유 현금 ✎</div>
+        <div id="sumCash" class="num amber" style="font-size:12.5px; font-weight:700; margin-top:3px;">-</div>
       </div>
       <div class="subbox" onclick="setTab('dividend')" style="cursor:pointer;">
-        <div class="muted" style="font-size:11px;">세후 연 배당 ↗</div>
-        <div id="sumDiv" class="num green" style="font-size:12px; font-weight:700; margin-top:3px;">-</div>
+        <div class="muted" style="font-size:10.5px;">세후 연배당 ↗</div>
+        <div id="sumDiv" class="num green" style="font-size:12.5px; font-weight:700; margin-top:3px;">-</div>
       </div>
     </div>
 
     <!-- 비중 시각화 (접기/펼치기 + 막대 ↔ 원그래프) -->
-    <div style="margin-top:11px; padding-top:10px; border-top:1px solid var(--border);">
+    <div style="margin-top:12px; padding-top:11px; border-top:1px solid var(--border-soft);">
       <div class="flex-between" style="flex-wrap:wrap; margin-bottom:6px;">
         <button id="allocToggleBtn" class="btn btn-sm" style="padding:3px 8px;" onclick="toggleAllocChart()">📊 비중 차트 ▴</button>
         <div id="allocControlsWrap" class="flex-wrap" style="gap:5px;">
@@ -644,8 +678,16 @@
 <div id="settingsModal" class="modal-bg hidden" onclick="if(event.target===this) closeModal('settingsModal')">
   <div class="modal">
     <div class="flex-between" style="padding-bottom:10px; border-bottom:1px solid var(--border); margin-bottom:12px;">
-      <h2 style="font-size:15px; font-weight:800;">⚙️ Gemini 4 Hydrogen & GitHub 설정</h2>
+      <h2 style="font-size:15px; font-weight:800;">⚙️ 설정</h2>
       <button class="btn btn-sm" onclick="closeModal('settingsModal')">✕</button>
+    </div>
+
+    <div class="subbox flex-between" style="margin-bottom:10px;">
+      <span style="font-size:12px; font-weight:700;">🎨 화면 테마</span>
+      <div class="seg">
+        <button type="button" id="th-dark" onclick="setTheme('dark')">🌙 다크</button>
+        <button type="button" id="th-light" onclick="setTheme('light')">☀️ 라이트</button>
+      </div>
     </div>
 
     <div class="subbox" style="margin-bottom:12px;">
@@ -662,7 +704,7 @@
     </div>
 
     <div class="subbox" style="margin-bottom:12px;">
-      <div style="font-size:12px; font-weight:700; color:#93c5fd; margin-bottom:8px;">⚡ GitHub 원터치 수집 & 신규 종목 자동 추적 (선택)</div>
+      <div style="font-size:12px; font-weight:700; color:var(--primary); margin-bottom:8px;">⚡ GitHub 원터치 수집 & 신규 종목 자동 추적 (선택)</div>
       <div class="grid-2">
         <div class="field"><label>GitHub 아이디</label><input id="cfgGhOwner" placeholder="예: myid" /></div>
         <div class="field"><label>저장소 이름</label><input id="cfgGhRepo" placeholder="예: my-asset-dashboard" /></div>
@@ -843,10 +885,10 @@ const DEFAULT_WATCH = [
 const DEFAULT_CASH = { krwGeneral: 2500000, krwIsa: 1000000, usdGeneral: 1200, krwPension: 0, krwIrp: 0 };
 
 const ACCOUNT_META = {
-  GENERAL: { label:'일반', badge:'', isPension:false },
-  ISA: { label:'ISA', badge:'<span class="badge badge-isa">ISA</span>', isPension:false },
-  PENSION: { label:'개인연금', badge:'<span class="badge badge-green">개인연금</span>', isPension:true },
-  IRP: { label:'퇴직연금', badge:'<span class="badge badge-blue">퇴직연금</span>', isPension:true }
+  GENERAL: { label:'일반', badge:'', quiet:'', isPension:false },
+  ISA: { label:'ISA', badge:'<span class="badge badge-isa">ISA</span>', quiet:'<span class="quiet-tag isa">ISA</span>', isPension:false },
+  PENSION: { label:'개인연금', badge:'<span class="badge badge-green">개인연금</span>', quiet:'<span class="quiet-tag pen">개인연금</span>', isPension:true },
+  IRP: { label:'퇴직연금', badge:'<span class="badge badge-blue">퇴직연금</span>', quiet:'<span class="quiet-tag irp">퇴직연금</span>', isPension:true }
 };
 const isPensionAcc = acc => acc === 'PENSION' || acc === 'IRP';
 
@@ -879,6 +921,7 @@ let trendRange = loadLS('mad_trend_range_v1', '3M');
 let privacyMode = loadLS('mad_privacy_v1', false);
 let compactCards = loadLS('mad_compact_v1', false);
 let allocOpen = loadLS('mad_alloc_open_v1', true);
+let uiTheme = loadLS('mad_theme_v1', 'dark');
 let holdingSubTab = 'list'; // 'list' | 'trend' | 'trades'
 let summaryExpanded = false;
 let convertingWatchIdx = null;
@@ -972,7 +1015,21 @@ function addPreconnect(urlStr) {
   } catch {}
 }
 
+function applyTheme() {
+  document.documentElement.setAttribute('data-theme', uiTheme === 'light' ? 'light' : 'dark');
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', uiTheme === 'light' ? '#f2f4f8' : '#090e1a');
+  document.getElementById('th-dark')?.classList.toggle('active', uiTheme !== 'light');
+  document.getElementById('th-light')?.classList.toggle('active', uiTheme === 'light');
+}
+function setTheme(t) {
+  uiTheme = t === 'light' ? 'light' : 'dark';
+  saveLS('mad_theme_v1', uiTheme);
+  applyTheme();
+}
+
 async function bootstrap() {
+  applyTheme();
   updateCfgButton();
   if (config.liveUrl) addPreconnect(config.liveUrl);
   // 1) 기기에 저장해 둔 마지막 수집 데이터로 0초 만에 먼저 그림
@@ -1343,9 +1400,9 @@ function renderAll(opts = {}) {
   const fx = getFx();
 
   const scopeTitles = {
-    LIQUID: '유동 금융자산 (일반 + ISA + 현금 · 연금 숨김)',
-    ALL: '전체 금융자산 (일반 + ISA + 개인연금 + 퇴직연금)',
-    PENSION: '연금 자산 전용 (개인연금 + 퇴직연금)'
+    LIQUID: '유동자산 · 일반 + ISA',
+    ALL: '전체자산 · 연금 포함',
+    PENSION: '연금자산 · 개인 + 퇴직'
   };
   ['LIQUID', 'ALL', 'PENSION'].forEach(sc => {
     const b = document.getElementById('scp-' + sc);
@@ -1519,7 +1576,7 @@ function renderAllocation(items, sum) {
   } else {
     const svg = document.getElementById('pieSvg');
     const r = 44, circ = 2 * Math.PI * r;
-    let offset = 0, html = `<circle cx="60" cy="60" r="${r}" fill="none" stroke="#0f172a" stroke-width="18" />`;
+    let offset = 0, html = `<circle cx="60" cy="60" r="${r}" fill="none" stroke="var(--card2)" stroke-width="18" />`;
     slices.forEach(s => {
       const pct = total > 0 ? (s.val / total) * 100 : 0;
       if (pct <= 0) return;
@@ -1554,18 +1611,18 @@ function renderHoldingsTab(items, sum, pensionSum) {
       : `원화 ${maskAmt(fmtKRW(sum.cashKrwGen + sum.cashKrwIsa))} (ISA ${maskAmt(fmtKRW(sum.cashKrwIsa))}) · 달러 ${maskAmt(fmtUSD(cash.usdGeneral || 0))}`;
 
   const cashCard = `
-    <article class="item-card" style="border-color:rgba(251,191,36,0.4);" onclick="openCashModal()">
+    <article class="item-card" style="padding:12px 14px;" onclick="openCashModal()">
       <div class="flex-between">
-        <div>
-          <div class="flex-wrap" style="gap:5px;">
-            <span style="font-weight:800;">💵 ${viewScope==='PENSION'?'연금 예수금·예금':'보유 현금 (원화 + 달러)'}</span>
-            <span class="badge badge-isa num">${cashPct.toFixed(1)}%</span>
+        <div style="min-width:0;">
+          <div class="flex-wrap" style="gap:6px;">
+            <span style="font-weight:800; font-size:13.5px;">💵 ${viewScope==='PENSION'?'연금 예수금':'보유 현금'}</span>
+            <span class="quiet-tag isa num">${cashPct.toFixed(1)}%</span>
           </div>
-          <div class="muted num" style="font-size:11px; margin-top:3px;">${cashDetail}</div>
+          <div class="muted num" style="font-size:11px; margin-top:3px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${cashDetail}</div>
         </div>
         <div style="text-align:right; flex-shrink:0;">
-          <div class="num amber" style="font-weight:800;">${maskAmt(fmtKRW(sum.totalCashKrw))}</div>
-          <div class="muted" style="font-size:11px;">수정 ✎</div>
+          <div class="num amber" style="font-weight:800; font-size:15px;">${maskAmt(fmtKRW(sum.totalCashKrw))}</div>
+          <div class="muted" style="font-size:10.5px;">수정 ✎</div>
         </div>
       </div>
     </article>
@@ -1624,9 +1681,9 @@ function renderHoldingsTab(items, sum, pensionSum) {
 
   const subSectorBar = `
     <div class="subtabs">
-      <button class="${holdingSubTab==='list'?'active':''}" onclick="setHoldingSubTab('list')">📋 종목 (${items.length})</button>
-      <button class="${holdingSubTab==='trend'?'active':''}" onclick="setHoldingSubTab('trend')">📈 자산추이</button>
-      <button class="${holdingSubTab==='trades'?'active':''}" onclick="setHoldingSubTab('trades')">🧾 거래내역${trades.length ? ` (${trades.length})` : ''}</button>
+      <button class="${holdingSubTab==='list'?'active':''}" onclick="setHoldingSubTab('list')">종목 (${items.length})</button>
+      <button class="${holdingSubTab==='trend'?'active':''}" onclick="setHoldingSubTab('trend')">자산추이</button>
+      <button class="${holdingSubTab==='trades'?'active':''}" onclick="setHoldingSubTab('trades')">거래내역${trades.length ? ` (${trades.length})` : ''}</button>
     </div>`;
 
   if (holdingSubTab === 'trend') {
@@ -1641,33 +1698,33 @@ function renderHoldingsTab(items, sum, pensionSum) {
     : filtered.map(x => compactCards ? renderHoldingCompactCard(x, sum) : renderHoldingCard(x, sum)).join('')) + hiddenPensionBanner;
 }
 
-// 간단 보기 카드 (10~20+ 종목을 한 화면에 빠르게 훑기용)
+// 간단 보기 카드 (토스 리스트 스타일 · 한 화면에 많은 종목 스캔)
 function renderHoldingCompactCard(x, sum) {
   const w = sum.totalAssets > 0 ? (x.valKrw / sum.totalAssets) * 100 : 0;
-  const accBadge = ACCOUNT_META[x.account || 'GENERAL']?.badge || '';
+  const accQuiet = ACCOUNT_META[x.account || 'GENERAL']?.quiet || '';
   return `
     <article class="item-card hold-compact" onclick="openEditModal('holding', ${x.idx})">
       <div class="hc-top">
-        <div class="flex-wrap" style="gap:4px; min-width:0; flex:1;">
+        <div class="flex-wrap" style="gap:5px; min-width:0; flex:1;">
           ${fmtStockTitle(x)}
-          ${accBadge}
+          ${accQuiet}
         </div>
         <div style="text-align:right; flex-shrink:0;" class="num">
-          <span style="font-weight:800; font-size:14px;">${maskAmt(fmtKRW(x.valKrw))}</span>
+          <span style="font-weight:800; font-size:14.5px;">${maskAmt(fmtKRW(x.valKrw))}</span>
           <span class="${pnlCls(x.retPct)}" style="font-weight:700; font-size:12px; margin-left:5px;">${fmtSignedPct(x.retPct)}</span>
         </div>
       </div>
       <div class="hc-bot num muted">
         <span>${maskAmt(fmtQty(x.qty) + '주')} · ${fmtPx(x.market, x.price)} <b class="${pnlCls(x.dayPct)}">${fmtSignedPct(x.dayPct)}</b></span>
-        <span>비중 ${w.toFixed(1)}% · <b class="${pnlCls(x.pnlKrw)}">${maskAmt(fmtSignedKRW(x.pnlKrw))}</b></span>
+        <span>${w.toFixed(1)}% · <b class="${pnlCls(x.pnlKrw)}">${maskAmt(fmtSignedKRW(x.pnlKrw))}</b></span>
       </div>
     </article>`;
 }
 
-// 보유 종목 카드: 보유수량 · 평균단가 · 현재가를 3칸으로 크게 + 52주 위치
+// 보유 종목 카드: 시선 계층 최적화 (종목명 -> 평가금액·손익 -> 수량·평단·현재가 -> 오늘/배당·매매)
 function renderHoldingCard(x, sum) {
   const w = sum.totalAssets > 0 ? (x.valKrw / sum.totalAssets) * 100 : 0;
-  const accBadge = ACCOUNT_META[x.account || 'GENERAL']?.badge || '';
+  const accQuiet = ACCOUNT_META[x.account || 'GENERAL']?.quiet || '';
   const manual = x.useManualPrice && Number(x.manualPrice) > 0;
   let stateBadge = '';
   if (!x.isLiveSynced) stateBadge = '<span class="badge">수집 대기</span>';
@@ -1680,41 +1737,40 @@ function renderHoldingCard(x, sum) {
   if (Number(x.high52) > Number(x.low52) && x.price > 0) {
     const pos = Math.max(0, Math.min(100, ((x.price - x.low52) / (x.high52 - x.low52)) * 100));
     w52Html = `
-      <div class="w52-wrap num">
-        <span>52주 저 ${fmtPx(x.market, x.low52)}</span>
+      <div class="w52-wrap num" title="52주 최저 ${fmtPx(x.market, x.low52)} ~ 최고 ${fmtPx(x.market, x.high52)}">
+        <span>52주</span>
         <div class="w52-track"><div class="w52-fill" style="width:${pos.toFixed(0)}%;"></div><div class="w52-dot" style="left:${pos.toFixed(0)}%;"></div></div>
-        <span>고 ${fmtPx(x.market, x.high52)} (${pos.toFixed(0)}%)</span>
+        <span>${pos.toFixed(0)}%</span>
       </div>`;
   }
-  const usdVal = x.market === 'US' ? `<div class="muted num" style="font-size:11px;">${maskAmt(fmtUSD(Number(x.qty) * x.price))}</div>` : '';
+  const usdVal = x.market === 'US' ? `<span class="muted num" style="font-size:11px; margin-left:6px;">${maskAmt(fmtUSD(Number(x.qty) * x.price))}</span>` : '';
   return `
     <article class="item-card" onclick="openEditModal('holding', ${x.idx})">
-      <div class="flex-wrap" style="gap:5px;">
-        ${fmtStockTitle(x)}
-        ${accBadge}
-        ${stateBadge}
-        <span class="badge num">${w.toFixed(1)}%</span>
+      <div class="flex-between" style="gap:6px;">
+        <div class="flex-wrap" style="gap:5px; min-width:0;">
+          ${fmtStockTitle(x)}
+          ${accQuiet}
+          ${stateBadge}
+        </div>
+        <span class="muted num" style="font-size:11px; font-weight:700; flex-shrink:0;">${w.toFixed(1)}%</span>
+      </div>
+      <div class="hold-val-row">
+        <div style="min-width:0;">
+          <div class="num" style="font-size:18px; font-weight:800; letter-spacing:-0.4px; line-height:1.2;">${maskAmt(fmtKRW(x.valKrw))}${usdVal}</div>
+        </div>
+        <div style="text-align:right; flex-shrink:0;" class="num">
+          <span class="${pnlCls(x.pnlKrw)}" style="font-size:14px; font-weight:800;">${maskAmt(fmtSignedKRW(x.pnlKrw))}</span>
+          <span class="${pnlCls(x.retPct)}" style="font-size:12px; font-weight:700; margin-left:4px;">${fmtSignedPct(x.retPct)}</span>
+        </div>
       </div>
       <div class="hold-stats num">
-        <div><div class="hs-lbl">보유수량</div><div class="hs-val">${maskAmt(fmtQty(x.qty) + '주')}</div></div>
-        <div><div class="hs-lbl">평균단가</div><div class="hs-val">${fmtAvgPx(x.market, x.avg)}</div></div>
+        <div><div class="hs-lbl">수량</div><div class="hs-val">${maskAmt(fmtQty(x.qty) + '주')}</div></div>
+        <div><div class="hs-lbl">평단</div><div class="hs-val">${fmtAvgPx(x.market, x.avg)}</div></div>
         <div style="text-align:right;"><div class="hs-lbl">현재가</div><div class="hs-val">${fmtPx(x.market, x.price)}</div><div class="hs-sub ${pnlCls(x.dayPct)}">${fmtSignedPct(x.dayPct)}</div></div>
       </div>
       ${w52Html}
-      <div class="hold-val-row">
-        <div style="min-width:0;">
-          <div class="hs-lbl">평가금액</div>
-          <div class="num" style="font-size:17px; font-weight:800; letter-spacing:-0.3px;">${maskAmt(fmtKRW(x.valKrw))}</div>
-          ${usdVal}
-        </div>
-        <div style="text-align:right; flex-shrink:0;">
-          <div class="hs-lbl">평가손익</div>
-          <div class="num ${pnlCls(x.pnlKrw)}" style="font-size:15px; font-weight:800;">${maskAmt(fmtSignedKRW(x.pnlKrw))}</div>
-          <div class="num ${pnlCls(x.retPct)}" style="font-size:12px; font-weight:700;">${fmtSignedPct(x.retPct)}</div>
-        </div>
-      </div>
       <div class="item-foot">
-        <span class="num muted" style="min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">오늘 <b class="${pnlCls(x.todayPnlKrw)}">${maskAmt(fmtSignedKRW(x.todayPnlKrw))}</b> · <span class="green">💰 연 ${maskAmt(fmtKRW(x.netDivKrw))}</span></span>
+        <span class="num muted" style="min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">오늘 <b class="${pnlCls(x.todayPnlKrw)}">${maskAmt(fmtSignedKRW(x.todayPnlKrw))}</b>${x.netDivKrw > 0 ? ` · <span class="green">배당 ${maskAmt(fmtKRW(x.netDivKrw))}</span>` : ''}</span>
         <div class="flex-wrap" style="gap:5px; flex-shrink:0;">
           <button class="btn btn-sm btn-buy" onclick="event.stopPropagation(); openTradeModal(${x.idx}, 'BUY')">매수</button>
           <button class="btn btn-sm btn-sell" onclick="event.stopPropagation(); openTradeModal(${x.idx}, 'SELL')">매도</button>
@@ -1872,12 +1928,12 @@ function openMacroGuide(key) {
     <div class="guide-sec"><b>💡 이 지표는?</b><br/><span class="muted">${escapeHtml(g.desc)}</span></div>
     <div class="guide-sec" style="border-color:rgba(248,113,113,0.35);">
       <b class="up">📈 높아질 때 (상승 시)</b>
-      <div style="margin-top:3px; color:#e2e8f0;">${escapeHtml(g.high)}</div>
+      <div style="margin-top:3px; color:var(--text);">${escapeHtml(g.high)}</div>
       <div style="margin-top:5px; font-size:11px; color:var(--green);">✅ 유리한 자산: ${escapeHtml(g.winnersUp)}</div>
     </div>
     <div class="guide-sec" style="border-color:rgba(96,165,250,0.35);">
       <b class="down">📉 낮아질 때 (하락 시)</b>
-      <div style="margin-top:3px; color:#e2e8f0;">${escapeHtml(g.low)}</div>
+      <div style="margin-top:3px; color:var(--text);">${escapeHtml(g.low)}</div>
       <div style="margin-top:5px; font-size:11px; color:var(--green);">✅ 유리한 자산: ${escapeHtml(g.winnersDown)}</div>
     </div>
   `;
@@ -2086,7 +2142,7 @@ function renderRecommendationsBlock(recs, title, badgeTxt, showAiBtn = false) {
               </button>
             </div>
             ${sc !== null ? `<div class="score-track" style="height:5px; margin:7px 0 5px;"><div class="score-fill" style="width:${(sc * 10).toFixed(0)}%; background:${scCol};"></div></div>` : ''}
-            <p style="font-size:12px; color:#cbd5e1; margin-top:5px; line-height:1.55;">${escapeHtml(r.reason || '')}</p>
+            <p style="font-size:12px; color:var(--text); opacity:0.9; margin-top:5px; line-height:1.55;">${escapeHtml(r.reason || '')}</p>
             ${r.risk ? `<div class="rec-risk">⚠️ 리스크: ${escapeHtml(r.risk)}</div>` : ''}
           </div>`;
       }).join('')}
@@ -2168,9 +2224,9 @@ function renderMarketTab(items, watchItems, sum) {
 
     <!-- 1. 시장 심리 (공포·탐욕 지수 & VIX) + 국면 한줄 요약 -->
     <section class="card">
-      <div class="flex-between" style="margin-bottom:8px;">
-        <span style="font-weight:800; font-size:15px;">🌍 글로벌 시장 흐름</span>
-        <span class="muted" style="font-size:11px;">각 지표 터치 시 해설 ⓘ</span>
+      <div class="flex-between" style="margin-bottom:10px;">
+        <span style="font-weight:800; font-size:15px;">시장 심리</span>
+        <span class="muted" style="font-size:11px;">터치 시 해설 ⓘ</span>
       </div>
 
       ${fg ? (() => {
@@ -2220,34 +2276,34 @@ function renderMarketTab(items, watchItems, sum) {
         </div>
       </div>
 
-      <div class="subbox" style="border-color:rgba(59,130,246,0.35);">
-        <div style="font-size:11px; color:#93c5fd; font-weight:700;">💡 현재 시장 국면 해석</div>
-        <div style="font-size:12px; font-weight:700; margin-top:3px;">${escapeHtml(regime.stance)}</div>
+      <div class="subbox" style="margin-top:2px;">
+        <div style="font-size:11px; color:var(--primary); font-weight:700;">현재 국면</div>
+        <div style="font-size:12.5px; font-weight:700; margin-top:2px;">${escapeHtml(regime.stance)}</div>
         <div class="muted" style="font-size:11px; margin-top:2px;">${escapeHtml(regime.line)}</div>
       </div>
     </section>
 
     <!-- 2. 주요 주가지수 & 반도체 선행지표 -->
     <section class="card">
-      <div class="flex-between" style="margin-bottom:8px;">
-        <span style="font-weight:800; font-size:13px;">📊 주요 주가지수 · 반도체</span>
-        <span class="muted" style="font-size:10px;">미국 정규장 23:30(동절기) 개장 후 당일 반영</span>
+      <div class="flex-between" style="margin-bottom:10px;">
+        <span style="font-weight:800; font-size:14px;">주요 지수 · 선행지표</span>
+        <span class="muted" style="font-size:10.5px;">미장 23:30 반영</span>
       </div>
       <div class="grid-2" style="margin-bottom:8px;">
         ${fmtIdxTile('sp500', '🇺🇸', 'S&P 500', m.sp500, '', 1)}
-        ${fmtIdxTile('nasdaq', '🇺🇸', '나스닥 종합', m.nasdaq, '', 1)}
-        ${fmtIdxTile('kospi', '🇰🇷', '코스피 (KOSPI)', m.kospi, '', 1)}
-        ${fmtIdxTile('kosdaq', '🇰🇷', '코스닥 (KOSDAQ)', m.kosdaq, '', 1)}
+        ${fmtIdxTile('nasdaq', '🇺🇸', '나스닥', m.nasdaq, '', 1)}
+        ${fmtIdxTile('kospi', '🇰🇷', '코스피', m.kospi, '', 1)}
+        ${fmtIdxTile('kosdaq', '🇰🇷', '코스닥', m.kosdaq, '', 1)}
       </div>
       <div class="grid-2">
-        ${fmtIdxTile('sox', '💾', '필라델피아 반도체', m.sox, '', 1)}
-        ${fmtIdxTile('btc', '₿', '비트코인 (유동성)', m.btc, '$', 0)}
+        ${fmtIdxTile('sox', '💾', '반도체 SOX', m.sox, '', 1)}
+        ${fmtIdxTile('btc', '₿', '비트코인', m.btc, '$', 0)}
       </div>
     </section>
 
     <!-- 3. 금리 · 환율 · 원자재 -->
     <section class="card">
-      <div style="font-weight:800; font-size:13px; margin-bottom:8px;">🏦 금리 · 환율 · 원자재</div>
+      <div style="font-weight:800; font-size:14px; margin-bottom:10px;">금리 · 환율 · 원자재</div>
       <div class="grid-2" style="margin-bottom:8px;">
         <div class="macro-tile tap num" onclick="openMacroGuide('us_rate')">
           <div class="mt-lbl"><span>🇺🇸 미국 기준금리</span><span class="info-dot">ⓘ</span></div>
@@ -2328,38 +2384,38 @@ function renderDividendTab(items, sum) {
   return `
     <section class="card">
       <div class="flex-between" style="margin-bottom:10px; flex-wrap:wrap;">
-        <span style="font-weight:800; font-size:15px;">💰 도미노 스타일 배당 캘린더</span>
+        <span style="font-weight:800; font-size:15px;">배당 캘린더</span>
         <div class="flex-wrap" style="gap:5px;">
-          <button class="btn btn-sm ${divOpt.afterTax?'btn-green':''}" onclick="toggleDivAfterTax()">${divOpt.afterTax?'세후 기준':'세전 기준'}</button>
+          <button class="btn btn-sm ${divOpt.afterTax?'btn-green':''}" onclick="toggleDivAfterTax()">${divOpt.afterTax?'세후':'세전'}</button>
           <select class="btn btn-sm" onchange="changeIsaTaxRate(this.value)">
-            <option value="0" ${divOpt.isaTaxRate===0?'selected':''}>ISA 세율 0% (비과세)</option>
-            <option value="9.9" ${divOpt.isaTaxRate===9.9?'selected':''}>ISA 세율 9.9% (분리)</option>
-            <option value="15.4" ${divOpt.isaTaxRate===15.4?'selected':''}>ISA 세율 15.4% (외납)</option>
+            <option value="0" ${divOpt.isaTaxRate===0?'selected':''}>ISA 0%</option>
+            <option value="9.9" ${divOpt.isaTaxRate===9.9?'selected':''}>ISA 9.9%</option>
+            <option value="15.4" ${divOpt.isaTaxRate===15.4?'selected':''}>ISA 15.4%</option>
           </select>
         </div>
       </div>
 
       <div class="grid-3" style="margin-bottom:10px;">
-        <div class="subbox"><div class="muted" style="font-size:11px;">연간 예상 배당</div><div class="num green" style="font-size:14px; font-weight:800; margin-top:3px;">${maskAmt(fmtKRW(sum.netDiv))}</div></div>
-        <div class="subbox"><div class="muted" style="font-size:11px;">월평균 현금흐름</div><div class="num" style="font-size:14px; font-weight:800; margin-top:3px;">${maskAmt(fmtKRW(sum.netDiv/12))}</div></div>
-        <div class="subbox"><div class="muted" style="font-size:11px;">주식 배당률</div><div class="num" style="font-size:14px; font-weight:800; color:#93c5fd; margin-top:3px;">${sum.divYield.toFixed(2)}%</div></div>
+        <div class="subbox"><div class="muted" style="font-size:10.5px;">연간 배당</div><div class="num green" style="font-size:14px; font-weight:800; margin-top:3px;">${maskAmt(fmtKRW(sum.netDiv))}</div></div>
+        <div class="subbox"><div class="muted" style="font-size:10.5px;">월평균</div><div class="num" style="font-size:14px; font-weight:800; margin-top:3px;">${maskAmt(fmtKRW(sum.netDiv/12))}</div></div>
+        <div class="subbox"><div class="muted" style="font-size:10.5px;">배당률</div><div class="num" style="font-size:14px; font-weight:800; color:var(--primary); margin-top:3px;">${sum.divYield.toFixed(2)}%</div></div>
       </div>
 
-      <div class="subbox flex-between" style="margin-bottom:10px; border-color:rgba(251,191,36,0.35);">
-        <span style="font-size:12px;">🛡️ <b class="amber">ISA 배당 절세 효과</b> <span class="muted">(일반 15.4% 대비)</span></span>
-        <span class="num amber" style="font-weight:800; font-size:13px;">연 ${maskAmt(fmtKRW(sum.isaSaved))} 절세</span>
-      </div>
+      ${sum.isaSaved > 0 ? `<div class="subbox flex-between" style="margin-bottom:10px;">
+        <span style="font-size:11.5px;"><b class="amber">ISA 절세</b> <span class="muted">일반 15.4% 대비</span></span>
+        <span class="num amber" style="font-weight:800; font-size:12.5px;">연 ${maskAmt(fmtKRW(sum.isaSaved))}</span>
+      </div>` : ''}
 
       <div class="flex-between" style="margin-bottom:4px; font-size:11px;">
-        <span style="font-weight:700;">월별 배당 <span class="muted">(진초록=올해 실제 확정 · 빗금=작년 동월 기준 예상)</span></span>
-        ${selM > 0 ? `<button class="btn btn-sm" onclick="selectDivMonth(0)">전체 월</button>` : ''}
+        <span style="font-weight:700;">월별 배당 <span class="muted" style="font-weight:500;">· <span class="green">■</span> 확정 · ▨ 예상</span></span>
+        ${selM > 0 ? `<button class="btn btn-sm" onclick="selectDivMonth(0)">전체</button>` : ''}
       </div>
       <div class="div-months">${barsHtml}</div>
     </section>
 
     <div class="flex-between" style="margin:6px 2px 8px;">
-      <span style="font-size:12px; font-weight:700;">${selM>0 ? `📅 ${selM}월 지급 예정 (${listItems.length}건)` : `📋 종목별 연간 배당 (${listItems.length}건)`}</span>
-      <span class="muted" style="font-size:11px;">공시·지급 시 예상→확정 자동 전환</span>
+      <span style="font-size:12px; font-weight:700;">${selM>0 ? `${selM}월 배당 (${listItems.length})` : `종목별 연간 배당 (${listItems.length})`}</span>
+      <span class="muted" style="font-size:10.5px;">확정 시 자동 전환</span>
     </div>
 
     ${listItems.length === 0
@@ -2399,7 +2455,7 @@ function renderDividendTab(items, sum) {
 // 탭 4: 관심종목 + 개별 종목 7대 지표 AI 정밀분석
 // =========================================================================
 function renderWatchTab(watchItems) {
-  const top = `<div class="flex-between" style="margin-bottom:8px;"><span class="muted" style="font-size:12px;">목표가 추적 · 개별 종목 7대 지표 AI 분석</span><button class="btn btn-sm btn-primary" onclick="openItemModal('watch')">⭐ 관심종목 추가</button></div>`;
+  const top = `<div class="flex-between" style="margin-bottom:10px;"><span style="font-weight:800; font-size:15px;">관심종목 <span class="muted num" style="font-size:12px; font-weight:600;">${watchItems.length}</span></span><button class="btn btn-sm btn-primary" onclick="openItemModal('watch')">+ 추가</button></div>`;
   if (!watchItems.length) {
     return top + `<div class="card muted" style="text-align:center; padding:22px;">등록된 관심종목이 없습니다. 상단 <b>⭐ 관심종목 추가</b>나 <b>🌍 시장</b> 추천에서 추가해 보세요.</div>`;
   }
@@ -2460,7 +2516,7 @@ function renderWatchAiBody(wIdx) {
 
   const techHtml = q ? `
     <div class="subbox num" style="margin-bottom:10px; font-size:11px; line-height:1.6;">
-      <div style="font-weight:700; color:#93c5fd; margin-bottom:3px;">📡 실측 시세 · 거래량 · 자금흐름 데이터 (${escapeHtml(q.as_of || '-')})</div>
+      <div style="font-weight:700; color:var(--primary); margin-bottom:3px;">📡 실측 시세 · 거래량 · 자금흐름 데이터 (${escapeHtml(q.as_of || '-')})</div>
       현재가 <b>${fmtPx(w.market, q.price)}</b> (<b class="${pnlCls(q.day_pct)}">${fmtSignedPct(q.day_pct || 0)}</b>)
       ${q.ret_1m !== undefined ? ` · 1M <b class="${pnlCls(q.ret_1m)}">${fmtSignedPct(q.ret_1m)}</b>` : ''}
       ${q.ret_3m !== undefined ? ` · 3M <b class="${pnlCls(q.ret_3m)}">${fmtSignedPct(q.ret_3m)}</b>` : ''}<br/>
@@ -2520,11 +2576,11 @@ function renderWatchAiBody(wIdx) {
       <div class="grid-2" style="margin-bottom:8px;">
         <div class="subbox" style="border-color:rgba(52,211,153,0.35); font-size:11px; line-height:1.5;">
           <b class="green">✅ 핵심 강점·기회</b>
-          <ul style="padding-left:14px; margin-top:4px; color:#cbd5e1;">${(rep.pros || []).map(x => `<li>${escapeHtml(x)}</li>`).join('')}</ul>
+          <ul style="padding-left:14px; margin-top:4px; color:var(--text);">${(rep.pros || []).map(x => `<li>${escapeHtml(x)}</li>`).join('')}</ul>
         </div>
         <div class="subbox" style="border-color:rgba(248,113,113,0.35); font-size:11px; line-height:1.5;">
           <b class="up">⚠️ 유의할 리스크</b>
-          <ul style="padding-left:14px; margin-top:4px; color:#fca5a5;">${(rep.risks || []).map(x => `<li>${escapeHtml(x)}</li>`).join('')}</ul>
+          <ul style="padding-left:14px; margin-top:4px; color:var(--up);">${(rep.risks || []).map(x => `<li>${escapeHtml(x)}</li>`).join('')}</ul>
         </div>
       </div>
     ` : ''}
@@ -2760,14 +2816,14 @@ function renderSma200Tab(sum) {
     <!-- 초보자 직관 신호등 히어로 -->
     <section class="card">
       <div class="signal-hero" style="background:${bg}; border:1px solid ${bd};">
-        <div class="signal-lamp" style="background:rgba(15,23,42,0.75);">${lamp}</div>
+        <div class="signal-lamp" style="background:var(--card2);">${lamp}</div>
         <div style="min-width:0;">
           <div style="font-size:15px; font-weight:800;">${title}</div>
           <p class="muted" style="font-size:12px; margin-top:3px;">${easyText}</p>
         </div>
       </div>
 
-      <div class="subbox" style="margin-bottom:10px; text-align:center; font-size:12px; font-weight:700; color:#e2e8f0;">
+      <div class="subbox" style="margin-bottom:10px; text-align:center; font-size:12px; font-weight:700; color:var(--text);">
         ${nextStep}
       </div>
 
@@ -2780,7 +2836,7 @@ function renderSma200Tab(sum) {
         </div>
         <div class="gauge-track"><div class="gauge-pin" style="left:${pinPct}%;"></div></div>
         <div style="text-align:center; font-size:11px; margin-top:5px;" class="muted num">
-          현재 QQQ 종가 <b style="color:#fff;">${fmtUSD(s.qqq_close)}</b> (200일선 대비 ${fmtSignedPct(s.dist_sma_pct)} · ${s.as_of})
+          현재 QQQ 종가 <b style="color:var(--text);">${fmtUSD(s.qqq_close)}</b> (200일선 대비 ${fmtSignedPct(s.dist_sma_pct)} · ${s.as_of})
         </div>
       </div>
 
@@ -2948,26 +3004,26 @@ function renderAiTab(items, watchItems, sum) {
   const hasKey = Boolean(config.geminiKey && config.geminiKey.trim());
 
   return `
-    <section class="card" style="border-color:rgba(167,139,250,0.45);">
+    <section class="card">
       <div class="flex-between" style="margin-bottom:10px; flex-wrap:wrap;">
-        <span style="font-weight:800; font-size:15px;" class="purple">🤖 포트폴리오 정밀분석</span>
-        <span class="badge badge-blue">✨ Gemini 4 Hydrogen (무료)</span>
+        <span style="font-weight:800; font-size:15px;">AI 포트폴리오 분석</span>
+        <span class="badge badge-blue">Gemini 4 Hydrogen</span>
       </div>
 
       <!-- 총점 스코어보드 -->
-      <div class="subbox flex-between" style="margin-bottom:10px; padding:12px 14px; border-color:rgba(167,139,250,0.4);">
+      <div class="subbox flex-between" style="margin-bottom:10px; padding:13px 14px;">
         <div>
-          <div class="muted" style="font-size:11px;">종합 건강도 총점 · ${displayReport.model}</div>
-          <div class="flex-wrap" style="margin-top:2px; gap:8px;">
-            <span class="num" style="font-size:28px; font-weight:900; color:${scoreColor(displayReport.total)};">${displayReport.total}</span>
-            <span class="muted" style="font-size:13px;">/ 100점</span>
-            <span class="badge badge-blue" style="font-size:12px;">등급 ${displayReport.grade}</span>
-            ${diffTotal !== null ? `<span class="badge ${diffTotal>=0?'badge-green':'badge-red'} num">직전 대비 ${diffTotal>=0?'+':''}${diffTotal}점</span>` : ''}
+          <div class="muted" style="font-size:11px;">종합 점수 · ${displayReport.model}</div>
+          <div class="flex-wrap" style="margin-top:2px; gap:7px;">
+            <span class="num" style="font-size:30px; font-weight:900; line-height:1.1; color:${scoreColor(displayReport.total)};">${displayReport.total}</span>
+            <span class="muted" style="font-size:12px;">/ 100</span>
+            <span class="badge badge-blue" style="font-size:11.5px;">${displayReport.grade}</span>
+            ${diffTotal !== null ? `<span class="badge ${diffTotal>=0?'badge-green':'badge-red'} num">${diffTotal>=0?'+':''}${diffTotal}</span>` : ''}
           </div>
-          ${displayReport.time ? `<div class="muted num" style="font-size:11px; margin-top:2px;">기록 시각: ${displayReport.time}</div>` : ''}
+          ${displayReport.time ? `<div class="muted num" style="font-size:10.5px; margin-top:3px;">${displayReport.time}</div>` : ''}
         </div>
         <button class="btn btn-primary" ${aiLoading?'disabled':''} onclick="runHydrogenAnalysis()">
-          ${aiLoading ? '⏳ 분석 중...' : '✨ 지금 분석·기록'}
+          ${aiLoading ? '⏳ 분석 중...' : '✨ 분석 실행'}
         </button>
       </div>
 
@@ -2975,8 +3031,8 @@ function renderAiTab(items, watchItems, sum) {
 
       ${displayReport.macro_summary ? `
         <div class="subbox" style="margin-bottom:8px; border-color:rgba(59,130,246,0.4);">
-          <div style="font-size:11px; font-weight:800; color:#93c5fd; margin-bottom:3px;">🌍 현재 시장 국면 진단</div>
-          <p style="font-size:12px; color:#e2e8f0; line-height:1.55;">${escapeHtml(displayReport.macro_summary)}</p>
+          <div style="font-size:11px; font-weight:800; color:var(--primary); margin-bottom:3px;">🌍 현재 시장 국면 진단</div>
+          <p style="font-size:12px; color:var(--text); line-height:1.55;">${escapeHtml(displayReport.macro_summary)}</p>
         </div>
       ` : ''}
 
@@ -2997,7 +3053,7 @@ function renderAiTab(items, watchItems, sum) {
       ${displayReport.actions?.length ? `
         <div class="subbox" style="margin-top:8px; border-color:rgba(52,211,153,0.4);">
           <div style="font-size:12px; font-weight:800; color:var(--green); margin-bottom:4px;">📌 Hydrogen 핵심 실행 제안</div>
-          <ul style="padding-left:16px; font-size:12px; color:#cbd5e1; display:flex; flex-direction:column; gap:3px;">
+          <ul style="padding-left:16px; font-size:12px; color:var(--text); display:flex; flex-direction:column; gap:3px;">
             ${displayReport.actions.map(a => `<li>${escapeHtml(maskMoneyText(a))}</li>`).join('')}
           </ul>
         </div>
@@ -3538,7 +3594,7 @@ function renderAssetTrendCard() {
         <span class="muted num" style="position:absolute; left:0; bottom:-2px; font-size:10px; background:var(--card); padding:0 3px; border-radius:4px;">${maskAmt(fmtKRWShort(lo + padV))}</span>
         <div id="trendCross" class="hidden" style="position:absolute; top:0; bottom:0; width:1px; background:rgba(148,163,184,0.7); pointer-events:none;"></div>
         <div id="trendDot" style="position:absolute; left:${last.x}%; top:${last.y}%; width:9px; height:9px; border-radius:999px; background:#3b82f6; box-shadow:0 0 0 2px var(--card); transform:translate(-50%,-50%); pointer-events:none;"></div>
-        <div id="trendTip" class="hidden num" style="position:absolute; top:2px; padding:4px 8px; background:#0f172a; border:1px solid var(--border); border-radius:8px; font-size:11px; white-space:nowrap; pointer-events:none; z-index:2;"></div>
+        <div id="trendTip" class="hidden num" style="position:absolute; top:2px; padding:4px 8px; background:var(--card); border:1px solid var(--border); border-radius:8px; font-size:11px; white-space:nowrap; pointer-events:none; z-index:2; box-shadow:0 4px 12px rgba(0,0,0,0.18);"></div>
         <div style="position:absolute; inset:0; touch-action:pan-y; cursor:crosshair;" onpointermove="trendHover(event)" onpointerdown="trendHover(event)" onpointerleave="trendLeave()"></div>
       </div>
       <div class="flex-between muted num" style="font-size:10px; margin-top:4px;"><span>${fmtD(first.d)}</span><span>기록 ${trendPts.length}일 · 현금 입출금 포함 총자산</span><span>${fmtD(last.d)}</span></div>
@@ -3838,6 +3894,7 @@ function updateCfgButton() {
   if (lb) lb.classList.toggle('hidden', !Boolean(config.liveUrl && config.liveUrl.trim()));
 }
 function openSettingsModal() {
+  applyTheme();
   document.getElementById('cfgGeminiKey').value = config.geminiKey || '';
   document.getElementById('cfgSearchGrounding').checked = Boolean(config.useSearchGrounding);
   document.getElementById('cfgGhOwner').value = config.ghOwner || '';
