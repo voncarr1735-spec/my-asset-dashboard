@@ -36,7 +36,7 @@
       line-height: 1.45;
       -webkit-font-smoothing: antialiased;
     }
-    .wrap { max-width: 560px; margin: 0 auto; padding: 10px 12px 72px; }
+    .wrap { max-width: 560px; margin: 0 auto; padding: 10px 12px 96px; }
     .num { font-variant-numeric: tabular-nums; }
     .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
     .muted { color: var(--muted); }
@@ -108,17 +108,39 @@
     .seg button.active { background: var(--primary); color: #fff; }
 
     nav.tabs {
-      display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px;
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 14px; padding: 4px; margin-bottom: 10px;
+      position: fixed; left: 50%; bottom: 0; transform: translateX(-50%); z-index: 45;
+      width: 100%; max-width: 560px;
+      display: grid; grid-template-columns: repeat(6, 1fr); gap: 2px;
+      background: rgba(15, 23, 42, 0.95);
+      backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+      box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.42);
     }
     nav.tabs button {
       border: 0; background: transparent; color: var(--muted);
-      font-size: 11px; font-weight: 700; padding: 6px 2px; border-radius: 10px; cursor: pointer;
+      font-size: 10.5px; font-weight: 700; padding: 6px 2px; border-radius: 10px; cursor: pointer;
       white-space: nowrap; display: flex; flex-direction: column; align-items: center; gap: 2px; line-height: 1.15;
+      transition: background 0.15s, color 0.15s;
     }
-    nav.tabs button .tab-ic { font-size: 15px; line-height: 1; }
-    nav.tabs button.active { background: var(--primary); color: #fff; }
+    nav.tabs button .tab-ic { font-size: 16px; line-height: 1; }
+    nav.tabs button.active { background: var(--primary-soft); color: #93c5fd; }
+    .sum-slim {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 10px 13px; margin-bottom: 10px; cursor: pointer; transition: border-color 0.15s;
+    }
+    .sum-slim:hover { border-color: var(--primary); }
+    .subtabs {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 3px; margin-bottom: 10px;
+    }
+    .subtabs button {
+      border: 0; background: transparent; color: var(--muted);
+      font-size: 12px; font-weight: 700; padding: 7px 4px; border-radius: 9px; cursor: pointer; white-space: nowrap;
+    }
+    .subtabs button.active { background: var(--primary); color: #fff; }
 
     .alloc-bar { height: 14px; width: 100%; border-radius: 999px; overflow: hidden; display: flex; gap: 1.5px; background: var(--card2); }
     .alloc-bar > div { height: 100%; transition: flex-grow 0.25s; }
@@ -221,7 +243,7 @@
     .ac-item:hover { background: var(--primary-soft); }
 
     #toast {
-      position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 80;
+      position: fixed; bottom: 76px; left: 50%; transform: translateX(-50%); z-index: 80;
       background: #172540; border: 1px solid var(--primary); color: #fff;
       padding: 9px 14px; border-radius: 12px; font-size: 12px; font-weight: 600;
       box-shadow: 0 10px 25px rgba(0,0,0,0.45); max-width: 92vw; text-align: center;
@@ -314,7 +336,7 @@
 <body>
 <div class="wrap">
 
-  <!-- 1. 상단 2줄 고정 헤더 -->
+  <!-- 1. 상단 경량화 2줄 헤더 -->
   <header class="topbar">
     <div class="hdr-row">
       <div class="flex-wrap" style="gap:6px; min-width:0;">
@@ -327,13 +349,11 @@
         <button id="cfgBtn" class="btn btn-sm" onclick="openSettingsModal()" title="Gemini Hydrogen & GitHub 설정">⚙️</button>
       </div>
     </div>
-    <div class="hdr-row hdr-row-actions">
+    <div class="hdr-row">
       <div class="muted num hdr-meta">
         <span id="hdrUpdated">-</span> · <span id="hdrCount">-</span>
       </div>
       <div class="hdr-actions">
-        <button class="btn btn-sm" onclick="openCashModal()">💵 현금</button>
-        <button class="btn btn-sm" onclick="openItemModal('holding')">➕ 종목</button>
         <button id="liveBtn" class="btn btn-sm btn-green hidden" onclick="fetchLiveQuotesFromWorker(false)" title="Cloudflare+KIS 1초 실시간 갱신">🟢 실시간</button>
         <button id="refreshBtn" class="btn btn-sm btn-primary" onclick="triggerCollect()">⚡ 수집</button>
       </div>
@@ -352,14 +372,28 @@
     </div>
   </section>
 
-  <!-- 2. 총 금융자산 (유동자산 / 전체자산 / 연금만 3단 전환) + 원그래프/막대 비중 -->
-  <section class="card">
-    <div class="flex-between" style="margin-bottom:10px; gap:6px; flex-wrap:wrap;">
-      <div class="seg" style="width:100%; display:grid; grid-template-columns:repeat(3,1fr);">
+  <!-- 2-A. 비(非)보유 탭용 1줄 슬림 요약 바 (터치 시 펼침) -->
+  <div id="sumSlimBar" class="sum-slim hidden" onclick="toggleSummaryExpand()">
+    <div style="min-width:0; display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
+      <span id="sumSlimScope" class="badge badge-blue">유동</span>
+      <span id="sumSlimVal" class="num" style="font-weight:800; font-size:15px;">-</span>
+      <span id="sumSlimToday" class="num" style="font-size:11px; font-weight:700;">-</span>
+    </div>
+    <div style="flex-shrink:0; display:flex; align-items:center; gap:6px;" class="num">
+      <span id="sumSlimRet" style="font-size:12px; font-weight:800;">-</span>
+      <span class="muted" style="font-size:11px;">▾</span>
+    </div>
+  </div>
+
+  <!-- 2-B. 총 금융자산 (유동자산 / 전체자산 / 연금만 3단 전환) + 접이식 비중 차트 -->
+  <section id="sumFullCard" class="card">
+    <div class="flex-between" style="margin-bottom:10px; gap:6px;">
+      <div class="seg" style="flex:1; display:grid; grid-template-columns:repeat(3,1fr);">
         <button id="scp-LIQUID" onclick="setViewScope('LIQUID')">💼 유동자산</button>
         <button id="scp-ALL" onclick="setViewScope('ALL')">🌐 전체자산</button>
         <button id="scp-PENSION" onclick="setViewScope('PENSION')">🏦 연금만</button>
       </div>
+      <button id="sumCollapseBtn" class="btn btn-sm hidden" onclick="toggleSummaryExpand()" title="요약 카드 접기">접기 ▴</button>
     </div>
     <div class="flex-between" style="align-items:flex-start;">
       <div>
@@ -388,47 +422,42 @@
       </div>
     </div>
 
-    <!-- 비중 시각화 (막대 ↔ 원그래프 + 종목별/시장·현금/계좌별) -->
-    <div style="margin-top:12px; padding-top:11px; border-top:1px solid var(--border);">
-      <div class="flex-between" style="flex-wrap:wrap; margin-bottom:8px;">
-        <div class="seg">
-          <button id="grp-stock" onclick="setAllocGroup('stock')">종목+현금</button>
-          <button id="grp-market" onclick="setAllocGroup('market')">국/미/현금</button>
-          <button id="grp-account" onclick="setAllocGroup('account')">계좌별</button>
-        </div>
-        <div class="seg">
-          <button id="cht-bar" onclick="setChartType('bar')">▬ 막대</button>
-          <button id="cht-pie" onclick="setChartType('pie')">🍩 원그래프</button>
-        </div>
-      </div>
-
-      <div id="barWrap">
-        <div id="allocBar" class="alloc-bar"></div>
-        <div id="allocLegendBar" class="flex-wrap muted" style="margin-top:7px; font-size:11px;"></div>
-      </div>
-
-      <div id="pieWrap" class="pie-wrap hidden">
-        <div class="pie-box">
-          <svg id="pieSvg" viewBox="0 0 120 120" style="width:100%; height:100%; transform:rotate(-90deg);"></svg>
-          <div class="pie-center">
-            <span id="pieTop" class="muted" style="font-size:10px; max-width:96px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">최대 비중</span>
-            <span id="pieMain" class="num" style="font-size:15px; font-weight:800;">-</span>
+    <!-- 비중 시각화 (접기/펼치기 + 막대 ↔ 원그래프) -->
+    <div style="margin-top:11px; padding-top:10px; border-top:1px solid var(--border);">
+      <div class="flex-between" style="flex-wrap:wrap; margin-bottom:6px;">
+        <button id="allocToggleBtn" class="btn btn-sm" style="padding:3px 8px;" onclick="toggleAllocChart()">📊 비중 차트 ▴</button>
+        <div id="allocControlsWrap" class="flex-wrap" style="gap:5px;">
+          <div class="seg">
+            <button id="grp-stock" onclick="setAllocGroup('stock')">종목+현금</button>
+            <button id="grp-market" onclick="setAllocGroup('market')">국/미/현금</button>
+            <button id="grp-account" onclick="setAllocGroup('account')">계좌별</button>
+          </div>
+          <div class="seg">
+            <button id="cht-bar" onclick="setChartType('bar')">▬</button>
+            <button id="cht-pie" onclick="setChartType('pie')">🍩</button>
           </div>
         </div>
-        <div id="allocLegendPie" style="flex:1; min-width:0; display:flex; flex-direction:column; gap:5px; font-size:12px;"></div>
+      </div>
+
+      <div id="allocBodyWrap">
+        <div id="barWrap">
+          <div id="allocBar" class="alloc-bar"></div>
+          <div id="allocLegendBar" class="flex-wrap muted" style="margin-top:7px; font-size:11px;"></div>
+        </div>
+
+        <div id="pieWrap" class="pie-wrap hidden">
+          <div class="pie-box">
+            <svg id="pieSvg" viewBox="0 0 120 120" style="width:100%; height:100%; transform:rotate(-90deg);"></svg>
+            <div class="pie-center">
+              <span id="pieTop" class="muted" style="font-size:10px; max-width:96px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">최대 비중</span>
+              <span id="pieMain" class="num" style="font-size:15px; font-weight:800;">-</span>
+            </div>
+          </div>
+          <div id="allocLegendPie" style="flex:1; min-width:0; display:flex; flex-direction:column; gap:5px; font-size:12px;"></div>
+        </div>
       </div>
     </div>
   </section>
-
-  <!-- 3. 메인 6개 탭 -->
-  <nav class="tabs">
-    <button id="tab-holdings" onclick="setTab('holdings')"><span class="tab-ic">💼</span><span>보유</span></button>
-    <button id="tab-market" onclick="setTab('market')"><span class="tab-ic">🌍</span><span>시장</span></button>
-    <button id="tab-dividend" onclick="setTab('dividend')"><span class="tab-ic">💰</span><span>배당</span></button>
-    <button id="tab-watch" onclick="setTab('watch')"><span class="tab-ic">⭐</span><span>관심</span></button>
-    <button id="tab-sma200" onclick="setTab('sma200')"><span class="tab-ic">🎯</span><span>200일</span></button>
-    <button id="tab-ai" onclick="setTab('ai')"><span class="tab-ic">🤖</span><span>AI</span></button>
-  </nav>
 
   <main id="tabBody"></main>
 
@@ -444,6 +473,16 @@
     </div>
   </footer>
 </div>
+
+<!-- 3. 하단 고정 6탭 앱 네비게이션 바 -->
+<nav class="tabs">
+  <button id="tab-holdings" onclick="setTab('holdings')"><span class="tab-ic">💼</span><span>보유</span></button>
+  <button id="tab-market" onclick="setTab('market')"><span class="tab-ic">🌍</span><span>시장</span></button>
+  <button id="tab-dividend" onclick="setTab('dividend')"><span class="tab-ic">💰</span><span>배당</span></button>
+  <button id="tab-watch" onclick="setTab('watch')"><span class="tab-ic">⭐</span><span>관심</span></button>
+  <button id="tab-sma200" onclick="setTab('sma200')"><span class="tab-ic">🎯</span><span>200일</span></button>
+  <button id="tab-ai" onclick="setTab('ai')"><span class="tab-ic">🤖</span><span>AI</span></button>
+</nav>
 
 <!-- 현금(원화·달러) 입력 모달 -->
 <div id="cashModal" class="modal-bg hidden" onclick="if(event.target===this) closeModal('cashModal')">
@@ -600,11 +639,15 @@
 
     <div class="subbox" style="margin-bottom:12px;">
       <div style="font-size:12px; font-weight:700; color:var(--purple); margin-bottom:8px;">✨ 확정 AI 모델: Gemini 4 Hydrogen (무료 티어 지원)</div>
-      <div class="field" style="margin-bottom:4px;">
+      <div class="field" style="margin-bottom:6px;">
         <label>Gemini API Key (Google AI Studio 발급 · 내 기기에만 저장)</label>
         <input id="cfgGeminiKey" type="password" placeholder="AIzaSy..." />
       </div>
-      <div class="muted" style="font-size:11px;">※ 키 저장 시 AI분석 탭에서 4대 항목별 점수·총점·상세 코멘트를 Hydrogen 모델로 실시간 생성합니다.</div>
+      <label class="check-row" style="margin-bottom:6px; cursor:pointer;">
+        <input id="cfgSearchGrounding" type="checkbox" />
+        <span>🔎 <b>실시간 Google 뉴스 검색 연동</b> <span class="muted">(Tier 1 월 5,000회 무료 · Free tier는 OFF 권장)</span></span>
+      </label>
+      <div class="muted" style="font-size:11px;">※ 키 저장 시 AI분석·관심종목 7대 지표 분석을 Hydrogen 모델로 실행합니다.</div>
     </div>
 
     <div class="subbox" style="margin-bottom:12px;">
@@ -813,7 +856,7 @@ let lastLiveAt = 0, lastDataCheckAt = 0, autoTimer = null;
 let holdings = loadLS(STORAGE_KEYS.HOLDINGS, DEFAULT_HOLDINGS);
 let watchlist = loadLS(STORAGE_KEYS.WATCH, DEFAULT_WATCH);
 let cash = { ...DEFAULT_CASH, ...loadLS(STORAGE_KEYS.CASH, {}) };
-let config = { geminiKey:'', geminiModel:'gemini-4-hydrogen', ghOwner:'', ghRepo:'', ghPat:'', liveUrl:'', liveSecret:'', ...loadLS(STORAGE_KEYS.CONFIG, {}) };
+let config = { geminiKey:'', geminiModel:'gemini-4-hydrogen', useSearchGrounding:false, ghOwner:'', ghRepo:'', ghPat:'', liveUrl:'', liveSecret:'', ...loadLS(STORAGE_KEYS.CONFIG, {}) };
 let smaState = { ...DEFAULT_SMA_STATE, ...loadLS(STORAGE_KEYS.SMA_STATE, {}) };
 let divOpt = { afterTax:true, isaTaxRate:0, selectedMonth:0, ...loadLS(STORAGE_KEYS.DIV_OPT, {}) };
 let aiHistory = loadLS(STORAGE_KEYS.AI_HISTORY, []);
@@ -824,6 +867,10 @@ let assetHistory = loadLS(STORAGE_KEYS.ASSET_HISTORY, []);
 let trendRange = loadLS('mad_trend_range_v1', '3M');
 let privacyMode = loadLS('mad_privacy_v1', false);
 let compactCards = loadLS('mad_compact_v1', false);
+let allocOpen = loadLS('mad_alloc_open_v1', true);
+let holdingSubTab = 'list'; // 'list' | 'trend' | 'trades'
+let summaryExpanded = false;
+let convertingWatchIdx = null;
 let tradeSide = 'BUY';
 
 let fxOverride = null;
@@ -1138,6 +1185,7 @@ const fmtSignedKRW = n => (n > 0 ? '+' : '') + Math.round(n).toLocaleString('ko-
 const fmtSignedPct = n => (n > 0 ? '+' : '') + Number(n).toFixed(2) + '%';
 const pnlCls = n => n > 0 ? 'up' : n < 0 ? 'down' : 'muted';
 const maskAmt = s => privacyMode ? '••••' : s;
+const maskMoneyText = s => privacyMode ? String(s ?? '').replace(/[+-]?[0-9,]+(?:\.[0-9]+)?원/g, '••••원').replace(/[+-]?\$[0-9,]+(?:\.[0-9]+)?/g, '$••••') : String(s ?? '');
 const escJs = s => String(s ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
 const getFx = () => fxOverride !== null ? fxOverride : getBaseFx();
 const getBaseFx = () => Number(liveOverlay?.fx?.usd_krw || marketData?.fx?.usd_krw || 1395);
@@ -1305,10 +1353,10 @@ function renderAll(opts = {}) {
   document.getElementById('hdrCount').textContent = `종목 ${items.length} · 현금 ${sum.totalAssets>0?(sum.totalCashKrw/sum.totalAssets*100).toFixed(0):0}%`;
 
   document.getElementById('sumVal').textContent = maskAmt(fmtKRW(sum.totalAssets));
+  const prevStockVal = sum.stockVal - sum.todayPnl;
+  const todayPct = prevStockVal > 0 ? (sum.todayPnl / prevStockVal) * 100 : 0;
   const todayEl = document.getElementById('sumToday');
   if (todayEl) {
-    const prevStockVal = sum.stockVal - sum.todayPnl;
-    const todayPct = prevStockVal > 0 ? (sum.todayPnl / prevStockVal) * 100 : 0;
     todayEl.className = 'today-pill num ' + pnlCls(sum.todayPnl);
     todayEl.textContent = `오늘 ${maskAmt(fmtSignedKRW(sum.todayPnl))} (${fmtSignedPct(todayPct)})`;
   }
@@ -1323,7 +1371,35 @@ function renderAll(opts = {}) {
   document.getElementById('sumCash').textContent = maskAmt(fmtKRW(sum.totalCashKrw));
   document.getElementById('sumDiv').textContent = maskAmt(fmtKRW(sum.netDiv));
 
-  renderAllocation(items, sum);
+  // 비(非)보유 탭에서는 상단 요약 카드를 1줄 슬림 바로 자동 축소 (가시성 극대화)
+  const showFullSum = activeTab === 'holdings' || summaryExpanded;
+  const slimBar = document.getElementById('sumSlimBar');
+  const fullCard = document.getElementById('sumFullCard');
+  const colBtn = document.getElementById('sumCollapseBtn');
+  if (slimBar && fullCard) {
+    slimBar.classList.toggle('hidden', showFullSum);
+    fullCard.classList.toggle('hidden', !showFullSum);
+    if (colBtn) colBtn.classList.toggle('hidden', activeTab === 'holdings');
+    const slimScopeLbl = { LIQUID: '유동', ALL: '전체', PENSION: '연금' }[viewScope] || '유동';
+    document.getElementById('sumSlimScope').textContent = slimScopeLbl;
+    document.getElementById('sumSlimVal').textContent = maskAmt(fmtKRW(sum.totalAssets));
+    const stSlim = document.getElementById('sumSlimToday');
+    stSlim.className = 'num ' + pnlCls(sum.todayPnl);
+    stSlim.textContent = `오늘 ${maskAmt(fmtSignedKRW(sum.todayPnl))}`;
+    const srSlim = document.getElementById('sumSlimRet');
+    srSlim.className = pnlCls(sum.stockRet);
+    srSlim.textContent = fmtSignedPct(sum.stockRet);
+  }
+
+  // 비중 차트 접기/펼치기 상태 반영
+  const abWrap = document.getElementById('allocBodyWrap');
+  const acWrap = document.getElementById('allocControlsWrap');
+  const atBtn = document.getElementById('allocToggleBtn');
+  if (abWrap) abWrap.classList.toggle('hidden', !allocOpen);
+  if (acWrap) acWrap.classList.toggle('hidden', !allocOpen);
+  if (atBtn) atBtn.textContent = allocOpen ? '📊 비중 차트 ▴' : '📊 비중 차트 ▾';
+
+  if (allocOpen) renderAllocation(items, sum);
   ['holdings', 'market', 'dividend', 'watch', 'sma200', 'ai'].forEach(t => document.getElementById('tab-' + t)?.classList.toggle('active', t === activeTab));
 
   const body = document.getElementById('tabBody');
@@ -1535,9 +1611,23 @@ function renderHoldingsTab(items, sum, pensionSum) {
     </div>
   ` : '';
 
-  return cashCard + subbar + (filtered.length === 0
+  const subSectorBar = `
+    <div class="subtabs">
+      <button class="${holdingSubTab==='list'?'active':''}" onclick="setHoldingSubTab('list')">📋 종목 (${items.length})</button>
+      <button class="${holdingSubTab==='trend'?'active':''}" onclick="setHoldingSubTab('trend')">📈 자산추이</button>
+      <button class="${holdingSubTab==='trades'?'active':''}" onclick="setHoldingSubTab('trades')">🧾 거래내역${trades.length ? ` (${trades.length})` : ''}</button>
+    </div>`;
+
+  if (holdingSubTab === 'trend') {
+    return subSectorBar + renderAssetTrendCard();
+  }
+  if (holdingSubTab === 'trades') {
+    return subSectorBar + renderTradeHistoryCard(true);
+  }
+
+  return subSectorBar + cashCard + subbar + (filtered.length === 0
     ? `<div class="card muted" style="text-align:center; padding:22px;">해당 조건의 보유종목이 없습니다. 상단 <b>+ 추가</b>로 입력해 보세요.</div>`
-    : filtered.map(x => compactCards ? renderHoldingCompactCard(x, sum) : renderHoldingCard(x, sum)).join('')) + hiddenPensionBanner + renderAssetTrendCard() + renderTradeHistoryCard();
+    : filtered.map(x => compactCards ? renderHoldingCompactCard(x, sum) : renderHoldingCard(x, sum)).join('')) + hiddenPensionBanner;
 }
 
 // 간단 보기 카드 (10~20+ 종목을 한 화면에 빠르게 훑기용)
@@ -2040,7 +2130,27 @@ function renderMarketTab(items, watchItems, sum) {
   const recTitle = hasAiRecs ? '시장·내 자산 종합 추천 (AI)' : '현재 시장 국면 맞춤 ETF 후보';
   const recBadge = hasAiRecs ? `${latestAi.model} · ${latestAi.time}` : '성장·코어·방어 균형 정량 추천';
 
+  // 시장 지표 -> 내 자산 민감도 계산 (환율 ±50원, 나스닥 ±1% 영향)
+  const fxNow = getFx();
+  const usdPct = sum.totalAssets > 0 ? (sum.totalUsdExposureKrw / sum.totalAssets) * 100 : 0;
+  const fx50Krw = fxNow > 0 ? (sum.totalUsdExposureKrw / fxNow) * 50 : 0;
+  const nq1Krw = sum.totalAssets * (sum.nasdaqEffPct / 100) * 0.01;
+  const sensitivityCard = sum.totalAssets > 0 ? `
+    <section class="card" style="padding:11px 13px; border-color:rgba(167,139,250,0.38);">
+      <div class="flex-between" style="margin-bottom:5px;">
+        <span style="font-size:12px; font-weight:800; color:var(--purple);">🧭 시장 변동 → 내 자산 민감도</span>
+        <span class="badge num">달러 ${usdPct.toFixed(0)}% · 나스닥 ${sum.nasdaqEffPct.toFixed(0)}%</span>
+      </div>
+      <div class="grid-2 num" style="font-size:11.5px;">
+        <div class="subbox" style="padding:7px 9px;"><span class="muted">환율 ±50원 시</span><div style="font-weight:800; margin-top:2px;">±${maskAmt(fmtKRW(fx50Krw))}</div></div>
+        <div class="subbox" style="padding:7px 9px;"><span class="muted">나스닥 ±1% 시</span><div style="font-weight:800; margin-top:2px;">±${maskAmt(fmtKRW(nq1Krw))}</div></div>
+      </div>
+    </section>` : '';
+
   return `
+    <!-- 0. 시장 지표 -> 내 자산 민감도 1줄 연결 -->
+    ${sensitivityCard}
+
     <!-- 1. 시장 심리 (공포·탐욕 지수 & VIX) + 국면 한줄 요약 -->
     <section class="card">
       <div class="flex-between" style="margin-bottom:8px;">
@@ -2346,7 +2456,7 @@ function renderWatchAiBody(wIdx) {
     ${techHtml}
     <div class="subbox flex-between" style="margin-bottom:10px; padding:11px 13px; border-color:rgba(167,139,250,0.45);">
       <div>
-        <div class="muted" style="font-size:11px;">종합 추천도 · ${escapeHtml(rep.model || '')}</div>
+        <div class="muted" style="font-size:11px;">종합 추천도 · ${escapeHtml(rep.model || '')}${rep.grounded ? ' · <span class="green">🔎 실시간 검색 반영</span>' : ''}</div>
         <div class="flex-wrap" style="gap:7px; margin-top:2px;">
           <span class="num" style="font-size:26px; font-weight:900; color:${scCol};">${sc.toFixed(1)}</span>
           <span class="muted" style="font-size:12px;">/ 10점</span>
@@ -2389,7 +2499,7 @@ function renderWatchAiBody(wIdx) {
     ` : ''}
 
     <div class="muted" style="font-size:10px; line-height:1.45;">
-      ※ <b>데이터 출처 안내</b>: 시장흐름·자금흐름(MFI)·주가/거래량은 수집된 실측 데이터이며, 펀더멘털·전망·관심도는 Gemini 4 Hydrogen(무료 티어) 학습 지식 기반 정성 분석입니다(실시간 뉴스 검색 미포함). 투자 판단은 본인 책임입니다.
+      ※ <b>데이터 출처 안내</b>: 시장흐름·자금흐름(MFI)·주가/거래량은 수집된 실측 데이터이며, 펀더멘털·전망·관심도는 ${rep.grounded ? 'Gemini 4 Hydrogen + 실시간 Google 뉴스 검색 기반 분석입니다.' : 'Gemini 4 Hydrogen 학습 지식 기반 정성 분석입니다 (⚙️ 설정에서 Tier 1 실시간 뉴스 검색 ON 가능).'} 투자 판단은 본인 책임입니다.
     </div>
   `;
 }
@@ -2479,62 +2589,69 @@ async function runWatchStockAi(wIdx) {
 
   try {
     const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-4-hydrogen:generateContent?key=${encodeURIComponent(config.geminiKey.trim())}`;
-    const res = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: prompt }] }],
-        generationConfig: {
-          temperature: 0.3,
-          responseMimeType: 'application/json',
-          responseSchema: {
-            type: 'OBJECT',
-            properties: {
-              total_10: { type: 'NUMBER' },
-              verdict: { type: 'STRING' },
-              summary: { type: 'STRING' },
-              market_flow_score: { type: 'NUMBER' }, market_flow_comment: { type: 'STRING' },
-              fundamentals_score: { type: 'NUMBER' }, fundamentals_comment: { type: 'STRING' },
-              business_outlook_score: { type: 'NUMBER' }, business_outlook_comment: { type: 'STRING' },
-              money_flow_score: { type: 'NUMBER' }, money_flow_comment: { type: 'STRING' },
-              price_volume_score: { type: 'NUMBER' }, price_volume_comment: { type: 'STRING' },
-              public_interest_score: { type: 'NUMBER' }, public_interest_comment: { type: 'STRING' },
-              future_outlook_score: { type: 'NUMBER' }, future_outlook_comment: { type: 'STRING' },
-              pros: { type: 'ARRAY', items: { type: 'STRING' } },
-              risks: { type: 'ARRAY', items: { type: 'STRING' } }
-            },
-            required: [
-              'total_10','verdict','summary',
-              'market_flow_score','market_flow_comment',
-              'fundamentals_score','fundamentals_comment',
-              'business_outlook_score','business_outlook_comment',
-              'money_flow_score','money_flow_comment',
-              'price_volume_score','price_volume_comment',
-              'public_interest_score','public_interest_comment',
-              'future_outlook_score','future_outlook_comment',
-              'pros','risks'
-            ]
-          }
+    const baseBody = {
+      contents: [{ parts: [{ text: prompt }] }],
+      generationConfig: {
+        temperature: 0.3,
+        responseMimeType: 'application/json',
+        responseSchema: {
+          type: 'OBJECT',
+          properties: {
+            total_10: { type: 'NUMBER' },
+            verdict: { type: 'STRING' },
+            summary: { type: 'STRING' },
+            market_flow_score: { type: 'NUMBER' }, market_flow_comment: { type: 'STRING' },
+            fundamentals_score: { type: 'NUMBER' }, fundamentals_comment: { type: 'STRING' },
+            business_outlook_score: { type: 'NUMBER' }, business_outlook_comment: { type: 'STRING' },
+            money_flow_score: { type: 'NUMBER' }, money_flow_comment: { type: 'STRING' },
+            price_volume_score: { type: 'NUMBER' }, price_volume_comment: { type: 'STRING' },
+            public_interest_score: { type: 'NUMBER' }, public_interest_comment: { type: 'STRING' },
+            future_outlook_score: { type: 'NUMBER' }, future_outlook_comment: { type: 'STRING' },
+            pros: { type: 'ARRAY', items: { type: 'STRING' } },
+            risks: { type: 'ARRAY', items: { type: 'STRING' } }
+          },
+          required: [
+            'total_10','verdict','summary',
+            'market_flow_score','market_flow_comment',
+            'fundamentals_score','fundamentals_comment',
+            'business_outlook_score','business_outlook_comment',
+            'money_flow_score','money_flow_comment',
+            'price_volume_score','price_volume_comment',
+            'public_interest_score','public_interest_comment',
+            'future_outlook_score','future_outlook_comment',
+            'pros','risks'
+          ]
         }
-      })
+      }
+    };
+    let usedSearch = Boolean(config.useSearchGrounding);
+    let res = await fetch(url, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(usedSearch ? { ...baseBody, tools: [{ google_search: {} }] } : baseBody)
     });
-    const j = await res.json();
+    let j = await res.json();
+    if (!res.ok && usedSearch) {
+      usedSearch = false;
+      showToast('실시간 검색 미지원(Free tier 등) → 기본 Hydrogen 분석으로 자동 전환');
+      res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(baseBody) });
+      j = await res.json();
+    }
     if (!res.ok) throw new Error(j?.error?.message || `HTTP ${res.status}`);
     const txtPart = (j.candidates?.[0]?.content?.parts || []).find(pt => pt.text && !pt.thought) || j.candidates?.[0]?.content?.parts?.[0];
     const p = JSON.parse(txtPart.text);
     const clamp10 = v => Number.isFinite(Number(v)) ? Math.max(0, Math.min(10, Number(v))) : 5.0;
     const rep = {
-      model: 'Gemini 4 Hydrogen', time: timeStr,
+      model: 'Gemini 4 Hydrogen', time: timeStr, grounded: usedSearch,
       total_10: clamp10(p.total_10),
       verdict: p.verdict || '관망',
       summary: p.summary || '',
       pillars: [
         { title: '1. 🌍 현재 시장 흐름', basis: '실측+AI', score_10: clamp10(p.market_flow_score), comment: p.market_flow_comment },
-        { title: '2. 📊 기업·자산 펀더멘털', basis: 'AI 분석', score_10: clamp10(p.fundamentals_score), comment: p.fundamentals_comment },
-        { title: '3. 🔭 기업·산업 전망', basis: 'AI 분석', score_10: clamp10(p.business_outlook_score), comment: p.business_outlook_comment },
+        { title: '2. 📊 기업·자산 펀더멘털', basis: usedSearch ? '🔎검색+AI' : 'AI 분석', score_10: clamp10(p.fundamentals_score), comment: p.fundamentals_comment },
+        { title: '3. 🔭 기업·산업 전망', basis: usedSearch ? '🔎검색+AI' : 'AI 분석', score_10: clamp10(p.business_outlook_score), comment: p.business_outlook_comment },
         { title: '4. 💸 자금 흐름', basis: '실측 MFI', score_10: clamp10(p.money_flow_score), comment: p.money_flow_comment },
         { title: '5. 📈 주가 흐름 및 거래량', basis: '실측', score_10: clamp10(p.price_volume_score), comment: p.price_volume_comment },
-        { title: '6. 🔥 사람들의 관심', basis: 'AI 분석', score_10: clamp10(p.public_interest_score), comment: p.public_interest_comment },
+        { title: '6. 🔥 사람들의 관심', basis: usedSearch ? '🔎검색+AI' : 'AI 분석', score_10: clamp10(p.public_interest_score), comment: p.public_interest_comment },
         { title: '7. 🚀 향후 전망 & 진입 전략', basis: '종합', score_10: clamp10(p.future_outlook_score), comment: p.future_outlook_comment }
       ],
       pros: Array.isArray(p.pros) ? p.pros.slice(0, 3) : [],
@@ -2841,7 +2958,7 @@ function renderAiTab(items, watchItems, sum) {
               <span class="num" style="font-weight:900; font-size:14px; color:${scoreColor(p.score)};">${p.score}점</span>
             </div>
             <div class="score-track"><div class="score-fill" style="width:${p.score}%; background:${scoreColor(p.score)};"></div></div>
-            <p class="muted" style="font-size:12px; line-height:1.55;">${escapeHtml(p.comment)}</p>
+            <p class="muted" style="font-size:12px; line-height:1.55;">${escapeHtml(maskMoneyText(p.comment))}</p>
           </div>
         `).join('')}
       </div>
@@ -2850,7 +2967,7 @@ function renderAiTab(items, watchItems, sum) {
         <div class="subbox" style="margin-top:8px; border-color:rgba(52,211,153,0.4);">
           <div style="font-size:12px; font-weight:800; color:var(--green); margin-bottom:4px;">📌 Hydrogen 핵심 실행 제안</div>
           <ul style="padding-left:16px; font-size:12px; color:#cbd5e1; display:flex; flex-direction:column; gap:3px;">
-            ${displayReport.actions.map(a => `<li>${escapeHtml(a)}</li>`).join('')}
+            ${displayReport.actions.map(a => `<li>${escapeHtml(maskMoneyText(a))}</li>`).join('')}
           </ul>
         </div>
       ` : ''}
@@ -2961,54 +3078,60 @@ async function runHydrogenAnalysis() {
   try {
     const model = 'gemini-4-hydrogen';
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(config.geminiKey.trim())}`;
-    const res = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: prompt }] }],
-        generationConfig: {
-          temperature: 0.3,
-          responseMimeType: 'application/json',
-          responseSchema: {
-            type: 'OBJECT',
-            properties: {
-              total: { type: 'INTEGER' },
-              grade: { type: 'STRING' },
-              macro_summary: { type: 'STRING' },
-              allocation_score: { type: 'INTEGER' }, allocation_comment: { type: 'STRING' },
-              growth_score: { type: 'INTEGER' }, growth_comment: { type: 'STRING' },
-              fx_score: { type: 'INTEGER' }, fx_comment: { type: 'STRING' },
-              stability_score: { type: 'INTEGER' }, stability_comment: { type: 'STRING' },
-              actions: { type: 'ARRAY', items: { type: 'STRING' } },
-              recommendations: {
-                type: 'ARRAY',
-                items: {
-                  type: 'OBJECT',
-                  properties: {
-                    ticker: { type: 'STRING' },
-                    name: { type: 'STRING' },
-                    market: { type: 'STRING' },
-                    score_10: { type: 'NUMBER' },
-                    account_fit: { type: 'STRING' },
-                    role: { type: 'STRING' },
-                    reason: { type: 'STRING' },
-                    risk: { type: 'STRING' }
-                  },
-                  required: ['ticker', 'name', 'market', 'score_10', 'account_fit', 'role', 'reason', 'risk']
-                }
+    const baseBody = {
+      contents: [{ parts: [{ text: prompt }] }],
+      generationConfig: {
+        temperature: 0.3,
+        responseMimeType: 'application/json',
+        responseSchema: {
+          type: 'OBJECT',
+          properties: {
+            total: { type: 'INTEGER' },
+            grade: { type: 'STRING' },
+            macro_summary: { type: 'STRING' },
+            allocation_score: { type: 'INTEGER' }, allocation_comment: { type: 'STRING' },
+            growth_score: { type: 'INTEGER' }, growth_comment: { type: 'STRING' },
+            fx_score: { type: 'INTEGER' }, fx_comment: { type: 'STRING' },
+            stability_score: { type: 'INTEGER' }, stability_comment: { type: 'STRING' },
+            actions: { type: 'ARRAY', items: { type: 'STRING' } },
+            recommendations: {
+              type: 'ARRAY',
+              items: {
+                type: 'OBJECT',
+                properties: {
+                  ticker: { type: 'STRING' },
+                  name: { type: 'STRING' },
+                  market: { type: 'STRING' },
+                  score_10: { type: 'NUMBER' },
+                  account_fit: { type: 'STRING' },
+                  role: { type: 'STRING' },
+                  reason: { type: 'STRING' },
+                  risk: { type: 'STRING' }
+                },
+                required: ['ticker', 'name', 'market', 'score_10', 'account_fit', 'role', 'reason', 'risk']
               }
-            },
-            required: ['total','grade','macro_summary','allocation_score','allocation_comment','growth_score','growth_comment','fx_score','fx_comment','stability_score','stability_comment','actions','recommendations']
-          }
+            }
+          },
+          required: ['total','grade','macro_summary','allocation_score','allocation_comment','growth_score','growth_comment','fx_score','fx_comment','stability_score','stability_comment','actions','recommendations']
         }
-      })
+      }
+    };
+    let usedSearch = Boolean(config.useSearchGrounding);
+    let res = await fetch(url, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(usedSearch ? { ...baseBody, tools: [{ google_search: {} }] } : baseBody)
     });
-    const j = await res.json();
+    let j = await res.json();
+    if (!res.ok && usedSearch) {
+      usedSearch = false;
+      res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(baseBody) });
+      j = await res.json();
+    }
     if (!res.ok) throw new Error(j?.error?.message || `HTTP ${res.status}`);
     const txtPart = (j.candidates?.[0]?.content?.parts || []).find(pt => pt.text && !pt.thought) || j.candidates?.[0]?.content?.parts?.[0];
     const parsed = JSON.parse(txtPart.text);
     const rep = {
-      model: 'Gemini 4 Hydrogen', time: timeStr,
+      model: usedSearch ? 'Gemini 4 Hydrogen · 🔎검색' : 'Gemini 4 Hydrogen', time: timeStr, grounded: usedSearch,
       total: parsed.total, grade: parsed.grade,
       macro_summary: parsed.macro_summary || '',
       pillars: [
@@ -3160,6 +3283,7 @@ function switchModalKind(kind) {
 function onMarketChange() { document.getElementById('avgLbl').textContent = document.getElementById('fMarket').value === 'US' ? '평균 매수가 ($)' : '평균 매수가 (원)'; }
 
 function openItemModal(kind) {
+  convertingWatchIdx = null;
   document.getElementById('itemModalTitle').textContent = kind === 'watch' ? '⭐ 관심종목 추가' : '➕ 종목 추가';
   ensureMasterList(); updateCatBadge();
   document.getElementById('fIdx').value = -1;
@@ -3172,6 +3296,7 @@ function openItemModal(kind) {
 }
 
 function openEditModal(kind, idx) {
+  convertingWatchIdx = null;
   const item = kind === 'holding' ? holdings[idx] : watchlist[idx];
   const q = lookupQuote(item.ticker);
   document.getElementById('itemModalTitle').textContent = `✎ ${item.name} 수정`;
@@ -3204,6 +3329,7 @@ function openEditModal(kind, idx) {
 function convertWatchToHolding(wIdx) {
   const w = watchlist[wIdx], q = lookupQuote(w.ticker);
   openItemModal('holding');
+  convertingWatchIdx = wIdx;
   document.getElementById('itemModalTitle').textContent = `🛒 ${w.name} → 보유 전환`;
   document.getElementById('fMarket').value = w.market;
   document.getElementById('fTicker').value = w.ticker;
@@ -3255,7 +3381,16 @@ function saveItem(e) {
     }
     if (idx >= 0) holdings[idx] = obj; else holdings.push(obj);
     saveLS(STORAGE_KEYS.HOLDINGS, holdings);
+    if (convertingWatchIdx !== null && watchlist[convertingWatchIdx]) {
+      const cw = watchlist[convertingWatchIdx];
+      convertingWatchIdx = null;
+      if (confirm(`"${cw.name}"을(를) 보유 종목에 추가했습니다!\n관심종목 목록에서는 제거할까요?`)) {
+        watchlist.splice(watchlist.indexOf(cw), 1);
+        saveLS(STORAGE_KEYS.WATCH, watchlist);
+      }
+    }
     activeTab = 'holdings';
+    holdingSubTab = 'list';
   } else {
     const obj = { market, ticker, name, manualPrice: price, useManualPrice, manualDiv: divVal, divMonths, targetBuy: target, memo: document.getElementById('fMemo').value.trim() };
     if (idx >= 0) watchlist[idx] = obj; else watchlist.push(obj);
@@ -3618,15 +3753,16 @@ function undoLastTrade() {
   showToast(`↩️ 되돌렸습니다: ${label}`);
 }
 
-function renderTradeHistoryCard() {
+function renderTradeHistoryCard(standalone = false) {
   if (!trades.length) {
-    return `<div class="card muted" style="font-size:12px; padding:11px 13px;">🧾 <b>거래내역</b> — 종목 카드의 <b class="up">매수</b> / <b class="down">매도</b> 버튼으로 입력하면 수량·평단이 자동 계산되고 여기에 기록됩니다.</div>`;
+    return `<div class="card muted" style="font-size:12px; padding:18px 14px; text-align:center;">🧾 <b>거래내역이 아직 없습니다</b><br/><span style="font-size:11px;">보유 종목 카드의 <b class="up">매수</b> / <b class="down">매도</b> 버튼으로 입력하면 수량·평단이 자동 계산되고 여기에 기록됩니다.</span></div>`;
   }
   const year = todayKst().slice(0, 4);
   const realizedYear = trades
     .filter(t => t.side === 'SELL' && String(t.date).startsWith(year))
     .reduce((s, t) => s + Number(t.realized || 0) * (t.market === 'US' ? Number(t.fx || getBaseFx()) : 1), 0);
-  const rows = trades.slice(0, 15).map((t, i) => `
+  const limit = standalone ? 30 : 15;
+  const rows = trades.slice(0, limit).map((t, i) => `
     <div class="trade-row num">
       <div style="min-width:0;">
         <div><span class="badge ${t.side === 'BUY' ? 'badge-red' : 'badge-blue'}">${t.side === 'BUY' ? '매수' : '매도'}</span> <b>${escapeHtml(t.market === 'US' ? t.ticker : t.name)}</b> <span class="muted" style="font-size:11px;">${escapeHtml(ACCOUNT_META[t.account]?.label || '')}</span>${t.cashKey ? ' <span class="badge" style="font-size:10px;">예수금연동</span>' : ''}</div>
@@ -3637,6 +3773,17 @@ function renderTradeHistoryCard() {
         ${i === 0 && t.before ? `<button class="btn btn-sm" style="margin-top:3px;" onclick="undoLastTrade()">↩️ 되돌리기</button>` : ''}
       </div>
     </div>`).join('');
+  if (standalone) {
+    return `
+      <section class="card" style="padding:12px 13px;">
+        <div class="flex-between" style="padding-bottom:8px; border-bottom:1px solid var(--border);">
+          <span style="font-weight:800; font-size:14px;">🧾 거래내역 (${trades.length})</span>
+          <span class="num" style="font-size:12px;">올해 실현손익 <b class="${pnlCls(realizedYear)}">${maskAmt(fmtSignedKRW(realizedYear))}</b></span>
+        </div>
+        <div style="margin-top:4px;">${rows}</div>
+        <div class="muted" style="font-size:11px; margin-top:6px;">실현손익은 수수료·세금 제외 · 미국주식은 매도 당시 환율로 원화 환산${trades.length > limit ? ` · 최근 ${limit}건 표시(전체는 백업에 포함)` : ''}</div>
+      </section>`;
+  }
   return `
     <details class="card" style="padding:11px 13px;" ${tradesOpen ? 'open' : ''} ontoggle="tradesOpen = this.open">
       <summary class="flex-between" style="cursor:pointer;">
@@ -3644,7 +3791,7 @@ function renderTradeHistoryCard() {
         <span class="num" style="font-size:12px;">올해 실현손익 <b class="${pnlCls(realizedYear)}">${maskAmt(fmtSignedKRW(realizedYear))}</b></span>
       </summary>
       <div style="margin-top:6px;">${rows}</div>
-      <div class="muted" style="font-size:11px; margin-top:6px;">실현손익은 수수료·세금 제외 · 미국주식은 매도 당시 환율로 원화 환산${trades.length > 15 ? ' · 최근 15건 표시(전체는 백업에 포함)' : ''}</div>
+      <div class="muted" style="font-size:11px; margin-top:6px;">실현손익은 수수료·세금 제외 · 미국주식은 매도 당시 환율로 원화 환산${trades.length > limit ? ` · 최근 ${limit}건 표시(전체는 백업에 포함)` : ''}</div>
     </details>`;
 }
 
@@ -3661,6 +3808,7 @@ function updateCfgButton() {
 }
 function openSettingsModal() {
   document.getElementById('cfgGeminiKey').value = config.geminiKey || '';
+  document.getElementById('cfgSearchGrounding').checked = Boolean(config.useSearchGrounding);
   document.getElementById('cfgGhOwner').value = config.ghOwner || '';
   document.getElementById('cfgGhRepo').value = config.ghRepo || '';
   document.getElementById('cfgGhPat').value = config.ghPat || '';
@@ -3673,6 +3821,7 @@ function saveSettings() {
   config = {
     geminiKey: document.getElementById('cfgGeminiKey').value.trim(),
     geminiModel: 'gemini-4-hydrogen',
+    useSearchGrounding: Boolean(document.getElementById('cfgSearchGrounding')?.checked),
     ghOwner: document.getElementById('cfgGhOwner').value.trim(),
     ghRepo: document.getElementById('cfgGhRepo').value.trim(),
     ghPat: document.getElementById('cfgGhPat').value.trim(),
@@ -3807,7 +3956,15 @@ function setViewScope(sc) {
   saveLS('mad_scope_v2', sc);
   renderAll();
 }
-function setTab(t) { activeTab = t; renderAll(); }
+function setTab(t) {
+  activeTab = t;
+  summaryExpanded = false;
+  renderAll();
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+function setHoldingSubTab(st) { holdingSubTab = st; renderAll(); }
+function toggleSummaryExpand() { summaryExpanded = !summaryExpanded; renderAll(); }
+function toggleAllocChart() { allocOpen = !allocOpen; saveLS('mad_alloc_open_v1', allocOpen); renderAll(); }
 function setMarketFilter(m) { marketFilter = m; renderAll(); }
 function setHoldingSort(s) { holdingSort = s; renderAll(); }
 function setChartType(c) { chartType = c; renderAll(); }
