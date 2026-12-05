@@ -289,14 +289,25 @@
 
     /* 시장 지표 & AI 추천 카드 */
     .fg-track {
-      position: relative; height: 12px; border-radius: 999px;
-      background: linear-gradient(90deg, #ef4444 0%, #f97316 25%, #eab308 50%, #22c55e 75%, #10b981 100%);
-      border: 1px solid var(--border); margin: 8px 0 6px;
+      position: relative; height: 14px; border-radius: 999px;
+      display: flex; gap: 2px; padding: 2px;
+      background: #0b1220; border: 1px solid var(--border); margin: 8px 0 6px;
     }
+    .fg-seg { height: 100%; border-radius: 3px; opacity: 0.36; transition: opacity 0.2s; }
+    .fg-seg:first-child { border-radius: 999px 3px 3px 999px; }
+    .fg-seg:last-of-type { border-radius: 3px 999px 999px 3px; }
+    .fg-seg.active { opacity: 1; box-shadow: 0 0 8px currentColor; }
     .fg-pin {
-      position: absolute; top: -4px; width: 6px; height: 18px; border-radius: 4px;
-      background: #fff; transform: translateX(-50%); box-shadow: 0 0 8px rgba(255,255,255,0.9);
+      position: absolute; top: -3px; width: 6px; height: 18px; border-radius: 4px;
+      background: #fff; transform: translateX(-50%); box-shadow: 0 0 8px rgba(255,255,255,0.95);
+      pointer-events: none;
     }
+    .fg-stages {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px;
+      text-align: center; font-size: 10px; margin-bottom: 5px;
+    }
+    .fg-stages span { color: var(--muted); opacity: 0.65; line-height: 1.25; }
+    .fg-stages span.active { opacity: 1; font-weight: 800; }
     .macro-tile {
       background: var(--card2); border: 1px solid var(--border); border-radius: 12px;
       padding: 10px 11px; min-width: 0; transition: border-color 0.15s;
@@ -1845,7 +1856,11 @@ function openMacroGuide(key) {
   const r = m.rates || {};
   let nowLine = '';
   if (key === 'fear_greed' && m.fear_greed) nowLine = `현재 ${m.fear_greed.score}점 (${fgMeta(m.fear_greed.score).lbl}) · 1주전 ${m.fear_greed.prev_1w}점`;
-  else if (key === 'vix' && m.vix) nowLine = `현재 ${m.vix.value} (${vixMeta(m.vix.value).lbl}) · 전일 ${fmtSignedPct(m.vix.day_pct)}`;
+  else if (key === 'vix' && m.vix) {
+    const vd = Number(m.vix.value) - Number(m.vix.prev ?? m.vix.value);
+    const vdStr = `${vd > 0 ? '+' : ''}${vd.toFixed(2)}p`;
+    nowLine = `현재 ${m.vix.value.toFixed(2)} (${vixMeta(m.vix.value).lbl}) · 전일 대비 ${vdStr}`;
+  }
   else if (key === 'us_rate') nowLine = `연준 기준 ${r.us_fed_low && r.us_fed_high ? `${r.us_fed_low.value.toFixed(2)}~${r.us_fed_high.value.toFixed(2)}%` : '-'} · 10년물 ${r.us10y ? r.us10y.value.toFixed(2)+'%' : '-'} · 2년물 ${r.us2y ? r.us2y.value.toFixed(2)+'%' : '-'}`;
   else if (key === 'kr_rate') nowLine = `한은 기준 ${r.kr_base ? r.kr_base.value.toFixed(2)+'%' : '-'} · 한미금리차 ${r.kr_us_spread !== undefined ? (r.kr_us_spread>=0?'+':'')+r.kr_us_spread.toFixed(2)+'%p' : '-'}`;
   else if (key === 'usdkrw') nowLine = `현재 ${getFx().toLocaleString('ko-KR', { maximumFractionDigits:1 })}원`;
@@ -1871,11 +1886,11 @@ function openMacroGuide(key) {
 
 function fgMeta(score) {
   const s = Number(score || 50);
-  if (s < 25) return { lbl: '극단적 공포', cls: 'badge-red', col: '#ef4444' };
-  if (s < 45) return { lbl: '공포', cls: 'badge-red', col: '#f97316' };
-  if (s <= 55) return { lbl: '중립', cls: 'badge', col: '#eab308' };
-  if (s <= 75) return { lbl: '탐욕', cls: 'badge-green', col: '#22c55e' };
-  return { lbl: '극단적 탐욕', cls: 'badge-green', col: '#10b981' };
+  if (s < 25) return { idx: 0, lbl: '극단적 공포', cls: 'badge-red', col: '#ef4444' };
+  if (s < 45) return { idx: 1, lbl: '공포', cls: 'badge-red', col: '#f97316' };
+  if (s <= 55) return { idx: 2, lbl: '중립', cls: 'badge', col: '#eab308' };
+  if (s <= 75) return { idx: 3, lbl: '탐욕', cls: 'badge-green', col: '#22c55e' };
+  return { idx: 4, lbl: '극단적 탐욕', cls: 'badge-green', col: '#10b981' };
 }
 
 function vixMeta(v) {
@@ -2158,7 +2173,15 @@ function renderMarketTab(items, watchItems, sum) {
         <span class="muted" style="font-size:11px;">각 지표 터치 시 해설 ⓘ</span>
       </div>
 
-      ${fg ? `
+      ${fg ? (() => {
+        const fgStages = [
+          { lbl: '극단공포', rng: '0~24', w: 25, col: '#ef4444' },
+          { lbl: '공포', rng: '25~44', w: 20, col: '#f97316' },
+          { lbl: '중립', rng: '45~55', w: 10, col: '#eab308' },
+          { lbl: '탐욕', rng: '56~75', w: 20, col: '#22c55e' },
+          { lbl: '극단탐욕', rng: '76~100', w: 25, col: '#10b981' }
+        ];
+        return `
         <div class="subbox" style="margin-bottom:8px; cursor:pointer;" onclick="openMacroGuide('fear_greed')">
           <div class="flex-between">
             <span style="font-size:12px; font-weight:700;">😱 공포 · 탐욕 지수 <span class="muted" style="font-weight:400; font-size:10px;">(${escapeHtml(fg.source || 'CNN')}) ⓘ</span></span>
@@ -2167,20 +2190,28 @@ function renderMarketTab(items, watchItems, sum) {
               <span class="badge ${fgInfo.cls}">${fgInfo.lbl}</span>
             </div>
           </div>
-          <div class="fg-track"><div class="fg-pin" style="left:${Math.max(2, Math.min(98, fg.score))}%;"></div></div>
-          <div class="flex-between muted num" style="font-size:10px;">
-            <span>0 극단공포</span>
-            <span>전일 ${fg.prev_close} · 1주전 ${fg.prev_1w} · 1달전 ${fg.prev_1m}</span>
-            <span>100 탐욕</span>
+          <div class="fg-track">
+            ${fgStages.map((st, idx) => `<div class="fg-seg ${fgInfo.idx === idx ? 'active' : ''}" style="flex:${st.w}; background:${st.col}; color:${st.col};"></div>`).join('')}
+            <div class="fg-pin" style="left:${Math.max(2, Math.min(98, fg.score))}%;"></div>
           </div>
-        </div>
-      ` : ''}
+          <div class="fg-stages num">
+            ${fgStages.map((st, idx) => `<span class="${fgInfo.idx === idx ? 'active' : ''}" style="${fgInfo.idx === idx ? `color:${st.col};` : ''}">${st.lbl}<br/><small style="font-size:9px; opacity:0.75;">${st.rng}</small></span>`).join('')}
+          </div>
+          <div class="muted num" style="font-size:10px; text-align:center; padding-top:4px; border-top:1px solid var(--border);">
+            전일 <b>${fg.prev_close}</b> · 1주전 <b>${fg.prev_1w}</b> · 1달전 <b>${fg.prev_1m}</b>
+          </div>
+        </div>`;
+      })() : ''}
 
       <div class="grid-2" style="margin-bottom:8px;">
         <div class="macro-tile tap num" onclick="openMacroGuide('vix')">
           <div class="mt-lbl"><span>⚡ VIX 공포지수 ⓘ</span>${vixInfo ? `<span class="badge ${vixInfo.cls}">${vixInfo.lbl}</span>` : ''}</div>
           <div class="mt-val">${vix ? vix.value.toFixed(2) : '-'}</div>
-          <div class="mt-sub">${vix ? `<b class="${pnlCls(-vix.day_pct)}">전일 ${fmtSignedPct(vix.day_pct)}</b> · 20↑ 경계` : '-'}</div>
+          <div class="mt-sub">${vix ? (() => {
+            const vd = Number(vix.value) - Number(vix.prev ?? vix.value);
+            const vdStr = `${vd > 0 ? '+' : ''}${vd.toFixed(2)}p`;
+            return `전일 대비 <b class="${pnlCls(vd)}">${vdStr}</b> · 20↑ 경계`;
+          })() : '-'}</div>
         </div>
         <div class="macro-tile tap num" onclick="setTab('sma200')">
           <div class="mt-lbl"><span>🎯 QQQ 200일선</span><span class="muted" style="font-size:10px;">상세 ↗</span></div>
