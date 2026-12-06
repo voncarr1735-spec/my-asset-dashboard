@@ -2609,6 +2609,8 @@ function renderWatchAiBody(wIdx) {
       </div>
     ` : ''}
 
+    ${rep.usage?.total ? `<div class="muted num" style="font-size:10.5px; margin-bottom:6px;">${fmtTokenUsage(rep.usage)}</div>` : ''}
+
     <div class="muted" style="font-size:10px; line-height:1.45;">
       ※ <b>데이터 출처 안내</b>: 시장흐름·자금흐름(MFI)·주가/거래량은 수집된 실측 데이터이며, 펀더멘털·전망·관심도는 ${rep.grounded ? 'Gemini 4 Hydrogen + 실시간 Google 뉴스 검색 기반 분석입니다.' : 'Gemini 4 Hydrogen 학습 지식 기반 정성 분석입니다 (⚙️ 설정에서 Tier 1 실시간 뉴스 검색 ON 가능).'} 투자 판단은 본인 책임입니다.
     </div>
@@ -2642,6 +2644,22 @@ function computeWatchFallbackAi(w, q) {
     pros: ['실측 수급·거래량·기술적 추세 확인 완료'],
     risks: ['무료 Gemini API 키 미연동으로 정성 펀더멘털·전망은 기본값 표시']
   };
+}
+
+function extractTokenUsage(j) {
+  const u = j?.usageMetadata;
+  if (!u) return null;
+  return {
+    input: Number(u.promptTokenCount || 0),
+    thought: Number(u.thoughtsTokenCount || 0),
+    output: Number(u.candidatesTokenCount || 0),
+    total: Number(u.totalTokenCount || 0)
+  };
+}
+function fmtTokenUsage(u) {
+  if (!u || !u.total) return '';
+  const n = v => Number(v || 0).toLocaleString('ko-KR');
+  return `⚡ 사용 토큰: 총 ${n(u.total)} (입력 ${n(u.input)} · 추론 ${n(u.thought)} · 출력 ${n(u.output)})`;
 }
 
 async function runWatchStockAi(wIdx) {
@@ -2704,6 +2722,7 @@ async function runWatchStockAi(wIdx) {
       contents: [{ parts: [{ text: prompt }] }],
       generationConfig: {
         temperature: 0.3,
+        thinkingConfig: { thinkingLevel: 'LOW' },
         responseMimeType: 'application/json',
         responseSchema: {
           type: 'OBJECT',
@@ -2753,6 +2772,7 @@ async function runWatchStockAi(wIdx) {
     const clamp10 = v => Number.isFinite(Number(v)) ? Math.max(0, Math.min(10, Number(v))) : 5.0;
     const rep = {
       model: 'Gemini 4 Hydrogen', time: timeStr, grounded: usedSearch,
+      usage: extractTokenUsage(j),
       total_10: clamp10(p.total_10),
       verdict: p.verdict || '관망',
       summary: p.summary || '',
@@ -3021,6 +3041,8 @@ function renderAiTab(items, watchItems, sum) {
         </div>
       ` : ''}
 
+      ${displayReport.usage?.total ? `<div class="muted num" style="font-size:10.5px; margin-top:8px;">${fmtTokenUsage(displayReport.usage)}</div>` : ''}
+
       <!-- 채점 기준 투명 안내 -->
       <details class="subbox" style="margin-top:10px;">
         <summary style="cursor:pointer; font-size:11px; font-weight:700;" class="muted">📏 AI 채점 기준 보기 (한국 개인 투자자 실전 기준)</summary>
@@ -3131,6 +3153,7 @@ async function runHydrogenAnalysis() {
       contents: [{ parts: [{ text: prompt }] }],
       generationConfig: {
         temperature: 0.3,
+        thinkingConfig: { thinkingLevel: 'LOW' },
         responseMimeType: 'application/json',
         responseSchema: {
           type: 'OBJECT',
@@ -3181,6 +3204,7 @@ async function runHydrogenAnalysis() {
     const parsed = JSON.parse(txtPart.text);
     const rep = {
       model: usedSearch ? 'Gemini 4 Hydrogen · 🔎검색' : 'Gemini 4 Hydrogen', time: timeStr, grounded: usedSearch,
+      usage: extractTokenUsage(j),
       total: parsed.total, grade: parsed.grade,
       macro_summary: parsed.macro_summary || '',
       pillars: [
