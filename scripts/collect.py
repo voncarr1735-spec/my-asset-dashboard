@@ -599,11 +599,12 @@ def _fetch_kr_base_rate() -> dict[str, Any] | None:
     return None
 
 
-def _fetch_macro_yf(symbol: str, decimals: int = 2) -> dict[str, Any] | None:
-    hist, _ = fetch_history_with_retry([symbol], period="2mo", actions=False, attempts=2)
+def _fetch_macro_yf(symbol: str, decimals: int = 2, period: str = "2mo", keep_series: bool = False) -> dict[str, Any] | None:
+    hist, _ = fetch_history_with_retry([symbol], period=period, actions=False, attempts=2)
     if hist is None:
         return None
-    closes = [float(x) for x in hist["Close"].dropna().tolist()]
+    s_close = hist["Close"].dropna()
+    closes = [float(x) for x in s_close.tolist()]
     if not closes:
         return None
     val = closes[-1]
@@ -611,13 +612,16 @@ def _fetch_macro_yf(symbol: str, decimals: int = 2) -> dict[str, Any] | None:
     day_pct = round(((val - prev) / prev) * 100.0, 2) if prev > 0 else 0.0
     ref_m1 = closes[-21] if len(closes) >= 21 else closes[0]
     m1_pct = round(((val - ref_m1) / ref_m1) * 100.0, 2) if ref_m1 > 0 else 0.0
-    return {
+    res: dict[str, Any] = {
         "value": round(val, decimals),
         "prev": round(prev, decimals),
         "day_pct": day_pct,
         "m1_pct": m1_pct,
-        "as_of": str(hist.index[-1].date()),
+        "as_of": str(s_close.index[-1].date()),
     }
+    if keep_series:
+        res["_series"] = [[str(idx.date()), round(float(v), decimals)] for idx, v in s_close.tail(260).items()]
+    return res
 
 
 def _fetch_fear_greed() -> dict[str, Any] | None:
@@ -689,7 +693,10 @@ def collect_macro(prev_macro: dict[str, Any]) -> dict[str, Any]:
         "us2y": ("2YY=F", 2),
     }
     with ThreadPoolExecutor(max_workers=10) as mpool:
-        yf_futs = {k: mpool.submit(_fetch_macro_yf, sym, dec) for k, (sym, dec) in yf_specs.items()}
+        yf_futs = {
+            k: mpool.submit(_fetch_macro_yf, sym, dec, "1y" if k in ("sp500", "nasdaq") else "2mo", k in ("sp500", "nasdaq"))
+            for k, (sym, dec) in yf_specs.items()
+        }
         us_fed_fut = mpool.submit(_fetch_us_fed_rate)
         kr_base_fut = mpool.submit(_fetch_kr_base_rate)
         kr10y_fut = mpool.submit(_fetch_fred_latest, "IRLTLT01KRM156N")
@@ -879,6 +886,16 @@ def collect_live() -> dict[str, Any]:
         names = ", ".join(f["ticker"] for f in failed)
         print(f"::warning title=시세 수집 일부 실패::{names} (직전 값 유지 여부는 로그 [KEEP]/[FAIL] 참고)")
 
+    # 벤치마크 일봉 시리즈 분리 (macro 객체 비대화 방지 + 이전 값 폴백)
+    prev_bench = prev.get("benchmarks") or {}
+    benchmarks: dict[str, Any] = {}
+    for bk in ("sp500", "nasdaq"):
+        item = macro.get(bk)
+        if isinstance(item, dict) and item.get("_series"):
+            benchmarks[bk] = item.pop("_series")
+        elif prev_bench.get(bk):
+            benchmarks[bk] = prev_bench[bk]
+
     return {
         "schema_version": 4,
         "mode": "live",
@@ -886,6 +903,7 @@ def collect_live() -> dict[str, Any]:
         "fx": {"usd_krw": fx["rate"], "source": fx["source"], "date": fx["date"]},
         "quotes": ordered,
         "macro": macro,
+        "benchmarks": benchmarks,
         "failed": failed,
         "collect_sec": round(time.monotonic() - started, 1),
         "sma200_signal": sma200,

@@ -1,0 +1,17 @@
+{
+  "name": "내 금융자산 대시보드",
+  "short_name": "내 금융자산",
+  "description": "국내·미국 주식, ISA·연금, 월별 배당, 200일선 및 AI 포트폴리오 개인 자산관리 대시보드",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#090e1a",
+  "theme_color": "#090e1a",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
