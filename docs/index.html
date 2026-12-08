@@ -4427,22 +4427,40 @@ function simMineComposition(items) {
   return { comp: ok.map(([tk, v]) => ({ tk, w: tot > 0 ? (v / tot) * 100 : 0 })).sort((a, b) => b.w - a.w), miss };
 }
 
+// 종목 조합 -> 월별 [주가 수익률], [배당 수익률]
+//  - 상장 1년(12개월) 미만 종목은 계산에서 빼고 비중은 나머지에 나눔 (몇 달 치로 10년을 추정하면 왜곡이 너무 큼)
+//  - 나머지는 각자 가진 기간을 모두 사용: 아직 상장 전인 달은 그 달에 데이터가 있는 종목끼리 비중을 다시 나눠 계산
+//  - 데이터가 있는 종목의 비중 합이 60% 이상인 달부터 사용
+const SIM_MIN_MONTHS = 12, SIM_MIN_COVER = 0.6;
 function simCombine(comp, basis) {
-  const rows = comp.filter(c => longData?.tickers?.[c.tk] && c.w > 0);
-  const wSum = rows.reduce((s, c) => s + c.w, 0);
-  if (!rows.length || !(wSum > 0)) return null;
-  let start = -Infinity, end = Infinity;
-  rows.forEach(c => { const t = longData.tickers[c.tk]; const s = ymIndex(t.s); start = Math.max(start, s); end = Math.min(end, s + t.p.length - 1); });
-  if (end < start) return null;
+  const rows = comp.filter(c => longData?.tickers?.[c.tk] && Number(c.w) > 0);
+  const young = rows.filter(c => longData.tickers[c.tk].p.length < SIM_MIN_MONTHS);
+  const use = rows.filter(c => longData.tickers[c.tk].p.length >= SIM_MIN_MONTHS);
+  const wSum = use.reduce((s, c) => s + Number(c.w), 0);
+  if (!use.length || !(wSum > 0)) return { empty: true, young: young.map(c => c.tk) };
+  const info = use.map(c => { const t = longData.tickers[c.tk]; const s0 = ymIndex(t.s); return { tk: c.tk, w: Number(c.w) / wSum, t, s0, e0: s0 + t.p.length - 1 }; });
+  const first = Math.min(...info.map(x => x.s0)), last = Math.max(...info.map(x => x.e0));
+  const cover = i => info.reduce((a, x) => a + (i >= x.s0 && i <= x.e0 ? x.w : 0), 0);
+  let start = first;
+  while (start < last && cover(start) < SIM_MIN_COVER - 1e-9) start++;
+  let end = last;
+  while (end > start && cover(end) < SIM_MIN_COVER - 1e-9) end--;
   if (basis === '5y') start = Math.max(start, end - 59);
   if (basis === '3y') start = Math.max(start, end - 35);
   const n = end - start + 1;
   const P = new Array(n).fill(0), D = new Array(n).fill(0);
-  rows.forEach(c => {
-    const t = longData.tickers[c.tk], off = ymIndex(t.s), w = c.w / wSum;
-    for (let i = 0; i < n; i++) { P[i] += w * (t.p[start + i - off] || 0); D[i] += w * (t.d[start + i - off] || 0); }
-  });
-  return { P, D, n, start: ymFromIndex(start), end: ymFromIndex(end), rows: rows.map(c => ({ ...c, w: (c.w / wSum) * 100 })) };
+  for (let i = 0; i < n; i++) {
+    const mi = start + i;
+    const av = info.filter(x => mi >= x.s0 && mi <= x.e0);
+    const aw = av.reduce((a, x) => a + x.w, 0);
+    av.forEach(x => { const k = mi - x.s0; P[i] += (x.w / aw) * (x.t.p[k] || 0); D[i] += (x.w / aw) * (x.t.d[k] || 0); });
+  }
+  const missingEarly = info.filter(x => x.s0 > start).map(x => ({ tk: x.tk, s: ymFromIndex(x.s0) }));
+  return {
+    P, D, n, start: ymFromIndex(start), end: ymFromIndex(end),
+    rows: info.map(x => ({ tk: x.tk, w: x.w * 100 })),
+    young: young.map(c => c.tk), missingEarly
+  };
 }
 
 function seriesStats(P, D) {
@@ -4585,7 +4603,9 @@ function renderFutureTab(items, sum) {
     <button class="${simCfg.mode === 'custom' ? 'active' : ''}" onclick="simSetMode('custom')">직접 조합</button>
   </div>`;
   const tkStats = tk => { const t = longData.tickers[tk]; return t ? seriesStats(t.p, t.d) : null; };
-  const statLine = st => st ? `<span class="muted num" style="font-size:10.5px;">${st.years.toFixed(1)}년 · 주가 연 <b class="${pnlCls(st.priceCagr)}">${fmtSignedPct(st.priceCagr * 100)}</b> · 배당 <b class="green">${(st.divYield * 100).toFixed(2)}%</b></span>` : '';
+  const statLine = st => st && st.years * 12 < SIM_MIN_MONTHS - 0.5
+    ? `<span class="badge" style="font-size:9.5px; background:rgba(251,191,36,0.14); color:var(--amber);">상장 ${Math.round(st.years * 12)}개월 · 1년 미만이라 계산 제외</span>`
+    : st ? `<span class="muted num" style="font-size:10.5px;">${st.years.toFixed(1)}년 · 주가 연 <b class="${pnlCls(st.priceCagr)}">${fmtSignedPct(st.priceCagr * 100)}</b> · 배당 <b class="green">${(st.divYield * 100).toFixed(2)}%</b></span>` : '';
   let compHtml = '';
   if (simCfg.mode === 'mine') {
     compHtml = mine.comp.length
@@ -4641,9 +4661,16 @@ function renderFutureTab(items, sum) {
     </div>
   </section>`;
 
-  if (!combo) {
-    return compCard + condCard + `<section class="card muted" style="font-size:12px;">계산할 종목이 없어요. 비중이 0보다 큰 종목을 하나 이상 넣어 주세요.</section>`;
+  if (!combo || combo.empty) {
+    const yTxt = combo?.young?.length ? `상장 1년이 안 된 종목(${combo.young.map(t => escapeHtml(simShort(t))).join(', ')})은 과거 데이터가 너무 짧아 계산에서 빼요. ` : '';
+    return compCard + condCard + `<section class="card muted" style="font-size:12px; line-height:1.6;">${yTxt}계산할 종목이 없어요. 과거 데이터가 1년 이상인 종목을 하나 이상 넣어 주세요.</section>`;
   }
+  const youngNote = combo.young.length
+    ? `<div class="subbox" style="margin-top:9px; font-size:11.5px; line-height:1.55; border-color:var(--amber);">ℹ️ <b>${combo.young.map(t => escapeHtml(simShort(t))).join(', ')}</b>는 상장 1년이 안 돼서 계산에서 뺐어요. 몇 달 치 움직임으로 10년을 추정하면 크게 왜곡되기 때문이에요. 그 비중은 나머지 종목에 비율대로 나눴어요.</div>`
+    : '';
+  const earlyNote = combo.missingEarly.length
+    ? `<div class="muted" style="font-size:11px; line-height:1.55; margin-top:7px;">· ${combo.missingEarly.map(x => `${escapeHtml(simShort(x.tk))} ${x.s.replace('-', '.')}`).join(', ')} 상장 → 그 전 기간은 이미 상장해 있던 종목들만으로 계산했어요.</div>`
+    : '';
 
   // --- 3) 결과 ---
   const st = seriesStats(combo.P, combo.D);
@@ -4675,9 +4702,9 @@ function renderFutureTab(items, sum) {
   yearsShow.push(last.y);
   const tableRows = yearsShow.map(y => { const r = R[y]; return `<tr><td>${y}년 <span class="muted">(${thisYear + y})</span></td><td>${short(r.principal)}</td><td><b>${short(r.p50)}</b></td><td class="muted">${short(r.p10)}~${short(r.p90)}</td><td class="green">${short(r.inc50)}</td></tr>`; }).join('');
 
-  const tkTable = combo.rows.map(c => {
+  const tkTable = [...combo.rows, ...combo.young.map(tk => ({ tk, w: 0, young: true }))].map(c => {
     const t = longData.tickers[c.tk]; const s1 = seriesStats(t.p, t.d);
-    return `<tr><td><b>${escapeHtml(simShort(c.tk))}</b> <span class="muted">${c.w.toFixed(0)}%</span></td><td>${s1.years.toFixed(1)}년</td><td class="${pnlCls(s1.priceCagr)}">${fmtSignedPct(s1.priceCagr * 100)}</td><td class="green">${(s1.divYield * 100).toFixed(2)}%</td><td>${(s1.vol * 100).toFixed(0)}%</td><td class="down">${(s1.mdd * 100).toFixed(0)}%</td></tr>`;
+    return `<tr><td><b>${escapeHtml(simShort(c.tk))}</b> <span class="muted">${c.young ? '제외' : c.w.toFixed(0) + '%'}</span></td><td>${s1.years.toFixed(1)}년</td><td class="${pnlCls(s1.priceCagr)}">${fmtSignedPct(s1.priceCagr * 100)}</td><td class="green">${(s1.divYield * 100).toFixed(2)}%</td><td>${(s1.vol * 100).toFixed(0)}%</td><td class="down">${(s1.mdd * 100).toFixed(0)}%</td></tr>`;
   }).join('');
 
   const resultCard = `<section class="card">
@@ -4730,7 +4757,8 @@ function renderFutureTab(items, sum) {
       <div><div class="hs-lbl">최대 하락(MDD)</div><div class="hs-val down">${(st.mdd * 100).toFixed(1)}%</div></div>
       <div><div class="hs-lbl">최악의 1년</div><div class="hs-val ${pnlCls(st.worst12 ?? 0)}">${st.worst12 === null ? '-' : fmtSignedPct(st.worst12 * 100)}</div></div>
     </div>
-    ${st.years < 3 ? `<div class="subbox" style="margin-top:9px; font-size:11.5px; border-color:var(--amber);">⚠️ 고른 종목이 모두 겹치는 기간이 <b>${st.years.toFixed(1)}년</b>뿐이에요. 상장한 지 얼마 안 된 종목이 있으면 그 기간에 맞춰져서 결과가 들쭉날쭉할 수 있어요.</div>` : ''}
+    ${st.years < 3 ? `<div class="subbox" style="margin-top:9px; font-size:11.5px; border-color:var(--amber);">⚠️ 계산에 쓴 과거 데이터가 <b>${st.years.toFixed(1)}년</b>뿐이에요. 짧은 기간의 흐름(특히 급등·급락)이 10년 내내 반복된다고 가정하게 되어 결과가 크게 치우칠 수 있어요.</div>` : ''}
+    ${youngNote}${earlyNote}
     ${levTks.length ? `<div class="subbox" style="margin-top:9px; font-size:11.5px; border-color:var(--up);">⚠️ <b>${levTks.map(escapeHtml).join(', ')}</b>는 레버리지 상품이에요. 과거 상승장 수익률이 그대로 이어진다고 보면 결과가 크게 부풀려질 수 있어요. '최근 3년/5년'이나 일반 지수 ETF로 바꿔서도 비교해 보세요.</div>` : ''}
     <details style="margin-top:8px;" open>
       <summary class="muted" style="cursor:pointer; font-size:11px;">종목별 과거 성적 (각자 전체 기간)</summary>
