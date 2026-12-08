@@ -1,11 +1,11 @@
 {
   "schema_version": 4,
   "mode": "live",
-  "updated_kst": "2026-12-08 16:38 KST",
+  "updated_kst": "2026-12-08 20:46 KST",
   "fx": {
-    "usd_krw": 1320.75,
+    "usd_krw": 1320.61,
     "source": "Yahoo 시장환율(KRW=X)",
-    "date": "2026-12-08 16:38"
+    "date": "2026-12-08 20:46"
   },
   "quotes": {
     "QQQ": {
@@ -337,8 +337,8 @@
       "ret_3m": -30.61,
       "sma50_gap": -13.27,
       "sma200_gap": -23.06,
-      "vol_ratio": 0.99,
-      "mfi_14": 49.1,
+      "vol_ratio": 1.0,
+      "mfi_14": 48.8,
       "div_annual": 5913.0,
       "div_yield": 3.16,
       "div_months": [
@@ -393,7 +393,7 @@
       "sma50_gap": -5.56,
       "sma200_gap": -18.0,
       "vol_ratio": 1.0,
-      "mfi_14": 58.8,
+      "mfi_14": 58.7,
       "div_annual": 22625.0,
       "div_yield": 1.78,
       "div_months": [
@@ -660,8 +660,8 @@
       "ret_3m": 1.58,
       "sma50_gap": 0.21,
       "sma200_gap": -1.42,
-      "vol_ratio": 0.87,
-      "mfi_14": 63.3,
+      "vol_ratio": 0.86,
+      "mfi_14": 63.4,
       "div_annual": 397.0,
       "div_yield": 2.94,
       "div_months": [
@@ -764,7 +764,7 @@
       "sma50_gap": -1.11,
       "sma200_gap": -8.27,
       "vol_ratio": 0.92,
-      "mfi_14": 45.4,
+      "mfi_14": 45.5,
       "div_annual": 730.0,
       "div_yield": 7.62,
       "div_months": [
@@ -1268,7 +1268,7 @@
       "ret_3m": -27.49,
       "sma50_gap": -10.76,
       "sma200_gap": null,
-      "vol_ratio": 1.04,
+      "vol_ratio": 1.03,
       "mfi_14": 57.0,
       "div_annual": 0,
       "div_yield": 0.0,
@@ -1298,7 +1298,7 @@
       "sma50_gap": -4.49,
       "sma200_gap": null,
       "vol_ratio": 1.56,
-      "mfi_14": 30.5,
+      "mfi_14": 30.6,
       "div_annual": 0,
       "div_yield": 0.0,
       "div_months": [],
@@ -1326,8 +1326,8 @@
       "ret_3m": -23.98,
       "sma50_gap": -15.25,
       "sma200_gap": -22.6,
-      "vol_ratio": 1.27,
-      "mfi_14": 45.6,
+      "vol_ratio": 1.26,
+      "mfi_14": 45.7,
       "div_annual": 178.0,
       "div_yield": 0.56,
       "div_months": [
@@ -2400,45 +2400,45 @@
       "as_of": "2026-12-07"
     },
     "vix": {
-      "value": 23.26,
-      "prev": 21.67,
-      "day_pct": 7.34,
-      "m1_pct": 16.77,
-      "as_of": "2026-12-07"
+      "value": 22.3,
+      "prev": 23.26,
+      "day_pct": -4.13,
+      "m1_pct": 14.59,
+      "as_of": "2026-12-08"
     },
     "gold": {
-      "value": 3810.5,
+      "value": 3805.5,
       "prev": 3784.8,
-      "day_pct": 0.68,
-      "m1_pct": -7.39,
+      "day_pct": 0.55,
+      "m1_pct": -7.51,
       "as_of": "2026-12-08"
     },
     "wti": {
-      "value": 81.16,
+      "value": 82.48,
       "prev": 81.59,
-      "day_pct": -0.53,
-      "m1_pct": -6.55,
+      "day_pct": 1.09,
+      "m1_pct": -5.03,
       "as_of": "2026-12-08"
     },
     "copper": {
-      "value": 5.63,
+      "value": 5.61,
       "prev": 5.47,
-      "day_pct": 2.89,
-      "m1_pct": -11.08,
+      "day_pct": 2.61,
+      "m1_pct": -11.33,
       "as_of": "2026-12-08"
     },
     "btc": {
-      "value": 47516.0,
+      "value": 47825.0,
       "prev": 47403.0,
-      "day_pct": 0.24,
-      "m1_pct": -24.56,
+      "day_pct": 0.89,
+      "m1_pct": -24.07,
       "as_of": "2026-12-08"
     },
     "dxy": {
-      "value": 104.63,
+      "value": 104.84,
       "prev": 104.64,
-      "day_pct": -0.01,
-      "m1_pct": 2.93,
+      "day_pct": 0.19,
+      "m1_pct": 3.14,
       "as_of": "2026-12-08"
     },
     "us10y": {
@@ -4510,7 +4510,7 @@
     ]
   },
   "failed": [],
-  "collect_sec": 4.3,
+  "collect_sec": 7.2,
   "sma200_signal": {
     "as_of": "2026-12-07",
     "qqq_close": 644.16,
