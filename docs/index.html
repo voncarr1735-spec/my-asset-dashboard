@@ -166,7 +166,7 @@
     }
     .sum-slim:hover { border-color: var(--primary); }
     .subtabs {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
       background: var(--card); border: 1px solid var(--border); border-radius: 13px;
       padding: 3px; margin-bottom: 11px;
     }
@@ -311,6 +311,23 @@
     .seg button.on-sell { background: var(--down); color: #fff; }
     .trade-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--border-soft); font-size: 12px; }
     .trade-row:last-child { border-bottom: 0; }
+
+    /* 목표 비중 리밸런싱 */
+    .rb-row { background: var(--card); border: 1px solid var(--border); border-radius: 15px; padding: 11px 13px; margin-bottom: 8px; }
+    .rb-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .rb-mid { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 12px; }
+    .rb-input {
+      width: 62px; background: var(--card2); border: 1px solid var(--border); border-radius: 9px;
+      padding: 5px 7px; font-size: 13px; color: var(--text); text-align: right;
+    }
+    .rb-input:focus { outline: none; border-color: var(--primary); }
+    .rb-input.wide { width: 100%; text-align: left; }
+    .rb-track { position: relative; height: 5px; border-radius: 999px; background: var(--track-bg); margin-top: 8px; }
+    .rb-fill { height: 100%; border-radius: 999px; background: var(--primary); opacity: 0.75; }
+    .rb-tick { position: absolute; top: -3px; width: 2px; height: 11px; border-radius: 2px; background: var(--text); transform: translateX(-1px); }
+    .rb-act { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border-soft); font-size: 12px; }
+    .rb-sum { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 10px; }
+    .rb-sum > div { background: var(--card2); border: 1px solid var(--border-soft); border-radius: 11px; padding: 7px 9px; min-width: 0; }
 
     /* 가시성·모바일 편의성 */
     .btn:active, .item-card:active { transform: scale(0.985); }
@@ -794,7 +811,7 @@
         <input id="tDate" type="date" />
       </div>
       <label class="check-row" style="margin-bottom:10px; cursor:pointer;">
-        <input id="tSyncCash" type="checkbox" onchange="updateTradePreview()" />
+        <input id="tSyncCash" type="checkbox" onchange="saveLS(STORAGE_KEYS.TRADE_SYNC_CASH, this.checked); updateTradePreview()" />
         <span id="tSyncCashLbl">💵 계좌 예수금(보유 현금)에도 함께 반영</span>
       </label>
       <div id="tradePreview" class="subbox num" style="font-size:12px; margin-bottom:12px; line-height:1.6;"></div>
@@ -846,7 +863,10 @@ const STORAGE_KEYS = {
   ASSET_HISTORY: 'mad_asset_history_v1', // 하루 1개 총자산 기록
   MARKET_CACHE: 'mad_market_cache_v1',   // 마지막으로 받은 data.json (열자마자 즉시 표시용)
   WATCH_AI: 'mad_watch_ai_v1',           // 관심종목 개별 7대 지표 AI 분석 캐시
-  LAST_BACKUP: 'mad_last_backup_v1'      // 마지막 JSON 백업/복원 시각 (데이터 유실 방지 알림용)
+  LAST_BACKUP: 'mad_last_backup_v1',     // 마지막 JSON 백업/복원 시각 (데이터 유실 방지 알림용)
+  REBAL_TARGETS: 'mad_rebal_targets_v1', // 목표 비중 { LIQUID:{'US:QLD':15,...}, ALL:{...}, PENSION:{...} }
+  REBAL_OPT: 'mad_rebal_opt_v1',         // 리밸런싱 방식·허용오차
+  TRADE_SYNC_CASH: 'mad_trade_sync_cash_v1' // 매수·매도 시 예수금 반영 체크 기억
 };
 
 const CHART_COLORS = ['#3b82f6', '#34d399', '#f59e0b', '#a78bfa', '#f472b6', '#22d3ee', '#fb7185', '#84cc16'];
@@ -930,7 +950,10 @@ let privacyMode = loadLS('mad_privacy_v1', false);
 let compactCards = loadLS('mad_compact_v1', false);
 let allocOpen = loadLS('mad_alloc_open_v1', true);
 let uiTheme = loadLS('mad_theme_v1', 'dark');
-let holdingSubTab = 'list'; // 'list' | 'trend' | 'trades'
+let holdingSubTab = 'list'; // 'list' | 'trend' | 'trades' | 'rebal'
+let rebalTargets = { LIQUID:{}, ALL:{}, PENSION:{}, ...loadLS(STORAGE_KEYS.REBAL_TARGETS, {}) };
+let rebalOpt = { mode:'BOTH', band:1, ...loadLS(STORAGE_KEYS.REBAL_OPT, {}) }; // mode: 'BOTH'(매수+매도) | 'BUY'(추가 매수만)
+let rebalExtra = 0; // 이번에 추가로 넣을 돈(원) — 저장하지 않음
 let summaryExpanded = false;
 let convertingWatchIdx = null;
 let tradeSide = 'BUY';
@@ -1694,6 +1717,7 @@ function renderHoldingsTab(items, sum, pensionSum) {
       <button class="${holdingSubTab==='list'?'active':''}" onclick="setHoldingSubTab('list')">종목 (${items.length})</button>
       <button class="${holdingSubTab==='trend'?'active':''}" onclick="setHoldingSubTab('trend')">자산추이</button>
       <button class="${holdingSubTab==='trades'?'active':''}" onclick="setHoldingSubTab('trades')">거래내역${trades.length ? ` (${trades.length})` : ''}</button>
+      <button class="${holdingSubTab==='rebal'?'active':''}" onclick="setHoldingSubTab('rebal')">리밸런싱</button>
     </div>`;
 
   if (holdingSubTab === 'trend') {
@@ -1701,6 +1725,9 @@ function renderHoldingsTab(items, sum, pensionSum) {
   }
   if (holdingSubTab === 'trades') {
     return subSectorBar + renderTradeHistoryCard(true);
+  }
+  if (holdingSubTab === 'rebal') {
+    return subSectorBar + renderRebalanceTab(items, sum);
   }
 
   return subSectorBar + cashCard + subbar + (filtered.length === 0
@@ -3783,6 +3810,250 @@ function trendKey(ev) {
 }
 
 // =========================================================================
+// 목표 비중 리밸런싱 (F1)
+//  - 같은 종목은 계좌가 달라도 하나로 합쳐서 비중 계산 (예: QLD 일반+ISA)
+//  - 목표를 비운 종목은 "건드리지 않음"(현재 금액 유지), 현금은 나머지를 자동으로 가짐
+//  - 허용오차(±%p) 안이면 매매하지 않음, 주수는 넘치지 않게 내림
+// =========================================================================
+const REBAL_SCOPE_LABEL = { LIQUID: '유동자산(일반+ISA)', ALL: '전체 자산(연금 포함)', PENSION: '연금 자산' };
+const rebalKey = x => `${x.market}:${String(x.ticker).toUpperCase()}`;
+const scopeTargets = () => {
+  if (!rebalTargets[viewScope] || typeof rebalTargets[viewScope] !== 'object') rebalTargets[viewScope] = {};
+  return rebalTargets[viewScope];
+};
+const fmtPctP = n => (n > 0 ? '+' : '') + Number(n).toFixed(1) + '%p';
+
+function computeRebalance(items, sum, tg, opt, extraKrw) {
+  const fx = getFx();
+  const extra = Math.max(0, Number(extraKrw) || 0);
+  const groups = new Map();
+  items.forEach(x => {
+    const k = rebalKey(x);
+    let g = groups.get(k);
+    if (!g) {
+      g = { key: k, market: x.market, ticker: x.ticker, label: x.market === 'US' ? x.ticker : x.name, name: x.name,
+            price: 0, val: 0, qty: 0, idxs: [], accounts: [] };
+      groups.set(k, g);
+    }
+    g.val += Number(x.valKrw) || 0;
+    g.qty += Number(x.qty) || 0;
+    g.idxs.push(x.idx);
+    const acc = x.account || 'GENERAL';
+    if (!g.accounts.includes(acc)) g.accounts.push(acc);
+    if (!(g.price > 0) && Number(x.price) > 0) g.price = Number(x.price);
+  });
+  const cashCur = Number(sum.totalCashKrw || 0) + extra;
+  const T = Number(sum.stockVal || 0) + cashCur;
+  const rows = [...groups.values()].sort((a, b) => b.val - a.val);
+  let assigned = 0, targetSum = 0;
+  rows.forEach(r => {
+    const t = tg[r.key];
+    r.hasTarget = t !== undefined && t !== null && t !== '' && Number.isFinite(Number(t));
+    r.curPct = T > 0 ? (r.val / T) * 100 : 0;
+    r.tgtVal = r.hasTarget ? (T * Number(t)) / 100 : r.val;
+    r.tgtPct = r.hasTarget ? Number(t) : r.curPct;
+    if (r.hasTarget) targetSum += Number(t);
+    assigned += r.tgtVal;
+  });
+  const cashTgtVal = T - assigned;
+  const over = cashTgtVal < -Math.max(1, T * 0.0005); // 목표 합계가 100%를 넘음
+  const bandKrw = (T * Math.max(0, Number(opt.band) || 0)) / 100;
+
+  rows.forEach(r => {
+    let want = r.hasTarget ? r.tgtVal - r.val : 0;
+    if (Math.abs(want) < bandKrw || Math.abs(want) < 1) want = 0;
+    r.want = want;
+    r.inBand = r.hasTarget && want === 0;
+  });
+
+  let budget = null, scaled = false;
+  if (opt.mode === 'BUY') {
+    rows.forEach(r => { if (r.want < 0) { r.want = 0; r.skipSell = true; } });
+    budget = Math.max(0, cashCur - Math.max(0, cashTgtVal));
+    const need = rows.reduce((s, r) => s + r.want, 0);
+    if (need > budget + 1) {
+      const k = need > 0 ? budget / need : 0;
+      rows.forEach(r => { r.want *= k; });
+      scaled = true;
+    }
+  }
+
+  let buyTotal = 0, sellTotal = 0;
+  rows.forEach(r => {
+    r.pxKrw = r.price * (r.market === 'US' ? fx : 1);
+    r.side = r.want > 0 ? 'BUY' : r.want < 0 ? 'SELL' : null;
+    r.shares = 0; r.amt = 0;
+    if (over || !r.side || !(r.pxKrw > 0)) { if (over) r.side = null; return; }
+    let n = Math.floor(Math.abs(r.want) / r.pxKrw + 1e-9);
+    if (r.side === 'SELL') n = Math.min(n, Math.floor(r.qty + 1e-9));
+    r.shares = n;
+    r.amt = n * r.pxKrw;
+    r.tooSmall = n === 0;
+    if (r.side === 'BUY') buyTotal += r.amt; else sellTotal += r.amt;
+  });
+  rows.forEach(r => {
+    r.afterVal = r.val + (r.side === 'BUY' ? r.amt : r.side === 'SELL' ? -r.amt : 0);
+    r.afterPct = T > 0 ? (r.afterVal / T) * 100 : 0;
+  });
+  const cashAfter = cashCur - buyTotal + sellTotal;
+  return {
+    T, extra, rows, over, budget, scaled, buyTotal, sellTotal, targetSum,
+    cash: { cur: cashCur, curPct: T > 0 ? (cashCur / T) * 100 : 0, tgtVal: cashTgtVal, tgtPct: T > 0 ? (cashTgtVal / T) * 100 : 0,
+            after: cashAfter, afterPct: T > 0 ? (cashAfter / T) * 100 : 0 }
+  };
+}
+
+function setRebalTarget(key, v) {
+  const tg = scopeTargets();
+  const raw = String(v ?? '').trim();
+  if (raw === '') delete tg[key];
+  else {
+    const n = Math.max(0, Math.min(100, Math.round(Number(raw) * 10) / 10));
+    if (!Number.isFinite(n)) return;
+    tg[key] = n;
+  }
+  saveLS(STORAGE_KEYS.REBAL_TARGETS, rebalTargets);
+  renderAll();
+}
+function setRebalOpt(k, v) {
+  rebalOpt[k] = k === 'band' ? Number(v) : v;
+  saveLS(STORAGE_KEYS.REBAL_OPT, rebalOpt);
+  renderAll();
+}
+function setRebalExtra(v) {
+  rebalExtra = Math.max(0, Math.round(Number(String(v).replace(/[^0-9.]/g, '')) || 0));
+  renderAll();
+}
+function fillRebalFromCurrent() {
+  const items = filterByScope(computeHoldings(), viewScope);
+  const sum = computeSummary(items, viewScope);
+  const tg = scopeTargets();
+  if (Object.keys(tg).length && !confirm('지금 입력된 목표 비중을 현재 비중으로 덮어쓸까요?')) return;
+  const rb = computeRebalance(items, sum, {}, rebalOpt, 0);
+  Object.keys(tg).forEach(k => delete tg[k]);
+  rb.rows.forEach(r => { tg[r.key] = Math.round(r.curPct * 10) / 10; });
+  saveLS(STORAGE_KEYS.REBAL_TARGETS, rebalTargets);
+  renderAll();
+  showToast('현재 비중을 목표로 채웠습니다. 바꾸고 싶은 종목만 고쳐 보세요.');
+}
+function clearRebalTargets() {
+  if (!confirm(`${REBAL_SCOPE_LABEL[viewScope] || ''} 목표 비중을 모두 지울까요?`)) return;
+  rebalTargets[viewScope] = {};
+  saveLS(STORAGE_KEYS.REBAL_TARGETS, rebalTargets);
+  renderAll();
+}
+
+function renderRebalanceTab(items, sum) {
+  const tg = scopeTargets();
+  const rb = computeRebalance(items, sum, tg, rebalOpt, rebalExtra);
+  const hasAnyTarget = rb.rows.some(r => r.hasTarget);
+  const maxPct = Math.max(1, ...rb.rows.map(r => Math.max(r.curPct, r.tgtPct, r.afterPct)), rb.cash.curPct, Math.max(0, rb.cash.tgtPct));
+  const won = n => maskAmt(fmtKRW(n));
+  const track = (cur, tgt, show) => `
+    <div class="rb-track" aria-hidden="true">
+      <div class="rb-fill" style="width:${Math.max(0, Math.min(100, (cur / maxPct) * 100)).toFixed(2)}%;"></div>
+      ${show ? `<div class="rb-tick" style="left:${Math.max(0, Math.min(100, (tgt / maxPct) * 100)).toFixed(2)}%;"></div>` : ''}
+    </div>`;
+
+  const head = `
+    <div class="card" style="padding:13px 14px;">
+      <div class="flex-between" style="gap:8px;">
+        <div style="font-weight:800; font-size:13.5px;">⚖️ 목표 비중 리밸런싱</div>
+        <span class="muted" style="font-size:11px;">${escapeHtml(REBAL_SCOPE_LABEL[viewScope] || '')} 기준</span>
+      </div>
+      <div class="muted" style="font-size:11.5px; margin-top:5px; line-height:1.55;">종목별 목표 %를 넣으면 몇 주를 사고팔면 되는지 계산해요. <b>비워둔 종목은 그대로 두고</b>, <b>현금은 나머지 %</b>를 자동으로 가집니다.</div>
+      <div class="seg" style="width:100%; display:grid; grid-template-columns:1fr 1fr; margin-top:10px;">
+        <button type="button" class="${rebalOpt.mode !== 'BUY' ? 'active' : ''}" onclick="setRebalOpt('mode','BOTH')">매수 + 매도</button>
+        <button type="button" class="${rebalOpt.mode === 'BUY' ? 'active' : ''}" onclick="setRebalOpt('mode','BUY')">추가 매수만 (안 팔기)</button>
+      </div>
+      <div class="grid-2" style="margin-top:9px; gap:8px;">
+        <label style="font-size:11px; min-width:0;"><span class="muted">허용 오차 (이 안이면 유지)</span>
+          <select class="rb-input wide" style="margin-top:3px;" onchange="setRebalOpt('band', this.value)">
+            ${[0, 1, 2, 3, 5].map(b => `<option value="${b}" ${Number(rebalOpt.band) === b ? 'selected' : ''}>${b === 0 ? '없음 (정확히 맞추기)' : `±${b}%p`}</option>`).join('')}
+          </select>
+        </label>
+        <label style="font-size:11px; min-width:0;"><span class="muted">이번에 추가로 넣을 돈 (원)</span>
+          <input class="rb-input wide num" style="margin-top:3px;" type="number" inputmode="numeric" min="0" step="10000" placeholder="0" value="${rebalExtra || ''}" onchange="setRebalExtra(this.value)" />
+        </label>
+      </div>
+      <div class="rb-sum num">
+        <div><div class="hs-lbl">총 매수</div><div class="hs-val up">${won(rb.buyTotal)}</div></div>
+        <div><div class="hs-lbl">총 매도</div><div class="hs-val down">${won(rb.sellTotal)}</div></div>
+        <div><div class="hs-lbl">실행 후 현금</div><div class="hs-val ${rb.cash.after < 0 ? 'up' : ''}">${won(rb.cash.after)}</div></div>
+      </div>
+      ${rb.over ? `<div class="subbox" style="margin-top:9px; font-size:12px; border-color:var(--up);">⚠️ 목표 합계가 <b class="up">${(100 - rb.cash.tgtPct).toFixed(1)}%</b>로 100%를 넘어요. 목표를 낮춰 주세요. (목표 없는 종목의 현재 비중도 포함)</div>` : ''}
+      ${!rb.over && rb.scaled ? `<div class="subbox" style="margin-top:9px; font-size:11.5px;">💡 현금이 모자라 부족한 비율대로 나눠서 샀어요. 쓸 수 있는 현금 ${won(rb.budget)}.</div>` : ''}
+      ${rb.extra > 0 ? `<div class="muted num" style="font-size:11px; margin-top:7px;">추가 투자금 ${won(rb.extra)}을 현금에 더해서 계산했어요.</div>` : ''}
+      <div class="flex-wrap" style="gap:6px; margin-top:10px;">
+        <button class="btn btn-sm" onclick="fillRebalFromCurrent()">현재 비중으로 채우기</button>
+        ${hasAnyTarget ? `<button class="btn btn-sm" onclick="clearRebalTargets()">목표 지우기</button>` : ''}
+      </div>
+    </div>`;
+
+  if (!rb.rows.length) {
+    return head + `<div class="card muted" style="text-align:center; padding:20px; font-size:12px;">이 보기에는 보유 종목이 없습니다.</div>`;
+  }
+
+  const rowHtml = r => {
+    const diff = r.tgtPct - r.curPct;
+    const accTags = r.accounts.length > 1
+      ? `<span class="quiet-tag">${r.accounts.map(a => escapeHtml(ACCOUNT_META[a]?.label || a)).join('·')} 합산</span>`
+      : (ACCOUNT_META[r.accounts[0]]?.quiet || '');
+    let act;
+    if (rb.over) act = `<span class="muted">목표 합계를 먼저 맞춰 주세요</span>`;
+    else if (!r.hasTarget) act = `<span class="muted">목표 없음 · 그대로 유지</span>`;
+    else if (r.skipSell) act = `<span class="muted">비중 초과 · 추가 매수만 모드라 안 팔아요</span>`;
+    else if (r.inBand || !r.side) act = `<span class="muted">✓ 허용 오차 안 · 유지</span>`;
+    else if (!(r.pxKrw > 0)) act = `<span class="muted">현재가가 없어 계산할 수 없어요</span>`;
+    else if (r.tooSmall) act = `<span class="muted">${r.side === 'BUY' ? '매수' : '매도'}할 금액이 1주 가격보다 작아요</span>`;
+    else {
+      const usdTxt = r.market === 'US' ? ` <span class="muted">(${maskAmt(fmtUSD(r.shares * r.price))})</span>` : '';
+      const btns = r.idxs.length === 1
+        ? `<button class="btn btn-sm ${r.side === 'BUY' ? 'btn-buy' : 'btn-sell'}" onclick="openTradeModal(${r.idxs[0]}, '${r.side}', ${r.shares})">입력</button>`
+        : r.idxs.map(i => `<button class="btn btn-sm ${r.side === 'BUY' ? 'btn-buy' : 'btn-sell'}" onclick="openTradeModal(${i}, '${r.side}', ${r.side === 'SELL' ? Math.min(r.shares, Math.floor(Number(holdings[i]?.qty || 0))) : r.shares})">${escapeHtml(ACCOUNT_META[holdings[i]?.account || 'GENERAL']?.label || '일반')} 입력</button>`).join('');
+      act = `<span><b class="${r.side === 'BUY' ? 'up' : 'down'}">${r.side === 'BUY' ? '▲ 매수' : '▼ 매도'} ${maskAmt(fmtQty(r.shares) + '주')}</b> · ${won(r.amt)}${usdTxt}<br/><span class="muted" style="font-size:11px;">실행 후 ${r.afterPct.toFixed(1)}% · 1주 ${fmtPx(r.market, r.price)}</span></span>
+             <span class="flex-wrap" style="gap:4px; justify-content:flex-end;">${btns}</span>`;
+    }
+    return `
+      <div class="rb-row">
+        <div class="rb-top">
+          <div class="flex-wrap" style="gap:5px; min-width:0;"><b style="font-size:13px;">${escapeHtml(r.label)}</b> ${accTags}</div>
+          <div class="muted num" style="font-size:11px; flex-shrink:0;">${won(r.val)}</div>
+        </div>
+        <div class="rb-mid num">
+          <span>현재 <b>${r.curPct.toFixed(1)}%</b></span>
+          <span class="muted">→ 목표</span>
+          <input class="rb-input num" type="number" inputmode="decimal" min="0" max="100" step="0.1" placeholder="-" aria-label="${escapeHtml(r.label)} 목표 비중(%)"
+                 value="${r.hasTarget ? r.tgtPct : ''}" onchange="setRebalTarget('${escJs(r.key)}', this.value)" />
+          <span class="muted">%</span>
+          ${r.hasTarget ? `<span class="${Math.abs(diff) < 0.05 ? 'muted' : diff > 0 ? 'up' : 'down'}" style="margin-left:auto; font-weight:700;">${fmtPctP(diff)}</span>` : ''}
+        </div>
+        ${track(r.curPct, r.tgtPct, r.hasTarget)}
+        <div class="rb-act">${act}</div>
+      </div>`;
+  };
+
+  const c = rb.cash;
+  const cashRow = `
+    <div class="rb-row">
+      <div class="rb-top">
+        <b style="font-size:13px;">💵 현금 <span class="muted" style="font-weight:600; font-size:11px;">(원화+달러 합산)</span></b>
+        <div class="muted num" style="font-size:11px;">${won(c.cur)}</div>
+      </div>
+      <div class="rb-mid num">
+        <span>현재 <b>${c.curPct.toFixed(1)}%</b></span>
+        <span class="muted">→ 목표 <b style="color:var(--text);">${rb.over ? '-' : c.tgtPct.toFixed(1) + '%'}</b> (나머지 자동)</span>
+      </div>
+      ${track(c.curPct, Math.max(0, c.tgtPct), hasAnyTarget && !rb.over)}
+      <div class="rb-act"><span class="muted">실행 후 <b style="color:var(--text);">${won(c.after)}</b> · ${c.afterPct.toFixed(1)}%</span></div>
+    </div>`;
+
+  const note = `<div class="muted" style="font-size:11px; line-height:1.55; padding:2px 4px 8px;">※ 막대는 현재 비중, 세로선은 목표예요. 주수는 목표를 넘지 않게 내림했고 수수료·세금·환전은 빠져 있어요. 계좌 간 현금 이동(예: 일반 → ISA)은 직접 확인해 주세요. <b>입력</b>을 누르면 매수/매도 창이 수량이 채워진 채로 열려요.</div>`;
+
+  return head + rb.rows.map(rowHtml).join('') + cashRow + note;
+}
+
+// =========================================================================
 // 매수 / 매도 (국내 증권사와 같은 이동평균법)
 //  - 매수: 새 평단 = (기존수량×기존평단 + 매수수량×매수가) ÷ 합친 수량
 //  - 매도: 수량만 줄고 평단은 유지, 차액은 실현손익으로 기록 (수수료·세금 제외)
@@ -3822,13 +4093,13 @@ function cashSlotForHolding(h) {
   return { key: 'krwGeneral', label: '🇰🇷 일반 원화 예수금', unit: 'KR' };
 }
 
-function openTradeModal(idx, side) {
+function openTradeModal(idx, side, presetQty = 0) {
   const h = holdings[idx];
   if (!h) return;
   const px = currentPriceOf(h);
   const slot = cashSlotForHolding(h);
   document.getElementById('tIdx').value = idx;
-  document.getElementById('tQty').value = '';
+  document.getElementById('tQty').value = Number(presetQty) > 0 ? presetQty : '';
   document.getElementById('tPrice').value = px || '';
   document.getElementById('tDate').value = todayKst();
   document.getElementById('tPriceLbl').textContent = h.market === 'US' ? '체결가 ($)' : '체결가 (원)';
@@ -3837,7 +4108,7 @@ function openTradeModal(idx, side) {
     `${escapeHtml(ACCOUNT_META[h.account || 'GENERAL']?.label || '일반')} 계좌 · 현재 <b>${fmtQty(h.qty)}주</b> · 평단 <b>${fmtAvgPx(h.market, h.avg)}</b> · 현재가 ${fmtPx(h.market, px)}`;
   const syncEl = document.getElementById('tSyncCash');
   const syncLbl = document.getElementById('tSyncCashLbl');
-  if (syncEl) syncEl.checked = false;
+  if (syncEl) syncEl.checked = Boolean(loadLS(STORAGE_KEYS.TRADE_SYNC_CASH, false)); // 지난번 선택 기억
   if (syncLbl) syncLbl.textContent = `💵 ${slot.label} 자동 반영 (현재 ${fmtPx(slot.unit, cash[slot.key] || 0)})`;
   setTradeSide(side);
   document.getElementById('tradeModal').classList.remove('hidden');
@@ -3876,8 +4147,12 @@ function updateTradePreview() {
   const slot = cashSlotForHolding(h);
   const curCash = Number(cash[slot.key] || 0);
   const nextCash = tradeSide === 'BUY' ? Math.max(0, curCash - tradeAmt) : curCash + tradeAmt;
+  const shortCash = tradeSide === 'BUY' && tradeAmt > curCash + 1e-9;
+  const shortNote = shortCash
+    ? `<br/><span class="amber">⚠️ ${slot.label}이 ${fmtPx(slot.unit, tradeAmt - curCash)} 부족해서 0으로 처리돼요.${h.market === 'US' ? ' 원화로 바로 샀다면(통합증거금) 체크를 끄고 💵 보유 현금 카드에서 원화를 직접 고쳐 주세요.' : ''}</span>`
+    : '';
   const cashNote = syncCash
-    ? `<br/>💵 ${slot.label} <b>${fmtPx(slot.unit, curCash)} → ${fmtPx(slot.unit, nextCash)}</b>`
+    ? `<br/>💵 ${slot.label} <b>${fmtPx(slot.unit, curCash)} → ${fmtPx(slot.unit, nextCash)}</b>${shortNote}`
     : `<br/><span class="muted">※ 예수금 미연동 (필요 시 위 체크박스 선택)</span>`;
   if (tradeSide === 'BUY') {
     const diff = r.avgAfter - Number(h.avg || 0);
@@ -4275,7 +4550,7 @@ function updateBackupHint() {
 function clearAiHistory() { aiHistory = []; saveLS(STORAGE_KEYS.AI_HISTORY, aiHistory); renderAll(); showToast('분석 기록을 초기화했습니다.'); }
 
 function exportPortfolio() {
-  const blob = new Blob([JSON.stringify({ holdings, watchlist, cash, smaState, divOpt, aiHistory, watchAiMap, trades, assetHistory }, null, 2)], { type:'application/json' });
+  const blob = new Blob([JSON.stringify({ holdings, watchlist, cash, smaState, divOpt, aiHistory, watchAiMap, trades, assetHistory, rebalTargets }, null, 2)], { type:'application/json' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `my-asset-backup-${new Date().toISOString().slice(0,10)}.json`; a.click();
   markBackedUp();
   showToast('포트폴리오·현금·거래내역·자산추이 백업 완료');
@@ -4300,6 +4575,7 @@ function applyPortfolioJsonObject(j) {
   if (j.aiHistory) { aiHistory = j.aiHistory; saveLS(STORAGE_KEYS.AI_HISTORY, aiHistory); }
   if (j.watchAiMap && typeof j.watchAiMap === 'object') { watchAiMap = j.watchAiMap; saveLS(STORAGE_KEYS.WATCH_AI, watchAiMap); }
   if (Array.isArray(j.trades)) { trades = j.trades; saveLS(STORAGE_KEYS.TRADES, trades); }
+  if (j.rebalTargets && typeof j.rebalTargets === 'object') { rebalTargets = { LIQUID:{}, ALL:{}, PENSION:{}, ...j.rebalTargets }; saveLS(STORAGE_KEYS.REBAL_TARGETS, rebalTargets); }
   if (Array.isArray(j.assetHistory)) {
     const byDate = new Map();
     j.assetHistory.forEach(e => { if (e && e.d) byDate.set(e.d, e); });
@@ -4338,7 +4614,7 @@ function applyPastedJson() {
 }
 
 async function copyPortfolioText() {
-  const txt = JSON.stringify({ holdings, watchlist, cash, smaState, divOpt, aiHistory, watchAiMap, trades, assetHistory });
+  const txt = JSON.stringify({ holdings, watchlist, cash, smaState, divOpt, aiHistory, watchAiMap, trades, assetHistory, rebalTargets });
   try {
     await navigator.clipboard.writeText(txt);
     markBackedUp();
