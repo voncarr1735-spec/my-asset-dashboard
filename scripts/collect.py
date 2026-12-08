@@ -31,6 +31,9 @@ TICKERS_CATALOG_PATH = DOCS_DIR / "tickers.json"
 MASTER_CATALOG_PATH = DOCS_DIR / "tickers_master.json"
 TRACKED_PATH = CONFIG_DIR / "tracked_tickers.json"
 OUTPUT_PATH = DOCS_DIR / "data.json"
+LONGTERM_PATH = DOCS_DIR / "longterm.json"  # 미래 자산 시뮬레이터용 10년 월간 수익률 (주 1회 갱신)
+LONGTERM_MAX_AGE_DAYS = 6
+LONGTERM_EXTRA = ["SPY", "SCHD", "GLD", "TLT"]  # 보유·관심 종목 외에 시뮬레이터에서 고를 수 있는 기본 비교 종목
 
 KST = timezone(timedelta(hours=9))
 
@@ -344,6 +347,16 @@ def fetch_quote_yf(
         divs_series, market, float(meta.get("estDiv", 0)), list(meta.get("divMonths", []))
     )
 
+    # 배당락일 기록 (최근 15개월, 날짜 -> 1주당 배당금). 시세와 같은 데이터라 추가 호출 없음
+    ex_dates: dict[str, float] = {}
+    if divs_series is not None and not divs_series.empty:
+        for ts, val in divs_series.items():
+            v = float(val)
+            if v > 0:
+                k = str(ts.date())
+                ex_dates[k] = round(ex_dates.get(k, 0.0) + v, 4 if market == "US" else 2)
+    ex_next = fetch_next_ex_date(used_symbol) if (market == "US" and annual_div > 0) else None
+
     # 추가 네트워크 호출 0회: 이미 받은 hist에서 1개월/3개월 추세, 50/200일선 괴리, 거래량 배수, MFI 자금흐름 산출
     ret_1m = round(((price - closes_1y[-21]) / closes_1y[-21]) * 100.0, 2) if len(closes_1y) >= 21 and closes_1y[-21] > 0 else 0.0
     ret_3m = round(((price - closes_1y[-61]) / closes_1y[-61]) * 100.0, 2) if len(closes_1y) >= 61 and closes_1y[-61] > 0 else 0.0
@@ -397,6 +410,8 @@ def fetch_quote_yf(
         "div_months": div_months,
         "div_schedule": div_schedule,
         "div_freq": infer_div_freq(div_months) if div_months else meta.get("divFreq", "무배당"),
+        "ex_dates": ex_dates,
+        **({"ex_next": ex_next} if ex_next else {}),
         "low_52": round(min(closes_1y), 2 if market == "US" else 0),
         "high_52": round(max(closes_1y), 2 if market == "US" else 0),
         "rsi": calc_rsi(closes_1y, 14),
@@ -407,6 +422,167 @@ def fetch_quote_yf(
         "source": source,
         "as_of": str(hist.index[-1].date()),
     }, ""
+
+
+def fetch_next_ex_date(symbol: str) -> dict[str, str] | None:
+    """Yahoo 일정(calendar)에 다음 배당락일이 '확정'으로 올라와 있으면 반환. 없거나 지난 날짜면 None."""
+    try:
+        import yfinance as yf
+
+        cal = yf.Ticker(symbol).calendar
+        if not isinstance(cal, dict):
+            return None
+        ex = cal.get("Ex-Dividend Date")
+        pay = cal.get("Dividend Date")
+        if ex is None:
+            return None
+        ex_s = str(ex)[:10]
+        today = datetime.now(KST).date().isoformat()
+        if ex_s < today:
+            return None
+        out = {"date": ex_s}
+        if pay is not None:
+            out["pay"] = str(pay)[:10]
+        return out
+    except Exception:
+        return None
+
+
+def monthly_series_from_daily(hist: Any) -> dict[str, Any] | None:
+    """일봉(분할 반영 종가 + 배당락일 배당금) -> 완결된 월별 [주가 수익률], [배당 수익률].
+
+    - 주가 수익률 p_t = 월말 종가_t / 월말 종가_(t-1) - 1  (배당 제외)
+    - 배당 수익률 d_t = 그 달 배당락 배당금 합 / 월말 종가_(t-1)
+    - 아직 끝나지 않은 이번 달은 제외
+    """
+    if hist is None or hist.empty or "Close" not in hist.columns:
+        return None
+    close = hist["Close"].dropna()
+    close = close[close > 0]
+    if len(close) < 40:
+        return None
+    divs = hist["Dividends"] if "Dividends" in hist.columns else None
+
+    month_close: dict[str, float] = {}
+    for ts, v in close.items():
+        month_close[f"{ts.year:04d}-{ts.month:02d}"] = float(v)  # 같은 달이면 마지막 값(월말)으로 덮어씀
+    month_div: dict[str, float] = {}
+    if divs is not None:
+        for ts, v in divs.items():
+            fv = float(v)
+            if fv > 0 and not math.isnan(fv):
+                k = f"{ts.year:04d}-{ts.month:02d}"
+                month_div[k] = month_div.get(k, 0.0) + fv
+
+    months = sorted(month_close.keys())
+    last_ts = close.index[-1]
+    now = datetime.now(KST)
+    cur_key = f"{now.year:04d}-{now.month:02d}"
+    # 마지막 달이 아직 진행 중(이번 달)이거나 월말 거래일 전이면 버림
+    if months and (months[-1] == cur_key or last_ts.day < 25):
+        months = months[:-1]
+    if len(months) < 4:
+        return None
+
+    p: list[float] = []
+    d: list[float] = []
+    for i in range(1, len(months)):
+        prev_c = month_close[months[i - 1]]
+        cur_c = month_close[months[i]]
+        if prev_c <= 0:
+            continue
+        pr = cur_c / prev_c - 1.0
+        dr = month_div.get(months[i], 0.0) / prev_c
+        if math.isnan(pr) or abs(pr) > 3:  # 데이터 오류 방어
+            pr = 0.0
+        if math.isnan(dr) or dr < 0 or dr > 0.5:
+            dr = 0.0
+        p.append(round(pr, 5))
+        d.append(round(dr, 5))
+    return {"s": months[1], "e": months[-1], "p": p, "d": d}
+
+
+def fetch_longterm_one(ticker: str, market: str, meta: dict[str, Any]) -> tuple[dict[str, Any] | None, str]:
+    yf_symbol = meta.get("yf") or (f"{ticker}.KS" if market == "KR" else ticker)
+    symbols = [yf_symbol]
+    if market == "KR" and yf_symbol.endswith(".KS"):
+        symbols.append(f"{ticker}.KQ")
+    if ticker == "SPYM":
+        symbols.append("SPLG")
+    hist, used_or_reason = fetch_history_with_retry(symbols, period="10y", actions=True, attempts=2)
+    if hist is None:
+        return None, used_or_reason
+    series = monthly_series_from_daily(hist)
+    if not series:
+        return None, "월간 데이터 부족(상장 4개월 미만)"
+    series["m"] = market
+    series["src"] = used_or_reason
+    return series, ""
+
+
+def collect_longterm(targets: list[tuple[str, str]], catalog: dict[str, dict[str, Any]], force: bool = False) -> None:
+    """미래 자산 시뮬레이터용 10년 월간 수익률. 최근 6일 안에 만든 파일이 있으면 새 종목만 받는다."""
+    started = time.monotonic()
+    prev: dict[str, Any] = {}
+    try:
+        if LONGTERM_PATH.exists():
+            prev = load_json(LONGTERM_PATH) or {}
+    except Exception as exc:
+        print(f"[WARN] longterm.json unreadable: {exc}")
+    prev_t: dict[str, Any] = prev.get("tickers") or {}
+
+    want: list[tuple[str, str]] = list(targets)
+    seen = {tk for tk, _ in want}
+    for tk in LONGTERM_EXTRA:
+        if tk not in seen:
+            want.append((tk, "US"))
+            seen.add(tk)
+
+    fresh = False
+    try:
+        upd = datetime.strptime(str(prev.get("updated", ""))[:10], "%Y-%m-%d").replace(tzinfo=KST)
+        fresh = (datetime.now(KST) - upd).days < LONGTERM_MAX_AGE_DAYS
+    except Exception:
+        fresh = False
+    prev_missing: dict[str, str] = prev.get("missing") or {}
+    # 이번 주에 이미 실패한 종목(상장 직후 등)은 다음 주 갱신 때 다시 시도
+    todo = [(tk, m) for tk, m in want if force or not fresh or (tk not in prev_t and tk not in prev_missing)]
+    if not todo:
+        print(f"[LONGTERM] up to date ({prev.get('updated')}, {len(prev_t)} tickers) - skip")
+        return
+
+    out: dict[str, Any] = {tk: prev_t[tk] for tk, _ in want if tk in prev_t}
+    ok_n = 0
+    missing: dict[str, str] = dict(prev_missing) if (fresh and not force) else {}
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        futs = {pool.submit(fetch_longterm_one, tk, m, catalog.get(tk, {"market": m})): tk for tk, m in todo}
+        for fut in as_completed(futs):
+            tk = futs[fut]
+            try:
+                series, reason = fut.result()
+            except Exception as exc:
+                series, reason = None, _err_text(exc)
+            if series:
+                out[tk] = series
+                ok_n += 1
+            else:
+                print(f"[LONGTERM-SKIP] {tk}: {reason[:160]}" + (" (직전 값 유지)" if tk in out else ""))
+                if tk not in out:
+                    missing[tk] = datetime.now(KST).strftime("%Y-%m-%d")
+
+    ordered = {tk: out[tk] for tk, _ in want if tk in out}
+    payload = {
+        "schema": 1,
+        "updated": prev.get("updated") if (fresh and not force) else datetime.now(KST).strftime("%Y-%m-%d"),
+        "note": "p=월간 주가 수익률(배당 제외), d=월간 배당 수익률, s/e=첫/마지막 월",
+        "tickers": ordered,
+        "missing": {tk: missing[tk] for tk in missing if tk in seen and tk not in ordered},
+    }
+    if ok_n == 0 and prev_t and payload["missing"] == (prev.get("missing") or {}):
+        print("[LONGTERM] nothing fetched - keep previous file")
+        return
+    LONGTERM_PATH.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    print(f"[LONGTERM] wrote {len(ordered)} tickers ({ok_n} refreshed) in {time.monotonic() - started:.1f}s")
 
 
 def compute_qqq_sma200(hist: Any) -> dict[str, Any] | None:
@@ -896,7 +1072,7 @@ def collect_live() -> dict[str, Any]:
         elif prev_bench.get(bk):
             benchmarks[bk] = prev_bench[bk]
 
-    return {
+    data_out = {
         "schema_version": 4,
         "mode": "live",
         "updated_kst": datetime.now(KST).strftime("%Y-%m-%d %H:%M KST"),
@@ -908,11 +1084,15 @@ def collect_live() -> dict[str, Any]:
         "collect_sec": round(time.monotonic() - started, 1),
         "sma200_signal": sma200,
     }
+    data_out["_targets"] = targets
+    data_out["_catalog"] = catalog
+    return data_out
 
 
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--check", action="store_true", help="Syntax/catalog check only")
+    parser.add_argument("--longterm", action="store_true", help="Force refresh longterm.json")
     args = parser.parse_args()
     if args.check:
         cat = build_catalog_lookup()
@@ -920,6 +1100,8 @@ def main() -> None:
         return
 
     data = collect_live()
+    targets = data.pop("_targets", [])
+    catalog = data.pop("_catalog", {})
     DOCS_DIR.mkdir(parents=True, exist_ok=True)
     OUTPUT_PATH.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
     stale_n = sum(1 for q in data.get("quotes", {}).values() if q.get("stale"))
@@ -928,6 +1110,10 @@ def main() -> None:
         f"fx={data['fx']['usd_krw']} [{data['fx']['source']}], {data.get('collect_sec')}s)"
     )
     send_telegram_signal(data)
+    try:
+        collect_longterm(targets, catalog, force=args.longterm or os.getenv("LONGTERM_FORCE") == "1")
+    except Exception as exc:  # 시뮬레이터 데이터 실패가 시세 수집을 망치지 않도록
+        print(f"[WARN] longterm collect failed: {_err_text(exc)}")
 
 
 if __name__ == "__main__":

@@ -143,7 +143,7 @@
     nav.tabs {
       position: fixed; left: 50%; bottom: 0; transform: translateX(-50%); z-index: 45;
       width: 100%; max-width: 560px;
-      display: grid; grid-template-columns: repeat(6, 1fr); gap: 2px;
+      display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px;
       background: var(--nav-bg);
       backdrop-filter: blur(16px);
       border-top: 1px solid var(--border);
@@ -329,6 +329,34 @@
     .rb-sum { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 10px; }
     .rb-sum > div { background: var(--card2); border: 1px solid var(--border-soft); border-radius: 11px; padding: 7px 9px; min-width: 0; }
 
+    /* 보유 히트맵 */
+    .hm-wrap { position: relative; height: 230px; border-radius: 12px; overflow: hidden; background: var(--card2); }
+    .hm-tile { position: absolute; box-shadow: inset 0 0 0 1px var(--card); display: flex; align-items: center; justify-content: center; text-align: center; overflow: hidden; cursor: pointer; transition: filter 0.12s; }
+    .hm-tile:hover { filter: brightness(1.08); }
+    .hm-tile.sel { box-shadow: inset 0 0 0 2px var(--text); }
+    .hm-in { padding: 2px 4px; min-width: 0; max-width: 100%; }
+    .hm-name { font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.2; }
+    .hm-pct { font-weight: 700; opacity: 0.95; margin-top: 1px; }
+
+    /* 배당락일 캘린더 */
+    .ex-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
+    .ex-head > div { text-align: center; font-size: 10.5px; color: var(--muted); font-weight: 700; padding: 2px 0 4px; }
+    .ex-cell { min-height: 44px; border-radius: 9px; background: var(--card2); border: 1px solid transparent; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 4px 1px; }
+    .ex-cell.empty { background: transparent; }
+    .ex-cell.has { cursor: pointer; border-color: var(--border); }
+    .ex-cell.today { border-color: var(--primary); }
+    .ex-cell.sel { background: var(--primary-soft); border-color: var(--primary); }
+    .ex-dn { font-size: 11.5px; font-weight: 700; }
+    .ex-dots { display: flex; gap: 2px; align-items: center; flex-wrap: wrap; justify-content: center; }
+    .ex-dot { width: 6px; height: 6px; border-radius: 999px; display: inline-block; }
+    .ex-more { font-size: 9px; color: var(--muted); }
+
+    /* 미래 자산 시뮬레이터 표 */
+    .sim-tbl { width: 100%; border-collapse: collapse; font-size: 11px; margin-top: 6px; white-space: nowrap; }
+    .sim-tbl th { text-align: right; color: var(--muted); font-weight: 600; padding: 4px 5px; border-bottom: 1px solid var(--border); }
+    .sim-tbl td { text-align: right; padding: 5px 5px; border-bottom: 1px solid var(--border-soft); }
+    .sim-tbl th:first-child, .sim-tbl td:first-child { text-align: left; }
+
     /* 가시성·모바일 편의성 */
     .btn:active, .item-card:active { transform: scale(0.985); }
     .today-pill {
@@ -501,6 +529,7 @@
           <div class="seg">
             <button id="cht-bar" onclick="setChartType('bar')">▬</button>
             <button id="cht-pie" onclick="setChartType('pie')">🍩</button>
+            <button id="cht-heat" onclick="setChartType('heat')" title="히트맵">▦</button>
           </div>
         </div>
       </div>
@@ -510,6 +539,8 @@
           <div id="allocBar" class="alloc-bar"></div>
           <div id="allocLegendBar" class="flex-wrap muted" style="margin-top:7px; font-size:11px;"></div>
         </div>
+
+        <div id="heatWrap" class="hidden"></div>
 
         <div id="pieWrap" class="pie-wrap hidden">
           <div class="pie-box">
@@ -547,6 +578,7 @@
   <button id="tab-dividend" onclick="setTab('dividend')"><span class="tab-ic">💰</span><span>배당</span></button>
   <button id="tab-watch" onclick="setTab('watch')"><span class="tab-ic">⭐</span><span>관심</span></button>
   <button id="tab-sma200" onclick="setTab('sma200')"><span class="tab-ic">🎯</span><span>200일</span></button>
+  <button id="tab-future" onclick="setTab('future')"><span class="tab-ic">🔮</span><span>미래</span></button>
   <button id="tab-ai" onclick="setTab('ai')"><span class="tab-ic">🤖</span><span>AI</span></button>
 </nav>
 
@@ -963,7 +995,7 @@ let viewScope = loadLS('mad_scope_v2', 'LIQUID'); // 'LIQUID'(기본: 유동자�
 let activeTab = 'holdings';
 let marketFilter = 'ALL';
 let holdingSort = 'val'; // 기본: 보유금액 높은 순 ('val' | 'ret' | 'day' | 'div')
-let chartType = 'pie';
+let chartType = loadLS('mad_chart_type_v1', 'pie'); // 'bar' | 'pie' | 'heat'
 let allocGroup = 'stock';
 let aiLoading = false;
 
@@ -1501,7 +1533,7 @@ function renderAll(opts = {}) {
   if (atBtn) atBtn.textContent = allocOpen ? '📊 비중 차트 ▴' : '📊 비중 차트 ▾';
 
   if (allocOpen) renderAllocation(items, sum);
-  ['holdings', 'market', 'dividend', 'watch', 'sma200', 'ai'].forEach(t => document.getElementById('tab-' + t)?.classList.toggle('active', t === activeTab));
+  ['holdings', 'market', 'dividend', 'watch', 'sma200', 'future', 'ai'].forEach(t => document.getElementById('tab-' + t)?.classList.toggle('active', t === activeTab));
 
   const body = document.getElementById('tabBody');
   // 자동 갱신(soft)일 때: 탭 안 입력칸에 입력 중이면 다시 그리지 않고 입력이 끝난 뒤 반영
@@ -1519,6 +1551,7 @@ function renderAll(opts = {}) {
   else if (activeTab === 'dividend') body.innerHTML = renderDividendTab(items, sum);
   else if (activeTab === 'watch') body.innerHTML = renderWatchTab(watchItems);
   else if (activeTab === 'sma200') body.innerHTML = renderSma200Tab(sum);
+  else if (activeTab === 'future') body.innerHTML = renderFutureTab(items, sum);
   else if (activeTab === 'ai') body.innerHTML = renderAiTab(items, watchItems, sum);
   if (openDetails) body.querySelectorAll('details').forEach((d, i) => { if (i < openDetails.length && d.open !== openDetails[i]) d.open = openDetails[i]; });
 }
@@ -1595,6 +1628,13 @@ function renderAllocation(items, sum) {
   ['bar', 'pie'].forEach(c => document.getElementById('cht-' + c).classList.toggle('active', c === chartType));
   document.getElementById('barWrap').classList.toggle('hidden', chartType !== 'bar');
   document.getElementById('pieWrap').classList.toggle('hidden', chartType !== 'pie');
+  const heatWrap = document.getElementById('heatWrap');
+  const isHeat = chartType === 'heat';
+  heatWrap.classList.toggle('hidden', !isHeat);
+  document.getElementById('cht-heat')?.classList.toggle('active', isHeat);
+  document.getElementById('grp-stock')?.parentElement?.classList.toggle('hidden', isHeat); // 히트맵은 종목 단위만
+  if (isHeat) { heatWrap.innerHTML = renderHeatmap(items, sum); return; }
+  heatWrap.innerHTML = '';
 
   const total = slices.reduce((s, x) => s + x.val, 0);
   if (chartType === 'bar') {
@@ -2384,6 +2424,14 @@ function renderMarketTab(items, watchItems, sum) {
 // 탭 3: 도미노 방식 배당 (확정 실제 vs 과거 동월 예상 + ISA 세금 공제)
 // =========================================================================
 function renderDividendTab(items, sum) {
+  const sub = `<div class="subtabs" style="grid-template-columns:1fr 1fr;">
+      <button class="${divView === 'month' ? 'active' : ''}" onclick="setDivView('month')">월별 배당</button>
+      <button class="${divView === 'exdiv' ? 'active' : ''}" onclick="setDivView('exdiv')">배당락일 캘린더</button>
+    </div>`;
+  return sub + (divView === 'exdiv' ? renderExDivCalendar(items) : renderDividendMonthly(items, sum));
+}
+
+function renderDividendMonthly(items, sum) {
   const fx = getFx(), curM = new Date().getMonth() + 1;
   const monthTotals = Array(12).fill(0);
   const monthHasEst = Array(12).fill(false);
@@ -4054,6 +4102,673 @@ function renderRebalanceTab(items, sum) {
 }
 
 // =========================================================================
+// 보유 히트맵 (비중만큼 크기, 등락만큼 색 · 같은 종목은 계좌 합산 · 현금 제외)
+// =========================================================================
+let heatMetric = loadLS('mad_heat_metric_v1', 'day'); // 'day'(오늘) | 'ret'(총 수익률)
+let heatSel = null;
+
+function squarify(list, W, H) {
+  const out = [];
+  const total = list.reduce((s, i) => s + i.v, 0);
+  if (!(total > 0)) return out;
+  const scale = (W * H) / total;
+  let rest = list.map(i => ({ ...i, a: i.v * scale }));
+  let rx = 0, ry = 0, rw = W, rh = H;
+  const worst = (row, side) => {
+    const s = row.reduce((a, b) => a + b.a, 0);
+    let mx = -Infinity, mn = Infinity;
+    row.forEach(z => { if (z.a > mx) mx = z.a; if (z.a < mn) mn = z.a; });
+    return Math.max((side * side * mx) / (s * s), (s * s) / (side * side * mn));
+  };
+  while (rest.length) {
+    const side = Math.min(rw, rh);
+    let row = [rest[0]], i = 1;
+    while (i < rest.length && worst([...row, rest[i]], side) <= worst(row, side)) { row.push(rest[i]); i++; }
+    const s = row.reduce((a, b) => a + b.a, 0);
+    if (rw >= rh) {
+      const cw = s / rh; let cy = ry;
+      row.forEach(r => { const ch = r.a / cw; out.push({ ...r, x: rx, y: cy, w: cw, h: ch }); cy += ch; });
+      rx += cw; rw -= cw;
+    } else {
+      const ch = s / rw; let cx = rx;
+      row.forEach(r => { const cw = r.a / ch; out.push({ ...r, x: cx, y: ry, w: cw, h: ch }); cx += cw; });
+      ry += ch; rh -= ch;
+    }
+    rest = rest.slice(i);
+  }
+  return out;
+}
+
+function heatGroups(items) {
+  const g = new Map();
+  items.forEach(x => {
+    const k = rebalKey(x);
+    let e = g.get(k);
+    if (!e) { e = { key: k, label: x.market === 'US' ? x.ticker : x.name, market: x.market, val: 0, today: 0, cost: 0, accounts: [] }; g.set(k, e); }
+    e.val += Number(x.valKrw) || 0;
+    e.today += Number(x.todayPnlKrw) || 0;
+    e.cost += Number(x.costKrw) || 0;
+    const acc = x.account || 'GENERAL';
+    if (!e.accounts.includes(acc)) e.accounts.push(acc);
+  });
+  return [...g.values()].filter(e => e.val > 0).map(e => ({
+    ...e,
+    v: e.val,
+    dayPct: (e.val - e.today) > 0 ? (e.today / (e.val - e.today)) * 100 : 0,
+    retPct: e.cost > 0 ? ((e.val - e.cost) / e.cost) * 100 : 0
+  })).sort((a, b) => b.v - a.v);
+}
+
+function heatColor(v, cap) {
+  const t = Math.min(1, Math.abs(v) / cap);
+  if (Math.abs(v) < 0.05) return { bg: 'var(--card2)', fg: 'var(--text)' };
+  const base = v > 0 ? 'var(--up)' : 'var(--down)';
+  return { bg: `color-mix(in srgb, ${base} ${Math.round(24 + 62 * t)}%, var(--card2))`, fg: t > 0.5 ? '#fff' : 'var(--text)' };
+}
+
+function renderHeatmap(items, sum) {
+  const groups = heatGroups(items);
+  const metricSeg = `<div class="seg">
+      <button class="${heatMetric === 'day' ? 'active' : ''}" onclick="setHeatMetric('day')">오늘 등락</button>
+      <button class="${heatMetric === 'ret' ? 'active' : ''}" onclick="setHeatMetric('ret')">총 수익률</button>
+    </div>`;
+  if (!groups.length) return `<div class="muted" style="font-size:12px; padding:14px 0; text-align:center;">보유 종목이 없습니다.</div>`;
+  const cap = heatMetric === 'day' ? 3 : 30;
+  const W = 155, H = 100;
+  const tiles = squarify(groups, W, H);
+  const stockTotal = groups.reduce((s, g) => s + g.val, 0);
+  const html = tiles.map(t => {
+    const v = heatMetric === 'day' ? t.dayPct : t.retPct;
+    const c = heatColor(v, cap);
+    const big = t.w * t.h > 1400, showName = t.w >= 17 && t.h >= 10, showPct = t.w >= 17 && t.h >= 17;
+    const sel = heatSel === t.key;
+    return `<div class="hm-tile${sel ? ' sel' : ''}" role="button" tabindex="0" aria-label="${escapeHtml(t.label)} ${fmtSignedPct(v)}"
+      style="left:${(t.x / W * 100).toFixed(3)}%; top:${(t.y / H * 100).toFixed(3)}%; width:${(t.w / W * 100).toFixed(3)}%; height:${(t.h / H * 100).toFixed(3)}%; background:${c.bg}; color:${c.fg};"
+      onclick="heatSelect('${escJs(t.key)}')" onkeydown="if(event.key==='Enter')heatSelect('${escJs(t.key)}')">
+      ${showName ? `<div class="hm-in"><div class="hm-name" style="font-size:${big ? 14 : 11.5}px;">${escapeHtml(t.label)}</div>${showPct ? `<div class="hm-pct num" style="font-size:${big ? 12.5 : 10.5}px;">${fmtSignedPct(v)}</div>` : ''}</div>` : ''}
+    </div>`;
+  }).join('');
+  const s = groups.find(g => g.key === heatSel);
+  const detail = s
+    ? `<div class="subbox num" style="margin-top:8px; font-size:12px; line-height:1.55;">
+         <b>${escapeHtml(s.label)}</b> <span class="muted">${s.accounts.map(a => ACCOUNT_META[a]?.label || a).join('·')} · 비중 ${(s.val / Math.max(1, stockTotal) * 100).toFixed(1)}% (주식 중)</span><br/>
+         평가 ${maskAmt(fmtKRW(s.val))} · 오늘 <b class="${pnlCls(s.dayPct)}">${fmtSignedPct(s.dayPct)}</b> <span class="${pnlCls(s.today)}">${maskAmt(fmtSignedKRW(s.today))}</span> · 수익률 <b class="${pnlCls(s.retPct)}">${fmtSignedPct(s.retPct)}</b>
+       </div>`
+    : `<div class="muted" style="font-size:11px; margin-top:7px;">칸 크기 = 보유 비중 · 색 = ${heatMetric === 'day' ? '오늘 등락' : '총 수익률'} (빨강 상승 · 파랑 하락 · ±${cap}%에서 가장 진함) · 칸을 누르면 자세히 · 현금 제외</div>`;
+  const todaySum = groups.reduce((a, g) => a + g.today, 0);
+  return `
+    <div class="flex-between" style="margin-bottom:7px; gap:6px; flex-wrap:wrap;">
+      <span class="num" style="font-size:12px;">주식 오늘 <b class="${pnlCls(todaySum)}">${maskAmt(fmtSignedKRW(todaySum))}</b></span>
+      ${metricSeg}
+    </div>
+    <div class="hm-wrap">${html}</div>
+    ${detail}`;
+}
+function setHeatMetric(m) { heatMetric = m; saveLS('mad_heat_metric_v1', m); renderAll(); }
+function heatSelect(k) { heatSel = heatSel === k ? null : k; renderAll(); }
+
+// =========================================================================
+// 배당락일 캘린더 (보유 종목 한정)
+//  - 지난 배당락일: 수집된 실제 기록
+//  - 확정: Yahoo 일정에 공시된 다음 배당락일 (미국 종목)
+//  - 예상: 작년 같은 달 배당락일을 올해로 옮김 (월초/월말 패턴은 'N번째 영업일'로 맞춤)
+// =========================================================================
+let divView = 'month'; // 'month' | 'exdiv'
+let exMonthOffset = 0;
+let exSelDay = null;
+const WD_KO = ['일', '월', '화', '수', '목', '금', '토'];
+const ymd = (y, m, d) => `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+const dowOf = s => new Date(Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10))).getUTCDay();
+const addDaysStr = (s, n) => new Date(Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10)) + n * 86400000).toISOString().slice(0, 10);
+const daysBetween = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 86400000);
+
+// 날짜가 고정된 휴장일만 반영 (설·추석 등 음력 휴일과 대체공휴일은 제외)
+const FIXED_HOLIDAYS = {
+  KR: ['01-01', '03-01', '05-05', '06-06', '08-15', '10-03', '10-09', '12-25', '12-31'],
+  US: ['01-01', '06-19', '07-04', '12-25']
+};
+const isBizDay = (s, market) => { const w = dowOf(s); return w !== 0 && w !== 6 && !(FIXED_HOLIDAYS[market] || []).includes(s.slice(5)); };
+function bizDaysOfMonth(y, m, market) {
+  const last = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  const out = [];
+  for (let d = 1; d <= last; d++) { const s = ymd(y, m, d); if (isBizDay(s, market)) out.push(s); }
+  return out;
+}
+function prevBizDay(s, market) { let d = addDaysStr(s, -1); while (!isBizDay(d, market)) d = addDaysStr(d, -1); return d; }
+
+// 작년 배당락일 -> 1년 뒤 같은 패턴의 날짜
+function projectExDate(s, years = 1, market = 'US') {
+  const y = +s.slice(0, 4), m = +s.slice(5, 7);
+  const src = bizDaysOfMonth(y, m, market), dst = bizDaysOfMonth(y + years, m, market);
+  const iS = src.indexOf(s);
+  if (iS >= 0 && iS <= 2) return dst[Math.min(iS, dst.length - 1)];              // 월초 N번째 영업일
+  const iE = iS >= 0 ? src.length - 1 - iS : -1;
+  if (iE >= 0 && iE <= 2) return dst[Math.max(0, dst.length - 1 - iE)];           // 월말 N번째 영업일
+  const lastDay = new Date(Date.UTC(y + years, m, 0)).getUTCDate();
+  let d = ymd(y + years, m, Math.min(+s.slice(8, 10), lastDay));
+  while (!isBizDay(d, market)) d = addDaysStr(d, -1); // 주말·휴장일이면 직전 영업일
+  if (+d.slice(5, 7) !== m) d = dst[0];
+  return d;
+}
+
+function buildExDivEvents(items) {
+  const today = todayKst();
+  const fx = getFx();
+  const groups = new Map();
+  items.forEach(x => {
+    const k = rebalKey(x);
+    if (!groups.has(k)) groups.set(k, { key: k, ticker: x.ticker, market: x.market, label: x.market === 'US' ? x.ticker : x.name, holds: [] });
+    groups.get(k).holds.push(x);
+  });
+  const events = [], noData = [];
+  groups.forEach(g => {
+    const q = lookupQuote(g.ticker) || {};
+    const exMap = q.ex_dates;
+    const hasDiv = g.holds.some(h => Number(h.divAnnualPerShare) > 0);
+    if (!exMap || typeof exMap !== 'object') { if (hasDiv) noData.push(g.label); return; }
+    const past = Object.entries(exMap).map(([d, a]) => ({ d, amt: Number(a) || 0 })).filter(e => e.amt > 0).sort((a, b) => (a.d < b.d ? -1 : 1));
+    const list = past.map(e => ({ ...e, st: 'actual' }));
+    const actualYM = new Set(past.map(e => e.d.slice(0, 7)));
+    const lastActual = past.length ? past[past.length - 1].d : '0000-00-00';
+    const horizon = addDaysStr(today, 366);
+    past.filter(e => daysBetween(e.d, today) <= 400).forEach(e => {
+      const nd = projectExDate(e.d, 1, g.market);
+      if (nd > lastActual && nd >= addDaysStr(today, -7) && nd <= horizon && !actualYM.has(nd.slice(0, 7)) && !list.some(z => z.d.slice(0, 7) === nd.slice(0, 7) && z.st !== 'actual')) {
+        list.push({ d: nd, amt: e.amt, st: 'estimated', from: e.d });
+      }
+    });
+    const nx = q.ex_next;
+    if (nx && nx.date && nx.date >= today) {
+      const ym = nx.date.slice(0, 7);
+      const idx = list.findIndex(z => z.st === 'estimated' && z.d.slice(0, 7) === ym);
+      const amt = idx >= 0 ? list[idx].amt : (past.length ? past[past.length - 1].amt : 0);
+      if (idx >= 0) list.splice(idx, 1);
+      if (!list.some(z => z.d === nx.date)) list.push({ d: nx.date, amt, st: 'confirmed', pay: nx.pay || '' });
+    }
+    list.forEach(e => {
+      const qty = g.holds.reduce((s, h) => s + (Number(h.qty) || 0), 0);
+      const payKrw = g.holds.reduce((s, h) => s + e.amt * (Number(h.qty) || 0) * (h.market === 'US' ? fx : 1) * (1 - (Number(h.taxRate) || 0)), 0);
+      const accounts = [...new Set(g.holds.map(h => h.account || 'GENERAL'))];
+      events.push({ ...e, key: g.key, ticker: g.ticker, market: g.market, label: g.label, qty, payKrw, accounts });
+    });
+  });
+  events.sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : a.label.localeCompare(b.label)));
+  return { events, noData };
+}
+
+function renderExDivCalendar(items) {
+  const today = todayKst();
+  const { events, noData } = buildExDivEvents(items);
+  const base = new Date(Date.UTC(+today.slice(0, 4), +today.slice(5, 7) - 1 + exMonthOffset, 1));
+  const Y = base.getUTCFullYear(), M = base.getUTCMonth() + 1;
+  const ymKey = `${Y}-${String(M).padStart(2, '0')}`;
+  const monthEv = events.filter(e => e.d.startsWith(ymKey));
+  const byDay = {};
+  monthEv.forEach(e => { (byDay[e.d] = byDay[e.d] || []).push(e); });
+  const firstDow = dowOf(ymd(Y, M, 1));
+  const lastDay = new Date(Date.UTC(Y, M, 0)).getUTCDate();
+  const stColor = st => st === 'confirmed' ? 'var(--green)' : st === 'estimated' ? 'var(--amber)' : 'var(--subtle)';
+  let cells = '';
+  for (let i = 0; i < firstDow; i++) cells += '<div class="ex-cell empty"></div>';
+  for (let d = 1; d <= lastDay; d++) {
+    const s = ymd(Y, M, d);
+    const ev = byDay[s] || [];
+    const w = dowOf(s);
+    const dots = ev.slice(0, 3).map(e => `<span class="ex-dot" style="background:${stColor(e.st)};"></span>`).join('') + (ev.length > 3 ? `<span class="ex-more">+${ev.length - 3}</span>` : '');
+    cells += `<div class="ex-cell${s === today ? ' today' : ''}${exSelDay === s ? ' sel' : ''}${ev.length ? ' has' : ''}" ${ev.length ? `role="button" tabindex="0" onclick="selectExDay('${s}')"` : ''}>
+      <span class="ex-dn ${w === 0 ? 'up' : w === 6 ? 'down' : ''}">${d}</span><span class="ex-dots">${dots}</span></div>`;
+  }
+  const upcoming = events.filter(e => e.d >= today && e.st !== 'actual');
+  const nextEv = upcoming[0];
+  const nextBox = nextEv
+    ? (() => {
+        const sameDay = upcoming.filter(e => e.d === nextEv.d);
+        const dd = daysBetween(today, nextEv.d);
+        return `<div class="subbox" style="margin-bottom:10px; font-size:12px; line-height:1.55;">
+          ⏰ <b>다음 배당락</b> <span class="num">${nextEv.d.slice(5).replace('-', '.')}(${WD_KO[dowOf(nextEv.d)]})</span> <b class="${dd <= 3 ? 'up' : ''}">${dd === 0 ? '오늘' : `D-${dd}`}</b> · ${sameDay.map(e => escapeHtml(e.label)).join(', ')}<br/>
+          <span class="muted">배당을 받으려면 <b style="color:var(--text);" class="num">${prevBizDay(nextEv.d, nextEv.market).slice(5).replace('-', '.')}(${WD_KO[dowOf(prevBizDay(nextEv.d, nextEv.market))]})</b>까지 사서 갖고 있어야 해요 (설·추석 같은 연휴가 끼면 더 앞당겨짐)</span>
+        </div>`;
+      })()
+    : '';
+  const listEv = exSelDay && exSelDay.startsWith(ymKey) ? monthEv.filter(e => e.d === exSelDay) : monthEv;
+  const monthTotal = monthEv.filter(e => e.st !== 'actual' || e.d >= today).reduce((s, e) => s + e.payKrw, 0);
+  const stBadge = e => e.st === 'confirmed' ? '<span class="badge badge-green">확정</span>'
+    : e.st === 'estimated' ? '<span class="badge" style="background:rgba(251,191,36,0.14); color:var(--amber);">예상</span>'
+    : '<span class="badge" style="background:var(--card2); color:var(--muted);">지남</span>';
+  const fmtPer = (m, a) => m === 'US' ? '$' + (a < 0.1 ? a.toFixed(4) : a.toFixed(3)) : Math.round(a).toLocaleString('ko-KR') + '원';
+  const rows = listEv.map(e => {
+    const dd = daysBetween(today, e.d);
+    const accs = e.accounts.length > 1 ? `<span class="quiet-tag">${e.accounts.map(a => ACCOUNT_META[a]?.label || a).join('·')}</span>` : (ACCOUNT_META[e.accounts[0]]?.quiet || '');
+    return `<div class="trade-row num">
+      <div style="min-width:0;">
+        <div><b>${e.d.slice(5).replace('-', '.')}(${WD_KO[dowOf(e.d)]})</b> ${e.st !== 'actual' && dd >= 0 ? `<span class="${dd <= 3 ? 'up' : 'muted'}" style="font-weight:700;">${dd === 0 ? '오늘' : `D-${dd}`}</span>` : ''} · <b>${escapeHtml(e.label)}</b> ${accs} ${stBadge(e)}</div>
+        <div class="muted" style="font-size:11px; margin-top:2px;">1주 ${fmtPer(e.market, e.amt)} × ${maskAmt(fmtQty(e.qty) + '주')}${e.st !== 'actual' && dd >= 0 ? ` · ${prevBizDay(e.d, e.market).slice(5).replace('-', '.')}까지 매수` : ''}${e.pay ? ` · 지급 ${e.pay.slice(5).replace('-', '.')}` : ''}${e.st === 'estimated' && e.from ? ` · 작년 ${e.from.slice(5).replace('-', '.')} 기준` : ''}</div>
+      </div>
+      <div style="text-align:right; flex-shrink:0;"><div class="green" style="font-weight:700;">${maskAmt(fmtKRW(e.payKrw))}</div><div class="muted" style="font-size:10px;">${divOpt.afterTax ? '세후' : '세전'} 예상</div></div>
+    </div>`;
+  }).join('');
+
+  return `
+    <section class="card">
+      <div class="flex-between" style="margin-bottom:8px; gap:6px;">
+        <span style="font-weight:800; font-size:15px;">배당락일 캘린더</span>
+        <div class="flex-wrap" style="gap:4px;">
+          <button class="btn btn-sm" aria-label="이전 달" onclick="shiftExMonth(-1)">‹</button>
+          <span class="num" style="font-weight:800; font-size:13px; min-width:86px; text-align:center;">${Y}년 ${M}월</span>
+          <button class="btn btn-sm" aria-label="다음 달" onclick="shiftExMonth(1)">›</button>
+          ${exMonthOffset !== 0 ? `<button class="btn btn-sm" onclick="shiftExMonth(0)">이번 달</button>` : ''}
+        </div>
+      </div>
+      ${nextBox}
+      <div class="ex-grid ex-head">${WD_KO.map((w, i) => `<div class="${i === 0 ? 'up' : i === 6 ? 'down' : ''}">${w}</div>`).join('')}</div>
+      <div class="ex-grid">${cells}</div>
+      <div class="flex-between muted" style="font-size:10.5px; margin-top:8px; gap:6px; flex-wrap:wrap;">
+        <span><span class="ex-dot" style="background:var(--green);"></span> 확정 <span class="ex-dot" style="background:var(--amber); margin-left:6px;"></span> 예상 <span class="ex-dot" style="background:var(--subtle); margin-left:6px;"></span> 지난 배당락</span>
+        <span class="num">이달 예상 수령 <b class="green">${maskAmt(fmtKRW(monthTotal))}</b></span>
+      </div>
+    </section>
+    <div class="flex-between" style="margin:6px 2px 8px;">
+      <span style="font-size:12px; font-weight:700;">${exSelDay && exSelDay.startsWith(ymKey) ? `${+exSelDay.slice(5, 7)}월 ${+exSelDay.slice(8)}일 배당락` : `${M}월 배당락`} (${listEv.length})</span>
+      ${exSelDay && exSelDay.startsWith(ymKey) ? `<button class="btn btn-sm" onclick="selectExDay(null)">이달 전체</button>` : ''}
+    </div>
+    ${listEv.length ? `<div class="card" style="padding:4px 13px;">${rows}</div>` : `<div class="card muted" style="text-align:center; padding:18px; font-size:12px;">이 달에는 보유 종목 배당락일이 없어요.</div>`}
+    ${noData.length ? `<div class="muted" style="font-size:11px; padding:2px 4px 6px;">⏳ 배당락일 기록 대기: ${noData.map(escapeHtml).join(', ')} — 다음 자동 수집(또는 ⚡수집) 후 표시돼요.</div>` : ''}
+    <div class="muted" style="font-size:11px; line-height:1.55; padding:2px 4px 10px;">※ <b>배당락일</b>에 팔아도 배당은 받고, 그날 사면 못 받아요. 예상일은 작년 같은 달 배당락일로 추정해 하루 이틀 다를 수 있고, 설·추석 같은 음력 연휴는 반영하지 않아요. 수령액은 지금 보유 수량 기준이에요.</div>`;
+}
+function setDivView(v) { divView = v; exSelDay = null; renderAll(); }
+function shiftExMonth(n) { exMonthOffset = n === 0 ? 0 : exMonthOffset + n; exSelDay = null; renderAll(); }
+function selectExDay(s) { exSelDay = exSelDay === s ? null : s; renderAll(); }
+
+// =========================================================================
+// 🔮 미래 자산 시뮬레이터
+//  - 종목별 실제 10년 월간 데이터(주가 수익률 + 배당 수익률)로 여러 종목 조합을 매월 목표 비중대로 리밸런싱
+//  - 과거 12개월 단위 구간을 무작위로 이어 붙여(블록 부트스트랩) 600가지 미래를 만들고 중앙값·하위10%·상위10% 표시
+// =========================================================================
+let longData = loadLS('mad_longterm_cache_v1', null);
+let longState = longData ? 'stale' : 'idle'; // 'idle' | 'loading' | 'stale'(저장본 표시 중) | 'ready' | 'error'
+let simCfg = { mode: 'mine', items: [], startMan: null, monthlyMan: 100, years: 20, reinvest: true, taxRate: 15.4, inflation: false, basis: 'all', goalMan: 0, ...loadLS('mad_sim_v1', {}) };
+let simMemo = { key: '', res: null };
+let simPts = [];
+const SIM_BASIS = { all: '전체(최대 10년)', '5y': '최근 5년', '3y': '최근 3년' };
+const saveSim = () => saveLS('mad_sim_v1', simCfg);
+
+async function ensureLongterm(force = false) {
+  if (longState === 'loading' || (longState === 'ready' && !force)) return;
+  longState = 'loading';
+  try {
+    const j = await fetchJsonFresh('longterm.json');
+    if (j && j.tickers && Object.keys(j.tickers).length) {
+      longData = j; longState = 'ready'; simMemo.key = '';
+      saveLS('mad_longterm_cache_v1', j);
+    } else longState = 'error';
+  } catch { longState = 'error'; }  // 저장본이 있으면 그대로 보여주고, 다시 받기는 탭을 다시 열 때만
+  if (activeTab === 'future') renderAll({ soft: true });
+}
+
+const ymIndex = s => (+s.slice(0, 4)) * 12 + (+s.slice(5, 7)) - 1;
+const ymFromIndex = i => `${Math.floor(i / 12)}-${String((i % 12) + 1).padStart(2, '0')}`;
+function simLabel(tk) {
+  const q = marketData?.quotes?.[tk];
+  const c = lookupCatalog(tk);
+  const m = longData?.tickers?.[tk]?.m || q?.market || c?.market;
+  const nm = q?.name || c?.name || '';
+  return m === 'US' ? (nm && nm.toUpperCase() !== tk ? `${tk} · ${nm}` : tk) : (nm || tk);
+}
+const simShort = tk => { const m = longData?.tickers?.[tk]?.m; return m === 'US' ? tk : (marketData?.quotes?.[tk]?.name || lookupCatalog(tk)?.name || tk); };
+const simLeverage = tk => Number(marketData?.quotes?.[tk]?.leverage ?? lookupCatalog(tk)?.leverage ?? 1);
+
+function simMineComposition(items) {
+  const g = new Map();
+  items.forEach(x => { const tk = String(x.ticker).toUpperCase(); g.set(tk, (g.get(tk) || 0) + (Number(x.valKrw) || 0)); });
+  const all = [...g.entries()].filter(([, v]) => v > 0);
+  const ok = all.filter(([tk]) => longData?.tickers?.[tk]);
+  const miss = all.filter(([tk]) => !longData?.tickers?.[tk]).map(([tk]) => tk);
+  const tot = ok.reduce((s, [, v]) => s + v, 0);
+  return { comp: ok.map(([tk, v]) => ({ tk, w: tot > 0 ? (v / tot) * 100 : 0 })).sort((a, b) => b.w - a.w), miss };
+}
+
+function simCombine(comp, basis) {
+  const rows = comp.filter(c => longData?.tickers?.[c.tk] && c.w > 0);
+  const wSum = rows.reduce((s, c) => s + c.w, 0);
+  if (!rows.length || !(wSum > 0)) return null;
+  let start = -Infinity, end = Infinity;
+  rows.forEach(c => { const t = longData.tickers[c.tk]; const s = ymIndex(t.s); start = Math.max(start, s); end = Math.min(end, s + t.p.length - 1); });
+  if (end < start) return null;
+  if (basis === '5y') start = Math.max(start, end - 59);
+  if (basis === '3y') start = Math.max(start, end - 35);
+  const n = end - start + 1;
+  const P = new Array(n).fill(0), D = new Array(n).fill(0);
+  rows.forEach(c => {
+    const t = longData.tickers[c.tk], off = ymIndex(t.s), w = c.w / wSum;
+    for (let i = 0; i < n; i++) { P[i] += w * (t.p[start + i - off] || 0); D[i] += w * (t.d[start + i - off] || 0); }
+  });
+  return { P, D, n, start: ymFromIndex(start), end: ymFromIndex(end), rows: rows.map(c => ({ ...c, w: (c.w / wSum) * 100 })) };
+}
+
+function seriesStats(P, D) {
+  const n = P.length;
+  if (!n) return null;
+  let gp = 1, gt = 1, peak = 1, mdd = 0, sumT = 0, sumT2 = 0, dSum = 0;
+  const tot = [];
+  for (let i = 0; i < n; i++) {
+    const t = P[i] + D[i];
+    gp *= 1 + P[i]; gt *= 1 + t; dSum += D[i];
+    tot.push(gt);
+    peak = Math.max(peak, gt); mdd = Math.min(mdd, gt / peak - 1);
+    sumT += t; sumT2 += t * t;
+  }
+  const yrs = n / 12;
+  const mean = sumT / n;
+  const sd = Math.sqrt(Math.max(0, sumT2 / n - mean * mean));
+  let worst12 = null;
+  for (let i = 11; i < n; i++) { const r = tot[i] / (i >= 12 ? tot[i - 12] : 1) - 1; if (worst12 === null || r < worst12) worst12 = r; }
+  return {
+    years: yrs,
+    priceCagr: Math.pow(gp, 1 / yrs) - 1,
+    totalCagr: Math.pow(gt, 1 / yrs) - 1,
+    divYield: (dSum / n) * 12,
+    vol: sd * Math.sqrt(12),
+    mdd,
+    worst12
+  };
+}
+
+function mulberry32(a) {
+  return function () { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+
+function runSimulation(P, D, cfg) {
+  const n = P.length, years = Math.max(1, Math.min(50, Math.round(cfg.years))), M = years * 12;
+  const start = Math.max(0, cfg.start), monthly = Math.max(0, cfg.monthly);
+  const tax = Math.max(0, Math.min(0.5, cfg.taxRate / 100));
+  const PATHS = 600, BLOCK = 12;
+  const seedStr = `${n}|${P[0]}|${P[n - 1]}|${D[0]}|${years}`;
+  let seed = 0; for (const ch of seedStr) seed = (seed * 31 + ch.charCodeAt(0)) | 0;
+  const rng = mulberry32(seed);
+  const vals = Array.from({ length: years + 1 }, () => new Float64Array(PATHS));
+  const incs = Array.from({ length: years + 1 }, () => new Float64Array(PATHS));
+  const paids = Array.from({ length: years + 1 }, () => new Float64Array(PATHS));
+  const ring = new Float64Array(12);
+  for (let p = 0; p < PATHS; p++) {
+    let V = start, paid = 0, b = 0;
+    ring.fill(0);
+    vals[0][p] = V;
+    incs[0][p] = 0;
+    for (let m = 0; m < M; m++) {
+      if (m % BLOCK === 0) b = Math.floor(rng() * n);
+      const idx = (b + (m % BLOCK)) % n;
+      V += monthly;
+      const div = V * D[idx] * (1 - tax);
+      V = V * (1 + P[idx]);
+      if (V < 0) V = 0;
+      if (cfg.reinvest) V += div; else paid += div;
+      ring[m % 12] = div;
+      if (m % 12 === 11) {
+        const y = (m + 1) / 12;
+        vals[y][p] = V;
+        let s = 0; for (let k = 0; k < 12; k++) s += ring[k];
+        incs[y][p] = s / 12;
+        paids[y][p] = paid;
+      }
+    }
+  }
+  const pct = (arr, q) => { const a = Array.from(arr).sort((x, y) => x - y); return a[Math.min(a.length - 1, Math.max(0, Math.round(q * (a.length - 1))))]; };
+  const out = [];
+  for (let y = 0; y <= years; y++) {
+    out.push({
+      y,
+      principal: start + monthly * 12 * y,
+      p10: pct(vals[y], 0.1), p50: pct(vals[y], 0.5), p90: pct(vals[y], 0.9),
+      inc50: pct(incs[y], 0.5), paid50: pct(paids[y], 0.5),
+      goalProb: cfg.goal > 0 ? Array.from(vals[y]).filter(v => v >= cfg.goal).length / PATHS : null
+    });
+  }
+  return out;
+}
+
+function simUpdate(k, v) {
+  if (['startMan', 'monthlyMan', 'goalMan', 'years', 'taxRate'].includes(k)) {
+    const raw = String(v ?? '').replace(/[^0-9.]/g, '');
+    simCfg[k] = raw === '' ? (k === 'startMan' ? null : 0) : Number(raw);
+    if (k === 'years') simCfg.years = Math.max(1, Math.min(50, Math.round(simCfg.years || 1)));
+  } else simCfg[k] = v;
+  saveSim(); renderAll();
+}
+function simSetMode(m, items) {
+  if (m === 'custom' && !simCfg.items.length) {
+    const mine = simMineComposition(filterByScope(computeHoldings(), viewScope)).comp;
+    simCfg.items = mine.length ? mine.map(c => ({ tk: c.tk, w: Math.round(c.w * 10) / 10 })) : [{ tk: Object.keys(longData?.tickers || {})[0] || 'QQQ', w: 100 }];
+  }
+  simCfg.mode = m; saveSim(); renderAll();
+}
+function simSetTk(i, tk) { if (simCfg.items[i]) { simCfg.items[i].tk = tk; saveSim(); renderAll(); } }
+function simSetW(i, w) { if (simCfg.items[i]) { simCfg.items[i].w = Math.max(0, Math.min(100, Number(String(w).replace(/[^0-9.]/g, '')) || 0)); saveSim(); renderAll(); } }
+function simDel(i) { simCfg.items.splice(i, 1); saveSim(); renderAll(); }
+function simAdd() {
+  const used = new Set(simCfg.items.map(x => x.tk));
+  const tk = Object.keys(longData?.tickers || {}).find(t => !used.has(t));
+  if (!tk) { showToast('더 고를 수 있는 종목이 없어요. 관심종목에 추가하고 ⚡수집하면 늘어나요.'); return; }
+  simCfg.items.push({ tk, w: 10 }); saveSim(); renderAll();
+}
+function simEqualize() {
+  const n = simCfg.items.length; if (!n) return;
+  simCfg.items.forEach(x => { x.w = Math.round((100 / n) * 10) / 10; }); saveSim(); renderAll();
+}
+function simUseAssets(kind) {
+  const items = filterByScope(computeHoldings(), viewScope);
+  const sum = computeSummary(items, viewScope);
+  simCfg.startMan = Math.round((kind === 'stock' ? sum.stockVal : sum.totalAssets) / 10000);
+  saveSim(); renderAll();
+}
+
+function renderFutureTab(items, sum) {
+  if (longState === 'idle' || longState === 'stale') setTimeout(() => ensureLongterm(), 0);
+  const head = `<div class="flex-between" style="margin-bottom:6px; gap:6px;"><span style="font-weight:800; font-size:15px;">🔮 미래 자산 시뮬레이터</span>${longData?.updated ? `<span class="muted" style="font-size:10.5px;">데이터 ${escapeHtml(longData.updated)}</span>` : ''}</div>`;
+  if (!longData || !longData.tickers) {
+    const msg = longState === 'loading' ? '⏳ 종목별 10년 과거 데이터를 불러오는 중…'
+      : '📭 아직 과거 데이터 파일이 없어요. 자동 수집이 한 번 돌면(또는 상단 ⚡수집) 보유·관심 종목의 10년 데이터가 만들어져요.';
+    return `<section class="card">${head}<div class="muted" style="font-size:12px; line-height:1.6;">${msg}</div>${longState === 'error' ? `<button class="btn btn-sm" style="margin-top:8px;" onclick="ensureLongterm(true)">다시 시도</button>` : ''}</section>`;
+  }
+
+  const mine = simMineComposition(items);
+  const comp = simCfg.mode === 'mine' ? mine.comp : simCfg.items;
+  const combo = simCombine(comp, simCfg.basis);
+  const startDefault = Math.round(sum.totalAssets / 10000);
+  const startMan = simCfg.startMan === null || simCfg.startMan === undefined ? startDefault : Number(simCfg.startMan);
+  const won = n => maskAmt(fmtKRW(n));
+  const short = n => maskAmt(fmtKRWShort(n) + '원');
+  const avail = Object.keys(longData.tickers);
+
+  // --- 1) 구성 카드 ---
+  const modeSeg = `<div class="seg" style="width:100%; display:grid; grid-template-columns:1fr 1fr; margin:8px 0 10px;">
+    <button class="${simCfg.mode === 'mine' ? 'active' : ''}" onclick="simSetMode('mine')">내 보유 비중 그대로</button>
+    <button class="${simCfg.mode === 'custom' ? 'active' : ''}" onclick="simSetMode('custom')">직접 조합</button>
+  </div>`;
+  const tkStats = tk => { const t = longData.tickers[tk]; return t ? seriesStats(t.p, t.d) : null; };
+  const statLine = st => st ? `<span class="muted num" style="font-size:10.5px;">${st.years.toFixed(1)}년 · 주가 연 <b class="${pnlCls(st.priceCagr)}">${fmtSignedPct(st.priceCagr * 100)}</b> · 배당 <b class="green">${(st.divYield * 100).toFixed(2)}%</b></span>` : '';
+  let compHtml = '';
+  if (simCfg.mode === 'mine') {
+    compHtml = mine.comp.length
+      ? mine.comp.map(c => `<div class="flex-between" style="padding:5px 0; border-bottom:1px solid var(--border-soft); gap:8px;">
+          <div style="min-width:0;"><div style="font-size:12.5px; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(simShort(c.tk))}${simLeverage(c.tk) > 1 ? ` <span class="badge badge-red" style="font-size:9.5px;">${simLeverage(c.tk)}배</span>` : ''}</div>${statLine(tkStats(c.tk))}</div>
+          <b class="num" style="font-size:12.5px; flex-shrink:0;">${c.w.toFixed(1)}%</b></div>`).join('')
+      : `<div class="muted" style="font-size:12px;">이 보기에 보유 종목이 없어요.</div>`;
+    if (mine.miss.length) compHtml += `<div class="muted" style="font-size:11px; margin-top:6px;">⏳ 과거 데이터 대기로 제외: ${mine.miss.map(t => escapeHtml(simShort(t))).join(', ')} (다음 주간 수집 때 포함)</div>`;
+  } else {
+    const wTot = simCfg.items.reduce((s, x) => s + (Number(x.w) || 0), 0);
+    compHtml = simCfg.items.map((x, i) => `
+      <div style="padding:6px 0; border-bottom:1px solid var(--border-soft);">
+        <div class="flex-between" style="gap:6px;">
+          <select class="rb-input wide" style="flex:1; min-width:0;" onchange="simSetTk(${i}, this.value)" aria-label="종목 선택">
+            ${avail.map(t => `<option value="${escapeHtml(t)}" ${t === x.tk ? 'selected' : ''}>${escapeHtml(simLabel(t))}</option>`).join('')}
+            ${!avail.includes(x.tk) ? `<option value="${escapeHtml(x.tk)}" selected>${escapeHtml(x.tk)} (데이터 없음)</option>` : ''}
+          </select>
+          <input class="rb-input num" type="number" inputmode="decimal" min="0" max="100" step="1" value="${Number(x.w) || 0}" onchange="simSetW(${i}, this.value)" aria-label="비중(%)" />
+          <span class="muted">%</span>
+          <button class="btn btn-sm" aria-label="삭제" onclick="simDel(${i})">✕</button>
+        </div>
+        <div style="margin-top:3px;">${statLine(tkStats(x.tk))}${simLeverage(x.tk) > 1 ? ` <span class="badge badge-red" style="font-size:9.5px;">${simLeverage(x.tk)}배 레버리지</span>` : ''}</div>
+      </div>`).join('') + `
+      <div class="flex-between" style="margin-top:8px; gap:6px; flex-wrap:wrap;">
+        <span class="num" style="font-size:12px;">합계 <b class="${Math.abs(wTot - 100) < 0.05 ? 'green' : 'amber'}">${wTot.toFixed(1)}%</b>${Math.abs(wTot - 100) >= 0.05 && wTot > 0 ? ' <span class="muted" style="font-size:11px;">→ 비율대로 100%로 맞춰 계산</span>' : ''}</span>
+        <div class="flex-wrap" style="gap:5px;"><button class="btn btn-sm" onclick="simEqualize()">똑같이 나누기</button><button class="btn btn-sm btn-primary" onclick="simAdd()">+ 종목</button></div>
+      </div>`;
+  }
+  const compCard = `<section class="card">${head}
+    <div class="muted" style="font-size:11.5px; line-height:1.55;">종목마다 <b>실제 과거 10년</b>의 월별 주가 수익률과 배당 수익률로 계산해요. 여러 종목을 섞으면 매달 정한 비중대로 다시 맞춘다고 가정해요.</div>
+    ${modeSeg}${compHtml}</section>`;
+
+  // --- 2) 조건 카드 ---
+  const field = (lbl, inner) => `<label style="font-size:11px; min-width:0; display:block;"><span class="muted">${lbl}</span><div style="margin-top:3px;">${inner}</div></label>`;
+  const numIn = (k, val, ph, step = 1) => `<input class="rb-input wide num" type="number" inputmode="numeric" min="0" step="${step}" placeholder="${ph}" value="${val ?? ''}" onchange="simUpdate('${k}', this.value)" />`;
+  const condCard = `<section class="card">
+    <div style="font-weight:800; font-size:13.5px; margin-bottom:8px;">조건</div>
+    <div class="grid-2" style="gap:8px;">
+      ${field('시작 금액 (만원)', numIn('startMan', startMan, String(startDefault)))}
+      ${field('매달 넣을 돈 (만원)', numIn('monthlyMan', simCfg.monthlyMan, '0'))}
+    </div>
+    <div class="flex-wrap" style="gap:5px; margin:6px 0 9px;">
+      <button class="btn btn-sm" onclick="simUseAssets('total')">총자산 넣기 (${short(sum.totalAssets)})</button>
+      <button class="btn btn-sm" onclick="simUseAssets('stock')">주식만 (${short(sum.stockVal)})</button>
+    </div>
+    <div class="grid-2" style="gap:8px;">
+      ${field('기간 (년)', `<select class="rb-input wide" onchange="simUpdate('years', this.value)">${[5, 10, 15, 20, 25, 30, 40].map(y => `<option value="${y}" ${Number(simCfg.years) === y ? 'selected' : ''}>${y}년</option>`).join('')}${![5, 10, 15, 20, 25, 30, 40].includes(Number(simCfg.years)) ? `<option selected>${simCfg.years}년</option>` : ''}</select>`)}
+      ${field('과거 데이터 기준', `<select class="rb-input wide" onchange="simUpdate('basis', this.value)">${Object.entries(SIM_BASIS).map(([k, v]) => `<option value="${k}" ${simCfg.basis === k ? 'selected' : ''}>${v}</option>`).join('')}</select>`)}
+      ${field('배당', `<select class="rb-input wide" onchange="simUpdate('reinvest', this.value === '1')"><option value="1" ${simCfg.reinvest ? 'selected' : ''}>재투자</option><option value="0" ${!simCfg.reinvest ? 'selected' : ''}>받아서 쓰기</option></select>`)}
+      ${field('배당 세금', `<select class="rb-input wide" onchange="simUpdate('taxRate', this.value)">${[[15.4, '일반 15.4%'], [15, '미국 15%'], [9.9, 'ISA 초과 9.9%'], [0, 'ISA·연금 0%']].map(([v, l]) => `<option value="${v}" ${Number(simCfg.taxRate) === v ? 'selected' : ''}>${l}</option>`).join('')}</select>`)}
+      ${field('목표 자산 (만원, 선택)', numIn('goalMan', simCfg.goalMan || '', '예: 100000 = 10억'))}
+      ${field('금액 표시', `<select class="rb-input wide" onchange="simUpdate('inflation', this.value === '1')"><option value="0" ${!simCfg.inflation ? 'selected' : ''}>그때 금액 그대로</option><option value="1" ${simCfg.inflation ? 'selected' : ''}>오늘 가치로 (물가 2.5%)</option></select>`)}
+    </div>
+  </section>`;
+
+  if (!combo) {
+    return compCard + condCard + `<section class="card muted" style="font-size:12px;">계산할 종목이 없어요. 비중이 0보다 큰 종목을 하나 이상 넣어 주세요.</section>`;
+  }
+
+  // --- 3) 결과 ---
+  const st = seriesStats(combo.P, combo.D);
+  const cfg = { start: startMan * 10000, monthly: Number(simCfg.monthlyMan || 0) * 10000, years: Number(simCfg.years) || 20, reinvest: Boolean(simCfg.reinvest), taxRate: Number(simCfg.taxRate) || 0, goal: Number(simCfg.goalMan || 0) * 10000 };
+  const memoKey = JSON.stringify([combo.start, combo.end, combo.rows, cfg, longData.updated]);
+  if (simMemo.key !== memoKey) simMemo = { key: memoKey, res: runSimulation(combo.P, combo.D, cfg) };
+  const res = simMemo.res;
+  const defl = y => simCfg.inflation ? Math.pow(1.025, y) : 1;
+  const R = res.map(r => ({ ...r, principal: r.principal / defl(r.y), p10: r.p10 / defl(r.y), p50: r.p50 / defl(r.y), p90: r.p90 / defl(r.y), inc50: r.inc50 / defl(r.y), paid50: r.paid50 / defl(r.y) }));
+  const last = R[R.length - 1];
+  const thisYear = +todayKst().slice(0, 4);
+  const goalY = cfg.goal > 0 ? R.find(r => r.y > 0 && r.p50 >= cfg.goal) : null;
+  const divGoal = Number(divOpt.monthlyGoal || 0);
+  const divGoalY = divGoal > 0 ? R.find(r => r.y > 0 && r.inc50 >= divGoal) : null;
+  const levTks = combo.rows.filter(c => simLeverage(c.tk) > 1).map(c => simShort(c.tk));
+
+  // 팬 차트 (하위10~상위10% 띠 + 중앙값 선 + 넣은 돈 점선)
+  const maxV = Math.max(...R.map(r => r.p90), ...R.map(r => r.principal), 1);
+  const toX = y => 2 + (y / last.y) * 96;
+  const toY = v => 4 + (1 - v / (maxV * 1.06)) * 92;
+  simPts = R.map(r => ({ ...r, x: toX(r.y), y50: toY(r.p50) }));
+  const band = `M${R.map(r => `${(toX(r.y) * 10).toFixed(1)},${toY(r.p90).toFixed(2)}`).join(' L')} L${[...R].reverse().map(r => `${(toX(r.y) * 10).toFixed(1)},${toY(r.p10).toFixed(2)}`).join(' L')} Z`;
+  const mid = R.map(r => `${(toX(r.y) * 10).toFixed(1)},${toY(r.p50).toFixed(2)}`).join(' ');
+  const prin = R.map(r => `${(toX(r.y) * 10).toFixed(1)},${toY(r.principal).toFixed(2)}`).join(' ');
+  const grid = [4, 50, 96].map(y => `<line x1="0" x2="1000" y1="${y}" y2="${y}" stroke="var(--border)" stroke-width="1" vector-effect="non-scaling-stroke" />`).join('');
+  const lp = simPts[simPts.length - 1];
+
+  const yearsShow = [1, 3, 5, 10, 15, 20, 25, 30, 40, 50].filter(y => y < last.y);
+  yearsShow.push(last.y);
+  const tableRows = yearsShow.map(y => { const r = R[y]; return `<tr><td>${y}년 <span class="muted">(${thisYear + y})</span></td><td>${short(r.principal)}</td><td><b>${short(r.p50)}</b></td><td class="muted">${short(r.p10)}~${short(r.p90)}</td><td class="green">${short(r.inc50)}</td></tr>`; }).join('');
+
+  const tkTable = combo.rows.map(c => {
+    const t = longData.tickers[c.tk]; const s1 = seriesStats(t.p, t.d);
+    return `<tr><td><b>${escapeHtml(simShort(c.tk))}</b> <span class="muted">${c.w.toFixed(0)}%</span></td><td>${s1.years.toFixed(1)}년</td><td class="${pnlCls(s1.priceCagr)}">${fmtSignedPct(s1.priceCagr * 100)}</td><td class="green">${(s1.divYield * 100).toFixed(2)}%</td><td>${(s1.vol * 100).toFixed(0)}%</td><td class="down">${(s1.mdd * 100).toFixed(0)}%</td></tr>`;
+  }).join('');
+
+  const resultCard = `<section class="card">
+    <div class="flex-between" style="gap:6px; margin-bottom:4px;"><span style="font-weight:800; font-size:13.5px;">${last.y}년 뒤 (${thisYear + last.y}년)</span><span class="muted" style="font-size:10.5px;">${simCfg.inflation ? '오늘 가치 기준' : '그때 금액'}</span></div>
+    <div class="num" style="font-size:22px; font-weight:800; letter-spacing:-0.3px;">${won(last.p50)}</div>
+    <div class="muted num" style="font-size:11.5px; margin-top:2px;">보통(중앙값) · 나쁠 때 ${short(last.p10)} ~ 좋을 때 ${short(last.p90)}</div>
+    <div class="rb-sum num">
+      <div><div class="hs-lbl">넣은 돈 합계</div><div class="hs-val">${short(last.principal)}</div></div>
+      <div><div class="hs-lbl">불어난 돈</div><div class="hs-val ${pnlCls(last.p50 - last.principal)}">${short(last.p50 - last.principal)}</div></div>
+      <div><div class="hs-lbl">월 배당 (세후)</div><div class="hs-val green">${short(last.inc50)}</div></div>
+    </div>
+    ${!simCfg.reinvest ? `<div class="muted num" style="font-size:11px; margin-top:6px;">배당을 받아서 쓰면 ${last.y}년 동안 받는 배당 합계 약 ${short(last.paid50)} (자산에는 미포함)</div>` : ''}
+    ${(cfg.goal > 0 || divGoal > 0) ? `<div class="subbox num" style="margin-top:9px; font-size:12px; line-height:1.6;">
+      ${cfg.goal > 0 ? `🎯 목표 자산 ${short(cfg.goal)}: ${goalY ? `<b>약 ${goalY.y}년 뒤 (${thisYear + goalY.y}년)</b>` : `<b class="amber">${last.y}년 안에는 어려움</b>`} · ${last.y}년 뒤 달성 확률 <b>${Math.round((res[res.length - 1].goalProb || 0) * 100)}%</b><br/>` : ''}
+      ${divGoal > 0 ? `💰 월배당 목표 ${short(divGoal)}: ${divGoalY ? `<b>약 ${divGoalY.y}년 뒤 (${thisYear + divGoalY.y}년)</b>` : `<b class="amber">${last.y}년 안에는 어려움</b>`} <span class="muted">(배당 탭 목표)</span>` : ''}
+    </div>` : ''}
+    <div id="futWrap" style="position:relative; height:170px; margin-top:12px;">
+      <svg viewBox="0 0 1000 100" preserveAspectRatio="none" style="position:absolute; inset:0; width:100%; height:100%; overflow:visible;" aria-hidden="true">
+        ${grid}
+        <path d="${band}" fill="rgba(59,130,246,0.14)" />
+        <polyline points="${prin}" fill="none" stroke="var(--subtle)" stroke-width="1.5" stroke-dasharray="4 3" vector-effect="non-scaling-stroke" />
+        <polyline points="${mid}" fill="none" stroke="#3b82f6" stroke-width="2.2" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round" />
+      </svg>
+      <span class="muted num" style="position:absolute; left:0; top:-2px; font-size:10px; background:var(--card); padding:0 3px; border-radius:4px;">${short(maxV)}</span>
+      <div id="futCross" class="hidden" style="position:absolute; top:0; bottom:0; width:1px; background:rgba(148,163,184,0.7); pointer-events:none;"></div>
+      <div id="futDot" style="position:absolute; left:${lp.x}%; top:${lp.y50}%; width:9px; height:9px; border-radius:999px; background:#3b82f6; box-shadow:0 0 0 2px var(--card); transform:translate(-50%,-50%); pointer-events:none;"></div>
+      <div id="futTip" class="hidden num" style="position:absolute; top:2px; padding:4px 8px; background:var(--card); border:1px solid var(--border); border-radius:8px; font-size:11px; white-space:nowrap; pointer-events:none; z-index:2; box-shadow:0 4px 12px rgba(0,0,0,0.18);"></div>
+      <div style="position:absolute; inset:0; touch-action:pan-y; cursor:crosshair;" onpointermove="futHover(event)" onpointerdown="futHover(event)" onpointerleave="futLeave(event)"></div>
+    </div>
+    <div class="flex-between muted num" style="font-size:10px; margin-top:4px;">
+      <span>지금</span>
+      <span><span style="color:#3b82f6;">━</span> 보통 · <span style="color:#3b82f6; opacity:0.5;">█</span> 나쁠 때~좋을 때 · <span>┄</span> 넣은 돈</span>
+      <span>${last.y}년 뒤</span>
+    </div>
+    <details style="margin-top:8px;">
+      <summary class="muted" style="cursor:pointer; font-size:11px;">연도별 표로 보기</summary>
+      <div style="overflow-x:auto;"><table class="sim-tbl num"><thead><tr><th>시점</th><th>넣은 돈</th><th>보통</th><th>나쁠 때~좋을 때</th><th>월배당</th></tr></thead><tbody>${tableRows}</tbody></table></div>
+    </details>
+  </section>`;
+
+  const histCard = `<section class="card">
+    <div class="flex-between" style="gap:6px; margin-bottom:6px;"><span style="font-weight:800; font-size:13.5px;">이 조합의 과거 성적</span><span class="muted num" style="font-size:10.5px;">${combo.start.replace('-', '.')}~${combo.end.replace('-', '.')} · ${st.years.toFixed(1)}년</span></div>
+    <div class="rb-sum num" style="margin-top:0;">
+      <div><div class="hs-lbl">연평균 주가</div><div class="hs-val ${pnlCls(st.priceCagr)}">${fmtSignedPct(st.priceCagr * 100)}</div></div>
+      <div><div class="hs-lbl">평균 배당률</div><div class="hs-val green">${(st.divYield * 100).toFixed(2)}%</div></div>
+      <div><div class="hs-lbl">배당 포함 연</div><div class="hs-val ${pnlCls(st.totalCagr)}">${fmtSignedPct(st.totalCagr * 100)}</div></div>
+    </div>
+    <div class="rb-sum num">
+      <div><div class="hs-lbl">출렁임(변동성)</div><div class="hs-val">${(st.vol * 100).toFixed(1)}%</div></div>
+      <div><div class="hs-lbl">최대 하락(MDD)</div><div class="hs-val down">${(st.mdd * 100).toFixed(1)}%</div></div>
+      <div><div class="hs-lbl">최악의 1년</div><div class="hs-val ${pnlCls(st.worst12 ?? 0)}">${st.worst12 === null ? '-' : fmtSignedPct(st.worst12 * 100)}</div></div>
+    </div>
+    ${st.years < 3 ? `<div class="subbox" style="margin-top:9px; font-size:11.5px; border-color:var(--amber);">⚠️ 고른 종목이 모두 겹치는 기간이 <b>${st.years.toFixed(1)}년</b>뿐이에요. 상장한 지 얼마 안 된 종목이 있으면 그 기간에 맞춰져서 결과가 들쭉날쭉할 수 있어요.</div>` : ''}
+    ${levTks.length ? `<div class="subbox" style="margin-top:9px; font-size:11.5px; border-color:var(--up);">⚠️ <b>${levTks.map(escapeHtml).join(', ')}</b>는 레버리지 상품이에요. 과거 상승장 수익률이 그대로 이어진다고 보면 결과가 크게 부풀려질 수 있어요. '최근 3년/5년'이나 일반 지수 ETF로 바꿔서도 비교해 보세요.</div>` : ''}
+    <details style="margin-top:8px;" open>
+      <summary class="muted" style="cursor:pointer; font-size:11px;">종목별 과거 성적 (각자 전체 기간)</summary>
+      <div style="overflow-x:auto;"><table class="sim-tbl num"><thead><tr><th>종목</th><th>기간</th><th>주가/년</th><th>배당</th><th>변동성</th><th>MDD</th></tr></thead><tbody>${tkTable}</tbody></table></div>
+    </details>
+    <div class="muted" style="font-size:11px; line-height:1.55; margin-top:8px;">※ 계산 방법: 과거 월별 수익을 12개월 묶음으로 무작위로 이어 붙여 600가지 미래를 만들고, 가운데(보통)·하위 10%(나쁠 때)·상위 10%(좋을 때)를 보여줘요. 매달 넣는 돈은 월초에 같은 비중으로 산다고 보고, 매매 수수료·환율 변화·세금(배당 제외)은 빠져 있어요. <b>과거 수익률이 미래를 보장하지 않아요.</b></div>
+  </section>`;
+
+  return compCard + condCard + resultCard + histCard;
+}
+
+function futShow(i) {
+  const p = simPts[i];
+  const cross = document.getElementById('futCross'), tip = document.getElementById('futTip'), dot = document.getElementById('futDot');
+  if (!p || !cross || !tip || !dot) return;
+  cross.style.left = p.x + '%'; cross.classList.remove('hidden');
+  dot.style.left = p.x + '%'; dot.style.top = p.y50 + '%';
+  const s = n => maskAmt(fmtKRWShort(n) + '원');
+  tip.innerHTML = `<b style="font-size:12px;">${p.y === 0 ? '지금' : `${p.y}년 뒤`}</b> <span class="muted">${+todayKst().slice(0, 4) + p.y}</span><div>보통 <b>${s(p.p50)}</b></div><div class="muted">${s(p.p10)} ~ ${s(p.p90)}</div><div class="muted">넣은 돈 ${s(p.principal)}</div>`;
+  tip.classList.remove('hidden');
+  tip.style.left = p.x > 55 ? '' : `calc(${p.x}% + 8px)`;
+  tip.style.right = p.x > 55 ? `calc(${100 - p.x}% + 8px)` : '';
+}
+function futHover(ev) {
+  if (!simPts.length) return;
+  const r = ev.currentTarget.getBoundingClientRect();
+  const xPct = ((ev.clientX - r.left) / r.width) * 100;
+  let best = 0;
+  simPts.forEach((p, i) => { if (Math.abs(p.x - xPct) < Math.abs(simPts[best].x - xPct)) best = i; });
+  futShow(best);
+}
+function futLeave(ev) {
+  if (ev && ev.pointerType === 'touch') return; // 손가락을 떼도 마지막 값은 계속 보이게
+  document.getElementById('futCross')?.classList.add('hidden');
+  document.getElementById('futTip')?.classList.add('hidden');
+}
+
+// =========================================================================
 // 매수 / 매도 (국내 증권사와 같은 이동평균법)
 //  - 매수: 새 평단 = (기존수량×기존평단 + 매수수량×매수가) ÷ 합친 수량
 //  - 매도: 수량만 줄고 평단은 유지, 차액은 실현손익으로 기록 (수수료·세금 제외)
@@ -4470,7 +5185,7 @@ function toggleSummaryExpand() { summaryExpanded = !summaryExpanded; renderAll()
 function toggleAllocChart() { allocOpen = !allocOpen; saveLS('mad_alloc_open_v1', allocOpen); renderAll(); }
 function setMarketFilter(m) { marketFilter = m; renderAll(); }
 function setHoldingSort(s) { holdingSort = s; renderAll(); }
-function setChartType(c) { chartType = c; renderAll(); }
+function setChartType(c) { chartType = c; saveLS('mad_chart_type_v1', c); renderAll(); }
 function setAllocGroup(g) { allocGroup = g; renderAll(); }
 function togglePrivacyMode() {
   privacyMode = !privacyMode;
