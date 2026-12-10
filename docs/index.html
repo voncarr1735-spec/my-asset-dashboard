@@ -172,7 +172,8 @@
     }
     .subtabs button {
       border: 0; background: transparent; color: var(--muted);
-      font-size: 12px; font-weight: 700; padding: 7px 4px; border-radius: 10px; cursor: pointer; white-space: nowrap;
+      font-size: 11.5px; font-weight: 700; padding: 7px 3px; border-radius: 10px; cursor: pointer;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
       transition: background 0.15s, color 0.15s;
     }
     .subtabs button.active { background: var(--primary); color: #fff; }
@@ -4058,7 +4059,7 @@ function renderRebalanceTab(items, sum) {
       const usdTxt = r.market === 'US' ? ` <span class="muted">(${maskAmt(fmtUSD(r.shares * r.price))})</span>` : '';
       const btns = r.idxs.length === 1
         ? `<button class="btn btn-sm ${r.side === 'BUY' ? 'btn-buy' : 'btn-sell'}" onclick="openTradeModal(${r.idxs[0]}, '${r.side}', ${r.shares})">입력</button>`
-        : r.idxs.map(i => `<button class="btn btn-sm ${r.side === 'BUY' ? 'btn-buy' : 'btn-sell'}" onclick="openTradeModal(${i}, '${r.side}', ${r.side === 'SELL' ? Math.min(r.shares, Math.floor(Number(holdings[i]?.qty || 0))) : r.shares})">${escapeHtml(ACCOUNT_META[holdings[i]?.account || 'GENERAL']?.label || '일반')} 입력</button>`).join('');
+        : r.idxs.map(i => `<button class="btn btn-sm ${r.side === 'BUY' ? 'btn-buy' : 'btn-sell'}" onclick="openTradeModal(${i}, '${r.side}', ${r.side === 'SELL' ? Math.min(r.shares, Number(holdings[i]?.qty || 0)) : r.shares})">${escapeHtml(ACCOUNT_META[holdings[i]?.account || 'GENERAL']?.label || '일반')} 입력</button>`).join('');
       act = `<span><b class="${r.side === 'BUY' ? 'up' : 'down'}">${r.side === 'BUY' ? '▲ 매수' : '▼ 매도'} ${maskAmt(fmtQty(r.shares) + '주')}</b> · ${won(r.amt)}${usdTxt}<br/><span class="muted" style="font-size:11px;">실행 후 ${r.afterPct.toFixed(1)}% · 1주 ${fmtPx(r.market, r.price)}</span></span>
              <span class="flex-wrap" style="gap:4px; justify-content:flex-end;">${btns}</span>`;
     }
@@ -4191,7 +4192,7 @@ function renderHeatmap(items, sum) {
   const s = groups.find(g => g.key === heatSel);
   const detail = s
     ? `<div class="subbox num" style="margin-top:8px; font-size:12px; line-height:1.55;">
-         <b>${escapeHtml(s.label)}</b> <span class="muted">${s.accounts.map(a => ACCOUNT_META[a]?.label || a).join('·')} · 비중 ${(s.val / Math.max(1, stockTotal) * 100).toFixed(1)}% (주식 중)</span><br/>
+         <b>${escapeHtml(s.label)}</b> <span class="muted">${s.accounts.map(a => escapeHtml(ACCOUNT_META[a]?.label || a)).join('·')} · 비중 ${(s.val / Math.max(1, stockTotal) * 100).toFixed(1)}% (주식 중)</span><br/>
          평가 ${maskAmt(fmtKRW(s.val))} · 오늘 <b class="${pnlCls(s.dayPct)}">${fmtSignedPct(s.dayPct)}</b> <span class="${pnlCls(s.today)}">${maskAmt(fmtSignedKRW(s.today))}</span> · 수익률 <b class="${pnlCls(s.retPct)}">${fmtSignedPct(s.retPct)}</b>
        </div>`
     : `<div class="muted" style="font-size:11px; margin-top:7px;">칸 크기 = 보유 비중 · 색 = ${heatMetric === 'day' ? '오늘 등락' : '총 수익률'} (빨강 상승 · 파랑 하락 · ±${cap}%에서 가장 진함) · 칸을 누르면 자세히 · 현금 제외</div>`;
@@ -4331,14 +4332,14 @@ function renderExDivCalendar(items) {
       })()
     : '';
   const listEv = exSelDay && exSelDay.startsWith(ymKey) ? monthEv.filter(e => e.d === exSelDay) : monthEv;
-  const monthTotal = monthEv.filter(e => e.st !== 'actual' || e.d >= today).reduce((s, e) => s + e.payKrw, 0);
+  const monthTotal = monthEv.reduce((s, e) => s + e.payKrw, 0);
   const stBadge = e => e.st === 'confirmed' ? '<span class="badge badge-green">확정</span>'
     : e.st === 'estimated' ? '<span class="badge" style="background:rgba(251,191,36,0.14); color:var(--amber);">예상</span>'
     : '<span class="badge" style="background:var(--card2); color:var(--muted);">지남</span>';
   const fmtPer = (m, a) => m === 'US' ? '$' + (a < 0.1 ? a.toFixed(4) : a.toFixed(3)) : Math.round(a).toLocaleString('ko-KR') + '원';
   const rows = listEv.map(e => {
     const dd = daysBetween(today, e.d);
-    const accs = e.accounts.length > 1 ? `<span class="quiet-tag">${e.accounts.map(a => ACCOUNT_META[a]?.label || a).join('·')}</span>` : (ACCOUNT_META[e.accounts[0]]?.quiet || '');
+    const accs = e.accounts.length > 1 ? `<span class="quiet-tag">${e.accounts.map(a => escapeHtml(ACCOUNT_META[a]?.label || a)).join('·')}</span>` : (ACCOUNT_META[e.accounts[0]]?.quiet || '');
     return `<div class="trade-row num">
       <div style="min-width:0;">
         <div><b>${e.d.slice(5).replace('-', '.')}(${WD_KO[dowOf(e.d)]})</b> ${e.st !== 'actual' && dd >= 0 ? `<span class="${dd <= 3 ? 'up' : 'muted'}" style="font-weight:700;">${dd === 0 ? '오늘' : `D-${dd}`}</span>` : ''} · <b>${escapeHtml(e.label)}</b> ${accs} ${stBadge(e)}</div>
@@ -4364,7 +4365,7 @@ function renderExDivCalendar(items) {
       <div class="ex-grid">${cells}</div>
       <div class="flex-between muted" style="font-size:10.5px; margin-top:8px; gap:6px; flex-wrap:wrap;">
         <span><span class="ex-dot" style="background:var(--green);"></span> 확정 <span class="ex-dot" style="background:var(--amber); margin-left:6px;"></span> 예상 <span class="ex-dot" style="background:var(--subtle); margin-left:6px;"></span> 지난 배당락</span>
-        <span class="num">이달 예상 수령 <b class="green">${maskAmt(fmtKRW(monthTotal))}</b></span>
+        <span class="num">이달 배당 합계 <b class="green">${maskAmt(fmtKRW(monthTotal))}</b></span>
       </div>
     </section>
     <div class="flex-between" style="margin:6px 2px 8px;">
@@ -4448,12 +4449,13 @@ function simCombine(comp, basis) {
   if (basis === '5y') start = Math.max(start, end - 59);
   if (basis === '3y') start = Math.max(start, end - 35);
   const n = end - start + 1;
+  if (cover(start) < SIM_MIN_COVER - 1e-9 || n < SIM_MIN_MONTHS) return { empty: true, young: young.map(c => c.tk) };
   const P = new Array(n).fill(0), D = new Array(n).fill(0);
   for (let i = 0; i < n; i++) {
     const mi = start + i;
     const av = info.filter(x => mi >= x.s0 && mi <= x.e0);
     const aw = av.reduce((a, x) => a + x.w, 0);
-    av.forEach(x => { const k = mi - x.s0; P[i] += (x.w / aw) * (x.t.p[k] || 0); D[i] += (x.w / aw) * (x.t.d[k] || 0); });
+    if (aw > 0) av.forEach(x => { const k = mi - x.s0; P[i] += (x.w / aw) * (x.t.p[k] || 0); D[i] += (x.w / aw) * (x.t.d[k] || 0); });
   }
   const missingEarly = info.filter(x => x.s0 > start).map(x => ({ tk: x.tk, s: ymFromIndex(x.s0) }));
   return {
@@ -4482,8 +4484,8 @@ function seriesStats(P, D) {
   for (let i = 11; i < n; i++) { const r = tot[i] / (i >= 12 ? tot[i - 12] : 1) - 1; if (worst12 === null || r < worst12) worst12 = r; }
   return {
     years: yrs,
-    priceCagr: Math.pow(gp, 1 / yrs) - 1,
-    totalCagr: Math.pow(gt, 1 / yrs) - 1,
+    priceCagr: gp > 0 ? Math.pow(gp, 1 / yrs) - 1 : -1,
+    totalCagr: gt > 0 ? Math.pow(gt, 1 / yrs) - 1 : -1,
     divYield: (dSum / n) * 12,
     vol: sd * Math.sqrt(12),
     mdd,
@@ -4533,12 +4535,13 @@ function runSimulation(P, D, cfg) {
   const pct = (arr, q) => { const a = Array.from(arr).sort((x, y) => x - y); return a[Math.min(a.length - 1, Math.max(0, Math.round(q * (a.length - 1))))]; };
   const out = [];
   for (let y = 0; y <= years; y++) {
+    const defl = cfg.inflation ? Math.pow(1.025, y) : 1;
     out.push({
       y,
       principal: start + monthly * 12 * y,
       p10: pct(vals[y], 0.1), p50: pct(vals[y], 0.5), p90: pct(vals[y], 0.9),
       inc50: pct(incs[y], 0.5), paid50: pct(paids[y], 0.5),
-      goalProb: cfg.goal > 0 ? Array.from(vals[y]).filter(v => v >= cfg.goal).length / PATHS : null
+      goalProb: cfg.goal > 0 ? Array.from(vals[y]).filter(v => (v / defl) >= cfg.goal).length / PATHS : null
     });
   }
   return out;
@@ -4674,7 +4677,7 @@ function renderFutureTab(items, sum) {
 
   // --- 3) 결과 ---
   const st = seriesStats(combo.P, combo.D);
-  const cfg = { start: startMan * 10000, monthly: Number(simCfg.monthlyMan || 0) * 10000, years: Number(simCfg.years) || 20, reinvest: Boolean(simCfg.reinvest), taxRate: Number(simCfg.taxRate) || 0, goal: Number(simCfg.goalMan || 0) * 10000 };
+  const cfg = { start: startMan * 10000, monthly: Number(simCfg.monthlyMan || 0) * 10000, years: Number(simCfg.years) || 20, reinvest: Boolean(simCfg.reinvest), taxRate: Number(simCfg.taxRate) || 0, goal: Number(simCfg.goalMan || 0) * 10000, inflation: Boolean(simCfg.inflation) };
   const memoKey = JSON.stringify([combo.start, combo.end, combo.rows, cfg, longData.updated]);
   if (simMemo.key !== memoKey) simMemo = { key: memoKey, res: runSimulation(combo.P, combo.D, cfg) };
   const res = simMemo.res;
@@ -5293,7 +5296,7 @@ function updateBackupHint() {
 function clearAiHistory() { aiHistory = []; saveLS(STORAGE_KEYS.AI_HISTORY, aiHistory); renderAll(); showToast('분석 기록을 초기화했습니다.'); }
 
 function exportPortfolio() {
-  const blob = new Blob([JSON.stringify({ holdings, watchlist, cash, smaState, divOpt, aiHistory, watchAiMap, trades, assetHistory, rebalTargets }, null, 2)], { type:'application/json' });
+  const blob = new Blob([JSON.stringify({ holdings, watchlist, cash, smaState, divOpt, aiHistory, watchAiMap, trades, assetHistory, rebalTargets, rebalOpt, simCfg }, null, 2)], { type:'application/json' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `my-asset-backup-${new Date().toISOString().slice(0,10)}.json`; a.click();
   markBackedUp();
   showToast('포트폴리오·현금·거래내역·자산추이 백업 완료');
@@ -5319,6 +5322,8 @@ function applyPortfolioJsonObject(j) {
   if (j.watchAiMap && typeof j.watchAiMap === 'object') { watchAiMap = j.watchAiMap; saveLS(STORAGE_KEYS.WATCH_AI, watchAiMap); }
   if (Array.isArray(j.trades)) { trades = j.trades; saveLS(STORAGE_KEYS.TRADES, trades); }
   if (j.rebalTargets && typeof j.rebalTargets === 'object') { rebalTargets = { LIQUID:{}, ALL:{}, PENSION:{}, ...j.rebalTargets }; saveLS(STORAGE_KEYS.REBAL_TARGETS, rebalTargets); }
+  if (j.rebalOpt && typeof j.rebalOpt === 'object') { rebalOpt = { mode:'BOTH', band:1, ...j.rebalOpt }; saveLS(STORAGE_KEYS.REBAL_OPT, rebalOpt); }
+  if (j.simCfg && typeof j.simCfg === 'object') { simCfg = { mode:'mine', items:[], startMan:null, monthlyMan:100, years:20, reinvest:true, taxRate:15.4, inflation:false, basis:'all', goalMan:0, ...j.simCfg }; saveSim(); simMemo.key = ''; }
   if (Array.isArray(j.assetHistory)) {
     const byDate = new Map();
     j.assetHistory.forEach(e => { if (e && e.d) byDate.set(e.d, e); });
@@ -5357,7 +5362,7 @@ function applyPastedJson() {
 }
 
 async function copyPortfolioText() {
-  const txt = JSON.stringify({ holdings, watchlist, cash, smaState, divOpt, aiHistory, watchAiMap, trades, assetHistory, rebalTargets });
+  const txt = JSON.stringify({ holdings, watchlist, cash, smaState, divOpt, aiHistory, watchAiMap, trades, assetHistory, rebalTargets, rebalOpt, simCfg });
   try {
     await navigator.clipboard.writeText(txt);
     markBackedUp();
