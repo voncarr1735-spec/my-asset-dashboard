@@ -593,24 +593,24 @@
     <form onsubmit="saveCash(event)">
       <div class="field">
         <label>🇰🇷 일반 계좌 원화 현금 / 예수금 / CMA (원)</label>
-        <input id="cKrwGen" type="number" step="1000" min="0" placeholder="0" />
+        <input id="cKrwGen" type="number" step="1" min="0" inputmode="numeric" placeholder="0" />
       </div>
       <div class="field">
         <label>🛡️ ISA 계좌 원화 예수금 (원)</label>
-        <input id="cKrwIsa" type="number" step="1000" min="0" placeholder="0" />
+        <input id="cKrwIsa" type="number" step="1" min="0" inputmode="numeric" placeholder="0" />
       </div>
       <div class="field">
         <label>🇺🇸 미국 달러 현금 / 외화 예수금 ($ USD · 환율 자동 환산)</label>
-        <input id="cUsdGen" type="number" step="any" min="0" placeholder="0" />
+        <input id="cUsdGen" type="number" step="any" min="0" inputmode="decimal" placeholder="0" />
       </div>
       <div class="grid-2" style="padding-top:8px; border-top:1px solid var(--border); margin-bottom:4px;">
         <div class="field">
           <label>🌱 개인연금 예수금 (원)</label>
-          <input id="cKrwPension" type="number" step="1000" min="0" placeholder="0" />
+          <input id="cKrwPension" type="number" step="1" min="0" inputmode="numeric" placeholder="0" />
         </div>
         <div class="field">
           <label>🏛️ 퇴직연금 예수금/예금 (원)</label>
-          <input id="cKrwIrp" type="number" step="1000" min="0" placeholder="0" />
+          <input id="cKrwIrp" type="number" step="1" min="0" inputmode="numeric" placeholder="0" />
         </div>
       </div>
       <div class="subbox muted" style="font-size:11px; margin-bottom:12px;">
@@ -3497,6 +3497,7 @@ function openItemModal(kind) {
 function openEditModal(kind, idx) {
   convertingWatchIdx = null;
   const item = kind === 'holding' ? holdings[idx] : watchlist[idx];
+  if (!item) return;
   const q = lookupQuote(item.ticker);
   document.getElementById('itemModalTitle').textContent = `✎ ${item.name} 수정`;
   updateCatBadge();
@@ -4022,7 +4023,7 @@ function renderRebalanceTab(items, sum) {
           </select>
         </label>
         <label style="font-size:11px; min-width:0;"><span class="muted">이번에 추가로 넣을 돈 (원)</span>
-          <input class="rb-input wide num" style="margin-top:3px;" type="number" inputmode="numeric" min="0" step="10000" placeholder="0" value="${rebalExtra || ''}" onchange="setRebalExtra(this.value)" />
+          <input class="rb-input wide num" style="margin-top:3px;" type="number" inputmode="numeric" min="0" step="any" placeholder="0" value="${rebalExtra || ''}" onchange="setRebalExtra(this.value)" />
         </label>
       </div>
       <div class="rb-sum num">
@@ -4626,7 +4627,7 @@ function renderFutureTab(items, sum) {
             ${avail.map(t => `<option value="${escapeHtml(t)}" ${t === x.tk ? 'selected' : ''}>${escapeHtml(simLabel(t))}</option>`).join('')}
             ${!avail.includes(x.tk) ? `<option value="${escapeHtml(x.tk)}" selected>${escapeHtml(x.tk)} (데이터 없음)</option>` : ''}
           </select>
-          <input class="rb-input num" type="number" inputmode="decimal" min="0" max="100" step="1" value="${Number(x.w) || 0}" onchange="simSetW(${i}, this.value)" aria-label="비중(%)" />
+          <input class="rb-input num" type="number" inputmode="decimal" min="0" max="100" step="any" value="${Number(x.w) || 0}" onchange="simSetW(${i}, this.value)" aria-label="비중(%)" />
           <span class="muted">%</span>
           <button class="btn btn-sm" aria-label="삭제" onclick="simDel(${i})">✕</button>
         </div>

@@ -484,22 +484,33 @@ def monthly_series_from_daily(hist: Any) -> dict[str, Any] | None:
     if len(months) < 4:
         return None
 
+    # 연속 달력 월(ym_start..ym_end)로 정렬해 거래정지 등으로 빈 달이 있어도 인덱스가 밀리지 않게 보정
+    y0, m0 = map(int, months[0].split("-"))
+    y1, m1 = map(int, months[-1].split("-"))
+    start_idx, end_idx = y0 * 12 + (m0 - 1), y1 * 12 + (m1 - 1)
+    cal_months = [f"{i // 12:04d}-{(i % 12) + 1:02d}" for i in range(start_idx, end_idx + 1)]
+    if len(cal_months) < 4:
+        return None
+
     p: list[float] = []
     d: list[float] = []
-    for i in range(1, len(months)):
-        prev_c = month_close[months[i - 1]]
-        cur_c = month_close[months[i]]
-        if prev_c <= 0:
+    prev_c = month_close[cal_months[0]]
+    for ym in cal_months[1:]:
+        cur_c = month_close.get(ym)
+        if cur_c is None or prev_c <= 0:
+            p.append(0.0)
+            d.append(0.0)
             continue
         pr = cur_c / prev_c - 1.0
-        dr = month_div.get(months[i], 0.0) / prev_c
+        dr = month_div.get(ym, 0.0) / prev_c
         if math.isnan(pr) or abs(pr) > 3:  # 데이터 오류 방어
             pr = 0.0
         if math.isnan(dr) or dr < 0 or dr > 0.5:
             dr = 0.0
         p.append(round(pr, 5))
         d.append(round(dr, 5))
-    return {"s": months[1], "e": months[-1], "p": p, "d": d}
+        prev_c = cur_c
+    return {"s": cal_months[1], "e": cal_months[-1], "p": p, "d": d}
 
 
 def fetch_longterm_one(ticker: str, market: str, meta: dict[str, Any]) -> tuple[dict[str, Any] | None, str]:
