@@ -186,7 +186,7 @@
     nav.tabs {
       position: fixed; left: 50%; bottom: 0; transform: translateX(-50%); z-index: 45;
       width: 100%; max-width: 560px;
-      display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px;
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px;
       background: var(--nav-bg);
       backdrop-filter: blur(16px);
       border-top: 1px solid var(--border);
@@ -627,12 +627,10 @@
 <!-- 3. 하단 고정 6탭 앱 네비게이션 바 -->
 <nav class="tabs">
   <button id="tab-holdings" onclick="setTab('holdings')"><span class="tab-ic"><svg class="ic" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6.5" width="18" height="13.5" rx="2.5"/><path d="M6.5 6.5V5.5a2 2 0 0 1 2-2h8"/><path d="M15.5 13.2h2"/></svg></span><span>보유</span></button>
-  <button id="tab-market" onclick="setTab('market')"><span class="tab-ic"><svg class="ic" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 17l5.5-5.5 4 4 7.5-7.5"/><path d="M15 8h5.5v5.5"/></svg></span><span>시장</span></button>
+  <button id="tab-market" onclick="setTab(MARKET_VIEWS.includes(activeTab) ? 'market' : lastMarketView)"><span class="tab-ic"><svg class="ic" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 17l5.5-5.5 4 4 7.5-7.5"/><path d="M15 8h5.5v5.5"/></svg></span><span>시장</span></button>
   <button id="tab-dividend" onclick="setTab('dividend')"><span class="tab-ic"><svg class="ic" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="5.5"/><path d="M14.6 9.4a5.5 5.5 0 1 1-5.2 5.2"/></svg></span><span>배당</span></button>
   <button id="tab-watch" onclick="setTab('watch')"><span class="tab-ic"><svg class="ic" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg></span><span>관심</span></button>
-  <button id="tab-sma200" onclick="setTab('sma200')"><span class="tab-ic"><svg class="ic" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg></span><span>200일</span></button>
   <button id="tab-future" onclick="setTab('future')"><span class="tab-ic"><svg class="ic" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8.5 3v4M15.5 3v4"/></svg></span><span>미래</span></button>
-  <button id="tab-ai" onclick="setTab('ai')"><span class="tab-ic"><svg class="ic" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 3.5l1.9 5 5 1.9-5 1.9-1.9 5-1.9-5-5-1.9 5-1.9z"/><path d="M18.5 14.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg></span><span>AI</span></button>
 </nav>
 
 <!-- 현금(원화·달러) 입력 모달 -->
@@ -908,6 +906,55 @@
   </div>
 </div>
 
+<!-- 입금 / 출금 기록 모달 (월급 등 외부에서 들어오거나 나간 돈) -->
+<div id="flowModal" class="modal-bg hidden" onclick="if(event.target===this) closeModal('flowModal')">
+  <div class="modal">
+    <div class="flex-between" style="padding-bottom:10px; border-bottom:1px solid var(--border); margin-bottom:12px;">
+      <h2 style="font-size:15px; font-weight:800;">입금 / 출금 기록</h2>
+      <button class="btn btn-sm" onclick="closeModal('flowModal')">✕</button>
+    </div>
+    <div id="flNote" class="note info" style="margin-bottom:10px;"><div>월급·보너스처럼 <b>밖에서 새로 넣은 돈</b>(또는 생활비로 뺀 돈)을 적어 두면, 자산추이에서 이 돈을 빼고 <b>투자로 실제 번 돈</b>만 따로 계산합니다. 계좌끼리 옮긴 돈은 적지 않아도 됩니다.</div></div>
+    <div class="seg" style="width:100%; display:grid; grid-template-columns:1fr 1fr; margin-bottom:10px;">
+      <button type="button" id="flsIn" onclick="setFlowSide('IN')" style="font-size:13px; padding:7px;">입금 (넣은 돈)</button>
+      <button type="button" id="flsOut" onclick="setFlowSide('OUT')" style="font-size:13px; padding:7px;">출금 (뺀 돈)</button>
+    </div>
+    <form onsubmit="saveFlow(event)">
+      <div class="field">
+        <label>금액 (원)</label>
+        <input id="flAmt" type="number" step="1" min="1" inputmode="numeric" placeholder="예: 1000000" required oninput="updateFlowPreview()" />
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label>계좌</label>
+          <select id="flAcc" onchange="updateFlowPreview()">
+            <option value="GENERAL">일반</option>
+            <option value="ISA">ISA</option>
+            <option value="PENSION">개인연금</option>
+            <option value="IRP">퇴직연금</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>날짜</label>
+          <input id="flDate" type="date" />
+        </div>
+      </div>
+      <div class="field">
+        <label>메모 (선택)</label>
+        <input id="flMemo" type="text" maxlength="30" placeholder="예: 12월 월급" />
+      </div>
+      <label class="check-row" style="margin-bottom:10px; cursor:pointer;">
+        <input id="flSyncCash" type="checkbox" onchange="updateFlowPreview()" />
+        <span>해당 계좌 예수금(보유 현금)에도 함께 반영</span>
+      </label>
+      <div id="flowPreview" class="muted num" style="font-size:13px; margin-bottom:12px; line-height:1.6;"></div>
+      <div class="flex-between">
+        <button type="button" class="btn" onclick="closeModal('flowModal')">취소</button>
+        <button type="submit" id="flSubmit" class="btn btn-primary">기록</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <!-- 시장 지표 해설 모달 (터치 시 상승/하락 영향 & 유리 섹터 안내) -->
 <div id="macroGuideModal" class="modal-bg hidden" onclick="if(event.target===this) closeModal('macroGuideModal')">
   <div class="modal">
@@ -951,7 +998,9 @@ const STORAGE_KEYS = {
   LAST_BACKUP: 'mad_last_backup_v1',     // 마지막 JSON 백업/복원 시각 (데이터 유실 방지 알림용)
   REBAL_TARGETS: 'mad_rebal_targets_v1', // 목표 비중 { LIQUID:{'US:QLD':15,...}, ALL:{...}, PENSION:{...} }
   REBAL_OPT: 'mad_rebal_opt_v1',         // 리밸런싱 방식·허용오차
-  TRADE_SYNC_CASH: 'mad_trade_sync_cash_v1' // 매수·매도 시 예수금 반영 체크 기억
+  TRADE_SYNC_CASH: 'mad_trade_sync_cash_v1', // 매수·매도 시 예수금 반영 체크 기억
+  FLOWS: 'mad_flows_v1',                 // 입금·출금(월급 등 외부 자금) 기록 → 실제 수익률 계산
+  FLOW_OPT: 'mad_flow_opt_v1'            // 입출금 입력창 마지막 계좌·예수금 반영 체크
 };
 
 const CHART_COLORS = ['#3b82f6', '#34d399', '#f59e0b', '#a78bfa', '#f472b6', '#22d3ee', '#fb7185', '#84cc16'];
@@ -1028,6 +1077,8 @@ let watchAiMap = loadLS(STORAGE_KEYS.WATCH_AI, {});
 let watchAiLoading = null;
 let trades = loadLS(STORAGE_KEYS.TRADES, []);
 let assetHistory = loadLS(STORAGE_KEYS.ASSET_HISTORY, []);
+let flows = loadLS(STORAGE_KEYS.FLOWS, []);
+let flowSide = 'IN';
 let lastBackupAt = Number(loadLS(STORAGE_KEYS.LAST_BACKUP, 0) || 0);
 let trendRange = loadLS('mad_trend_range_v1', '3M');
 let trendBench = loadLS('mad_trend_bench_v1', 'NONE'); // 'NONE' | 'sp500' | 'nasdaq'
@@ -1048,6 +1099,8 @@ let viewScope = loadLS('mad_scope_v2', 'LIQUID'); // 'LIQUID'(기본: 유동자�
 const ICON_PATHS = {"info":"<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 11v5M12 7.6v.4\"/>","alert":"<path d=\"M12 3.8l8.8 15.4H3.2z\"/><path d=\"M12 10v4.4M12 17.2v.3\"/>","check":"<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M8 12.5l2.7 2.7L16 9.5\"/>","holdings":"<rect x=\"3\" y=\"6.5\" width=\"18\" height=\"13.5\" rx=\"2.5\"/><path d=\"M6.5 6.5V5.5a2 2 0 0 1 2-2h8\"/><path d=\"M15.5 13.2h2\"/>","market":"<path d=\"M3.5 17l5.5-5.5 4 4 7.5-7.5\"/><path d=\"M15 8h5.5v5.5\"/>","dividend":"<circle cx=\"9\" cy=\"9\" r=\"5.5\"/><path d=\"M14.6 9.4a5.5 5.5 0 1 1-5.2 5.2\"/>","watch":"<path d=\"M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z\"/>","sma200":"<circle cx=\"12\" cy=\"12\" r=\"8.5\"/><circle cx=\"12\" cy=\"12\" r=\"4.5\"/><circle cx=\"12\" cy=\"12\" r=\"1\" fill=\"currentColor\"/>","future":"<rect x=\"3.5\" y=\"5\" width=\"17\" height=\"15.5\" rx=\"2.5\"/><path d=\"M3.5 10h17M8.5 3v4M15.5 3v4\"/>","ai":"<path d=\"M11 3.5l1.9 5 5 1.9-5 1.9-1.9 5-1.9-5-5-1.9 5-1.9z\"/><path d=\"M18.5 14.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z\"/>","eye":"<path d=\"M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>","eyeOff":"<path d=\"M4 4l16 16\"/><path d=\"M9.9 5.7A10 10 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a17 17 0 0 1-2.8 3.6M6.4 7.2C3.9 8.9 2.5 12 2.5 12s3.5 6.5 9.5 6.5a9.6 9.6 0 0 0 4.2-1\"/><path d=\"M9.9 9.9a3 3 0 0 0 4.2 4.2\"/>","gear":"<circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1\"/>","refresh":"<path d=\"M20 12a8 8 0 1 1-2.3-5.6\"/><path d=\"M20 4v5h-5\"/>","bar":"<path d=\"M4 20h16\"/><rect x=\"5\" y=\"11\" width=\"3.5\" height=\"6\" rx=\"1\"/><rect x=\"10.25\" y=\"6\" width=\"3.5\" height=\"11\" rx=\"1\"/><rect x=\"15.5\" y=\"9\" width=\"3.5\" height=\"8\" rx=\"1\"/>","donut":"<circle cx=\"12\" cy=\"12\" r=\"8\"/><circle cx=\"12\" cy=\"12\" r=\"3.5\"/>","heat":"<rect x=\"3.5\" y=\"3.5\" width=\"17\" height=\"17\" rx=\"2\"/><path d=\"M12 3.5v17M12 11h8.5\"/>","shield":"<path d=\"M12 3l7.5 3v5.5c0 4.5-3.2 8.2-7.5 9.5-4.3-1.3-7.5-5-7.5-9.5V6z\"/>","trendUp":"<path d=\"M3.5 17l5.5-5.5 4 4 7.5-7.5\"/><path d=\"M15 8h5.5v5.5\"/>"};
 function ic(name, size = 16, sw = 1.9) { return `<svg class="ic" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON_PATHS[name] || ''}</svg>`; }
 let activeTab = 'holdings';
+const MARKET_VIEWS = ['market', 'sma200', 'ai'];
+let lastMarketView = loadLS('mad_market_view_v1', 'market');
 let marketFilter = 'ALL';
 let holdingSort = 'val'; // 기본: 보유금액 높은 순 ('val' | 'ret' | 'day' | 'div')
 let chartType = loadLS('mad_chart_type_v1', 'pie'); // 'bar' | 'pie' | 'heat'
@@ -1172,6 +1225,10 @@ async function bootstrap() {
   else { dataSource = 'saved'; showToast('최신 시세를 받지 못해 기기에 저장된 마지막 데이터로 표시 중입니다.'); }
   renderAll();
   startAutoRefresh();
+}
+// 오프라인·느린 네트워크에서도 앱이 열리도록 서비스 워커 등록 (앱 화면만 저장, 시세는 앱이 관리)
+if ('serviceWorker' in navigator && window.isSecureContext) {
+  window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => {}); });
 }
 
 // 종목 추가 검색창을 열 때만 전 종목 사전(약 1MB)을 받음 -> 첫 화면 로딩에서 제외
@@ -1589,7 +1646,8 @@ function renderAll(opts = {}) {
   if (atBtn) atBtn.textContent = allocOpen ? '비중 차트 ▴' : '비중 차트 ▾';
 
   if (allocOpen) renderAllocation(items, sum);
-  ['holdings', 'market', 'dividend', 'watch', 'sma200', 'future', 'ai'].forEach(t => document.getElementById('tab-' + t)?.classList.toggle('active', t === activeTab));
+  const navTab = MARKET_VIEWS.includes(activeTab) ? 'market' : activeTab;
+  ['holdings', 'market', 'dividend', 'watch', 'future'].forEach(t => document.getElementById('tab-' + t)?.classList.toggle('active', t === navTab));
 
   const body = document.getElementById('tabBody');
   // 자동 갱신(soft)일 때: 탭 안 입력칸에 입력 중이면 다시 그리지 않고 입력이 끝난 뒤 반영
@@ -1602,13 +1660,16 @@ function renderAll(opts = {}) {
     return;
   }
   const openDetails = opts.soft ? [...body.querySelectorAll('details')].map(d => d.open) : null;
+  const marketSeg = MARKET_VIEWS.includes(activeTab)
+    ? `<div class="subtabs" style="grid-template-columns: repeat(3, 1fr);">${[['market', '시장 지표'], ['sma200', '200일선 전략'], ['ai', 'AI 분석']].map(([k, l]) => `<button class="${activeTab === k ? 'active' : ''}" onclick="setTab('${k}')">${l}</button>`).join('')}</div>`
+    : '';
   if (activeTab === 'holdings') body.innerHTML = renderHoldingsTab(items, sum, pensionSum);
-  else if (activeTab === 'market') body.innerHTML = renderMarketTab(items, watchItems, sum);
+  else if (activeTab === 'market') body.innerHTML = marketSeg + renderMarketTab(items, watchItems, sum);
   else if (activeTab === 'dividend') body.innerHTML = renderDividendTab(items, sum);
   else if (activeTab === 'watch') body.innerHTML = renderWatchTab(watchItems);
-  else if (activeTab === 'sma200') body.innerHTML = renderSma200Tab(sum);
+  else if (activeTab === 'sma200') body.innerHTML = marketSeg + renderSma200Tab(sum);
   else if (activeTab === 'future') body.innerHTML = renderFutureTab(items, sum);
-  else if (activeTab === 'ai') body.innerHTML = renderAiTab(items, watchItems, sum);
+  else if (activeTab === 'ai') body.innerHTML = marketSeg + renderAiTab(items, watchItems, sum);
   if (openDetails) body.querySelectorAll('details').forEach((d, i) => { if (i < openDetails.length && d.open !== openDetails[i]) d.open = openDetails[i]; });
 }
 let pendingSoftRender = false;
@@ -1820,7 +1881,7 @@ function renderHoldingsTab(items, sum, pensionSum) {
     return subSectorBar + renderAssetTrendCard();
   }
   if (holdingSubTab === 'trades') {
-    return subSectorBar + renderTradeHistoryCard(true);
+    return subSectorBar + renderFlowCard() + renderTradeHistoryCard(true);
   }
   if (holdingSubTab === 'rebal') {
     return subSectorBar + renderRebalanceTab(items, sum);
@@ -3732,6 +3793,141 @@ function lookupBenchOnOrBefore(series, dateStr) {
   return Number.isFinite(found) && found > 0 ? found : null;
 }
 
+// =========================================================================
+// 입금·출금 기록 (월급 등 외부 자금) → 실제 수익률
+// =========================================================================
+const FLOW_SCOPE_ACCS = { LIQUID: ['GENERAL', 'ISA'], ALL: ['GENERAL', 'ISA', 'PENSION', 'IRP'], PENSION: ['PENSION', 'IRP'] };
+const FLOW_CASH_KEY = { GENERAL: 'krwGeneral', ISA: 'krwIsa', PENSION: 'krwPension', IRP: 'krwIrp' };
+function flowsForScope(sc = viewScope) {
+  const accs = FLOW_SCOPE_ACCS[sc] || FLOW_SCOPE_ACCS.LIQUID;
+  return flows.filter(f => accs.includes(f.acc || 'GENERAL') && Number.isFinite(Number(f.amt)));
+}
+// (fromD, toD] 사이 순입금 합계
+function flowSumBetween(list, fromD, toD) {
+  let s = 0;
+  for (const f of list) if (f.d > fromD && f.d <= toD) s += Number(f.amt);
+  return s;
+}
+// 기록 지점마다 입출금을 뺀 누적 수익률(시간가중) · 넣은 돈 기준선
+function computeFlowAdjusted(pts, list) {
+  let idx = 1, inv = pts[0].v;
+  const out = [{ twr: 0, inv, flow: 0 }];
+  for (let i = 1; i < pts.length; i++) {
+    const p = pts[i - 1], c = pts[i];
+    const F = flowSumBetween(list, p.d, c.d);
+    if (p.v > 0) idx *= (c.v - F) / p.v;
+    inv += F;
+    out.push({ twr: (idx - 1) * 100, inv, flow: F });
+  }
+  return out;
+}
+function openFlowModal(side = 'IN') {
+  const opt = loadLS(STORAGE_KEYS.FLOW_OPT, { acc: null, sync: true });
+  const defAcc = opt.acc || (viewScope === 'PENSION' ? 'PENSION' : 'GENERAL');
+  document.getElementById('flAmt').value = '';
+  document.getElementById('flAcc').value = defAcc;
+  document.getElementById('flDate').value = todayKst();
+  document.getElementById('flDate').max = todayKst();
+  document.getElementById('flMemo').value = '';
+  document.getElementById('flSyncCash').checked = opt.sync !== false;
+  const note = document.getElementById('flNote');
+  if (note && !note.querySelector('svg')) note.insertAdjacentHTML('afterbegin', ic('info', 15));
+  setFlowSide(side);
+  document.getElementById('flowModal').classList.remove('hidden');
+  setTimeout(() => document.getElementById('flAmt').focus(), 50);
+}
+function setFlowSide(side) {
+  flowSide = side === 'OUT' ? 'OUT' : 'IN';
+  document.getElementById('flsIn').className = flowSide === 'IN' ? 'on-buy' : '';
+  document.getElementById('flsOut').className = flowSide === 'OUT' ? 'on-sell' : '';
+  document.getElementById('flSubmit').textContent = flowSide === 'IN' ? '입금 기록' : '출금 기록';
+  updateFlowPreview();
+}
+function updateFlowPreview() {
+  const el = document.getElementById('flowPreview'); if (!el) return;
+  const amt = Math.round(Number(document.getElementById('flAmt').value || 0));
+  const acc = document.getElementById('flAcc').value;
+  const sync = document.getElementById('flSyncCash').checked;
+  const key = FLOW_CASH_KEY[acc];
+  const cur = Number(cash[key] || 0);
+  const accLbl = ACCOUNT_META[acc]?.label || '';
+  if (!sync) { el.innerHTML = `예수금은 그대로 두고 기록만 남깁니다.<br/><span style="font-size:11px;">이미 현금 카드에서 금액을 고쳤다면 체크를 끄세요.</span>`; return; }
+  if (!(amt > 0)) { el.innerHTML = `${escapeHtml(accLbl)} 예수금: ${maskAmt(fmtKRW(cur))}`; return; }
+  const next = flowSide === 'IN' ? cur + amt : cur - amt;
+  el.innerHTML = `${escapeHtml(accLbl)} 예수금: ${maskAmt(fmtKRW(cur))} → <b style="color:var(--text);">${maskAmt(fmtKRW(Math.max(0, next)))}</b>`
+    + (next < 0 ? `<div class="note warn" style="margin-top:6px;">${ic('alert', 15)}<div>예수금보다 큰 출금입니다. 예수금은 0원까지만 줄어듭니다.</div></div>` : '');
+}
+function saveFlow(e) {
+  e.preventDefault();
+  const amt = Math.round(Number(document.getElementById('flAmt').value || 0));
+  if (!(amt > 0)) { showToast('금액을 입력해 주세요.'); return; }
+  const acc = document.getElementById('flAcc').value;
+  const d = document.getElementById('flDate').value || todayKst();
+  const memo = document.getElementById('flMemo').value.trim().slice(0, 30);
+  const sync = document.getElementById('flSyncCash').checked;
+  const signed = flowSide === 'IN' ? amt : -amt;
+  let cashDelta = 0;
+  if (sync) {
+    const key = FLOW_CASH_KEY[acc];
+    const cur = Number(cash[key] || 0);
+    const next = Math.max(0, cur + signed);
+    cashDelta = next - cur;
+    cash = { ...cash, [key]: next };
+    saveLS(STORAGE_KEYS.CASH, cash);
+  }
+  flows.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), d, acc, amt: signed, memo, cashDelta });
+  flows.sort((a, b) => (a.d < b.d ? 1 : a.d > b.d ? -1 : (a.id < b.id ? 1 : -1)));
+  saveLS(STORAGE_KEYS.FLOWS, flows);
+  saveLS(STORAGE_KEYS.FLOW_OPT, { acc, sync });
+  closeModal('flowModal');
+  renderAll();
+  showToast(`${flowSide === 'IN' ? '입금' : '출금'} ${fmtKRW(amt)} 기록${sync ? ' · 예수금 반영' : ''}`);
+}
+function deleteFlow(id) {
+  const f = flows.find(x => x.id === id); if (!f) return;
+  const back = Number(f.cashDelta || 0);
+  const msg = `${f.d} ${f.amt >= 0 ? '입금' : '출금'} ${fmtKRW(Math.abs(f.amt))} 기록을 삭제할까요?` + (back ? `\n그때 예수금에 반영한 ${fmtKRW(Math.abs(back))}도 되돌립니다.` : '');
+  if (!confirm(msg)) return;
+  if (back) {
+    const key = FLOW_CASH_KEY[f.acc || 'GENERAL'];
+    cash = { ...cash, [key]: Math.max(0, Number(cash[key] || 0) - back) };
+    saveLS(STORAGE_KEYS.CASH, cash);
+  }
+  flows = flows.filter(x => x.id !== id);
+  saveLS(STORAGE_KEYS.FLOWS, flows);
+  renderAll();
+  showToast('입출금 기록을 삭제했습니다.');
+}
+function renderFlowCard() {
+  const year = todayKst().slice(0, 4);
+  const yr = flows.filter(f => String(f.d).startsWith(year));
+  const inY = yr.filter(f => f.amt > 0).reduce((s, f) => s + Number(f.amt), 0);
+  const outY = yr.filter(f => f.amt < 0).reduce((s, f) => s - Number(f.amt), 0);
+  const addBtns = `<div style="display:flex; gap:6px;"><button class="btn btn-sm btn-primary" onclick="openFlowModal('IN')">+ 입금</button><button class="btn btn-sm" onclick="openFlowModal('OUT')">− 출금</button></div>`;
+  if (!flows.length) {
+    return `<section class="card" style="padding:12px 13px;">
+      <div class="flex-between" style="gap:8px;"><span style="font-weight:800; font-size:15px;">입금·출금 기록</span>${addBtns}</div>
+      <div class="muted" style="font-size:13px; line-height:1.6; margin-top:8px;">월급처럼 <b style="color:var(--text);">새로 넣은 돈</b>을 여기에 기록하면, 자산추이에서 그 돈을 뺀 <b style="color:var(--text);">실제 투자 수익</b>을 따로 보여 줍니다.</div>
+    </section>`;
+  }
+  const rows = flows.slice(0, 20).map(f => `
+    <div class="trade-row num">
+      <div style="min-width:0;">
+        <div><span class="badge ${f.amt >= 0 ? 'badge-red' : 'badge-blue'}">${f.amt >= 0 ? '입금' : '출금'}</span> <b>${maskAmt(fmtKRW(Math.abs(f.amt)))}</b> <span class="muted" style="font-size:11px;">${escapeHtml(ACCOUNT_META[f.acc]?.label || '')}</span>${f.cashDelta ? ' <span class="badge" style="font-size:11px;">예수금연동</span>' : ''}</div>
+        <div class="muted" style="font-size:11px; margin-top:2px;">${escapeHtml(f.d)}${f.memo ? ` · ${escapeHtml(f.memo)}` : ''}</div>
+      </div>
+      <button class="btn btn-sm" aria-label="삭제" onclick="deleteFlow('${escapeHtml(f.id)}')">삭제</button>
+    </div>`).join('');
+  return `<section class="card" style="padding:12px 13px;">
+    <div class="flex-between" style="padding-bottom:8px; border-bottom:1px solid var(--border); gap:8px;">
+      <span style="font-weight:800; font-size:15px;">입금·출금 기록 (${flows.length})</span>${addBtns}
+    </div>
+    <div class="flex-between num" style="font-size:13px; padding:8px 0 2px;"><span class="muted">올해 넣은 돈 <b style="color:var(--text);">${maskAmt(fmtKRW(inY))}</b></span><span class="muted">뺀 돈 <b style="color:var(--text);">${maskAmt(fmtKRW(outY))}</b></span></div>
+    <div style="margin-top:2px;">${rows}</div>
+    ${flows.length > 20 ? `<div class="muted" style="font-size:11px; margin-top:6px;">최근 20건 표시 (전체는 백업에 포함)</div>` : ''}
+  </section>`;
+}
+
 function renderAssetTrendCard() {
   const key = viewScope === 'ALL' ? 'all' : viewScope === 'PENSION' ? 'pen' : 'liq';
   const scopeLbl = { LIQUID: '유동자산', ALL: '전체자산', PENSION: '연금자산' }[viewScope] || '유동자산';
@@ -3757,6 +3953,10 @@ function renderAssetTrendCard() {
   // 날짜 간격 그대로 x축 배치 (앱을 안 연 날은 비어 있음)
   const t0 = Date.parse(pts[0].d), t1 = Date.parse(pts[pts.length - 1].d);
   const baseV = pts[0].v;
+  const scopeFlows = flowsForScope(viewScope);
+  const adj = computeFlowAdjusted(pts, scopeFlows);
+  const netFlow = adj[adj.length - 1].inv - baseV;
+  const hasFlow = adj.some(a => a.flow !== 0);
   const benchSeries = getBenchmarkSeries(trendBench);
   const baseBench = (benchSeries && baseV > 0) ? lookupBenchOnOrBefore(benchSeries, pts[0].d) : null;
   const lastBench = (benchSeries && baseBench) ? lookupBenchOnOrBefore(benchSeries, pts[pts.length - 1].d) : null;
@@ -3768,11 +3968,11 @@ function renderAssetTrendCard() {
     : '';
 
   const fmtD = d => d.slice(2).replace(/-/g, '.');
-  let line = '', area = '', benchLine = '', zeroY = null;
+  let line = '', area = '', benchLine = '', investLine = '', zeroY = null;
   let topAxisLbl = '', botAxisLbl = '', midAxisLbl = '', rightSummaryHtml = '';
 
   if (useBench) {
-    const myPcts = pts.map(p => baseV > 0 ? ((p.v - baseV) / baseV) * 100 : 0);
+    const myPcts = pts.map((p, i) => adj[i].twr); // 입출금 제외 수익률 (입출금 없으면 단순 변화율과 같음)
     const benchInRange = benchSeries
       .filter(s => s[0] >= pts[0].d && s[0] <= pts[pts.length - 1].d)
       .map(s => ({ d: s[0], pct: ((Number(s[1]) - baseBench) / baseBench) * 100 }));
@@ -3810,28 +4010,41 @@ function renderAssetTrendCard() {
         <span class="${diffP >= 0 ? 'green' : 'up'}" style="font-size:11px; margin-left:3px;">(${diffP >= 0 ? '+' : ''}${diffP.toFixed(1)}%p)</span>
       </div>`;
   } else {
-    const vals = pts.map(p => p.v);
+    const vals = pts.map(p => p.v).concat(hasFlow ? adj.map(a => a.inv) : []);
     let lo = Math.min(...vals), hi = Math.max(...vals);
     if (hi - lo < Math.max(1, hi * 0.002)) { lo -= Math.max(1, hi * 0.01); hi += Math.max(1, hi * 0.01); }
     const padV = (hi - lo) * 0.08;
     lo -= padV; hi += padV;
-    trendPts = pts.map(p => ({
+    const toYv = v => 4 + (1 - (v - lo) / (hi - lo)) * 92;
+    trendPts = pts.map((p, i) => ({
       ...p,
       pct: baseV > 0 ? ((p.v - baseV) / baseV) * 100 : 0,
       bPct: null,
+      inv: hasFlow ? adj[i].inv : null,
+      flow: adj[i].flow,
       x: 2 + (t1 > t0 ? (Date.parse(p.d) - t0) / (t1 - t0) : 1) * 96,
       y: 4 + (1 - (p.v - lo) / (hi - lo)) * 92
     }));
     line = trendPts.map(p => `${(p.x * 10).toFixed(1)},${p.y.toFixed(2)}`).join(' ');
     area = `M${(trendPts[0].x * 10).toFixed(1)},100 L${line.replace(/ /g, ' L')} L${(trendPts[trendPts.length - 1].x * 10).toFixed(1)},100 Z`;
+    if (hasFlow) investLine = trendPts.map(p => `${(p.x * 10).toFixed(1)},${toYv(p.inv).toFixed(2)}`).join(' ');
     topAxisLbl = maskAmt(fmtKRWShort(hi - padV));
     botAxisLbl = maskAmt(fmtKRWShort(lo + padV));
     midAxisLbl = maskAmt(fmtKRWShort((lo + hi) / 2));
     const chg = trendPts[trendPts.length - 1].v - trendPts[0].v;
     const chgPct = trendPts[0].v > 0 ? (chg / trendPts[0].v) * 100 : 0;
-    rightSummaryHtml = `
+    if (hasFlow) {
+      const gain = chg - netFlow;
+      const twr = adj[adj.length - 1].twr;
+      rightSummaryHtml = `
+      <div class="muted" style="font-size:11px;">${TREND_LABELS[trendRange]} 실제 수익 (입출금 제외)</div>
+      <div class="${pnlCls(gain)}" style="font-size:13px; font-weight:800;">${maskAmt(fmtSignedKRW(gain))} (${fmtSignedPct(twr)})</div>
+      <div class="muted" style="font-size:11px;">총 변화 ${maskAmt((chg > 0 ? '+' : '') + fmtKRWShort(chg))} · 순입금 ${maskAmt((netFlow > 0 ? '+' : '') + fmtKRWShort(netFlow))}</div>`;
+    } else {
+      rightSummaryHtml = `
       <div class="muted" style="font-size:11px;">${TREND_LABELS[trendRange]} 변화 (${fmtD(pts[0].d)}~)</div>
       <div class="${pnlCls(chg)}" style="font-size:13px; font-weight:800;">${maskAmt(fmtSignedKRW(chg))} (${fmtSignedPct(chgPct)})</div>`;
+    }
   }
 
   const grid = [4, 50, 96].map(y => `<line x1="0" x2="1000" y1="${y}" y2="${y}" stroke="var(--border)" stroke-width="1" vector-effect="non-scaling-stroke" />`).join('');
@@ -3840,7 +4053,8 @@ function renderAssetTrendCard() {
   const tableRows = [...trendPts].reverse().slice(0, 14).map((p, i, arr) => {
     const prev = arr[i + 1];
     const dd = prev ? p.v - prev.v : null;
-    return `<div class="flex-between num" style="font-size:11px; padding:3px 0; border-bottom:1px solid var(--border);"><span class="muted">${p.d}</span><span><b>${maskAmt(fmtKRW(p.v))}</b> ${dd !== null ? `<span class="${pnlCls(dd)}">${maskAmt(fmtSignedKRW(dd))}</span>` : ''}</span></div>`;
+    const fl = Number(p.flow || 0);
+    return `<div class="flex-between num" style="font-size:11px; padding:3px 0; border-bottom:1px solid var(--border);"><span class="muted">${p.d}</span><span><b>${maskAmt(fmtKRW(p.v))}</b> ${dd !== null ? `<span class="${pnlCls(dd)}">${maskAmt(fmtSignedKRW(dd))}</span>` : ''}${fl ? ` <span class="muted">(${fl > 0 ? '입금' : '출금'} ${maskAmt(fmtKRWShort(Math.abs(fl)))})</span>` : ''}</span></div>`;
   }).join('');
 
   return `
@@ -3856,6 +4070,7 @@ function renderAssetTrendCard() {
           ${grid}
           ${zeroY !== null ? `<line x1="0" x2="1000" y1="${zeroY}" y2="${zeroY}" stroke="var(--subtle)" stroke-width="1" stroke-dasharray="3 3" vector-effect="non-scaling-stroke" />` : ''}
           ${area ? `<path d="${area}" fill="rgba(59,130,246,0.10)" />` : ''}
+          ${investLine ? `<polyline points="${investLine}" fill="none" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="4 3" vector-effect="non-scaling-stroke" stroke-linejoin="round" />` : ''}
           ${benchLine ? `<polyline points="${benchLine}" fill="none" stroke="#fbbf24" stroke-width="1.8" stroke-dasharray="4 3" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round" />` : ''}
           <polyline points="${line}" fill="none" stroke="#3b82f6" stroke-width="2.2" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round" />
         </svg>
@@ -3872,7 +4087,8 @@ function renderAssetTrendCard() {
         ${trendPts.length > 2 && first.d !== last.d ? `<span>${fmtD(new Date((Date.parse(first.d) + Date.parse(last.d)) / 2).toISOString().slice(0, 10))}</span>` : ''}
         <span>${fmtD(last.d)}</span>
       </div>
-      <div class="muted num" style="font-size:11px; text-align:center; margin-top:2px;">${useBench ? `<span style="color:#3b82f6;">━</span> 내 자산 · <span style="color:#fbbf24;">┄</span> ${benchLbl} (누적%)` : `기록 ${trendPts.length}일 · 현금 입출금 포함 총자산`}</div>
+      <div class="muted num" style="font-size:11px; text-align:center; margin-top:2px;">${useBench ? `<span style="color:#3b82f6;">━</span> 내 자산${hasFlow ? '(입출금 제외)' : ''} · <span style="color:#fbbf24;">┄</span> ${benchLbl} (누적%)` : hasFlow ? `<span style="color:#3b82f6;">━</span> 총자산 · <span>┄</span> 넣은 돈 (시작 금액 + 순입금) · 차이가 실제 수익` : `기록 ${trendPts.length}일 · 현금 포함 총자산`}</div>
+      <div class="flex-between" style="gap:8px; margin-top:8px; padding-top:8px; border-top:1px solid var(--border);"><span class="muted" style="font-size:11px; line-height:1.5;">${hasFlow ? `이 기간 입출금 ${scopeFlows.filter(f => f.d > pts[0].d && f.d <= pts[pts.length - 1].d).length}건 반영 · 전체 목록은 <b>거래내역</b> 탭` : `월급 등 새로 넣은 돈을 기록하면 그 돈을 뺀 <b>실제 수익</b>이 따로 계산됩니다.`}</span><button class="btn btn-sm" style="flex-shrink:0;" onclick="openFlowModal('IN')">입금 기록</button></div>
       <details style="margin-top:6px;" ${trendTableOpen ? 'open' : ''} ontoggle="trendTableOpen = this.open">
         <summary class="muted" style="cursor:pointer; font-size:11px;">표로 보기 (최근 14일)</summary>
         <div style="margin-top:4px;">${tableRows}</div>
@@ -3894,7 +4110,8 @@ function trendShow(i) {
     const bLbl = TREND_BENCH_LABELS[trendBenchActive] || '';
     tip.innerHTML = `<b style="font-size:13px;">${maskAmt(fmtKRW(p.v))}</b> <span class="${pnlCls(p.pct)}">${fmtSignedPct(p.pct)}</span><div><span class="amber">${bLbl} ${fmtSignedPct(p.bPct)}</span> · <span class="muted">${p.d}</span></div>`;
   } else {
-    tip.innerHTML = `<b style="font-size:13px;">${maskAmt(fmtKRW(p.v))}</b>${dd !== null ? ` <span class="${pnlCls(dd)}">${maskAmt(fmtSignedKRW(dd))}</span>` : ''}<div class="muted">${p.d}</div>`;
+    const gainTxt = p.inv !== null && p.inv !== undefined ? `<div>실제 수익 <span class="${pnlCls(p.v - p.inv)}">${maskAmt(fmtSignedKRW(p.v - p.inv))}</span></div>` : '';
+    tip.innerHTML = `<b style="font-size:13px;">${maskAmt(fmtKRW(p.v))}</b>${dd !== null ? ` <span class="${pnlCls(dd)}">${maskAmt(fmtSignedKRW(dd))}</span>` : ''}${gainTxt}<div class="muted">${p.d}</div>`;
   }
   tip.classList.remove('hidden');
   tip.style.left = p.x > 60 ? '' : `calc(${p.x}% + 8px)`;
@@ -5276,6 +5493,7 @@ function setViewScope(sc) {
 }
 function setTab(t) {
   const changed = activeTab !== t;
+  if (MARKET_VIEWS.includes(t)) { lastMarketView = t; saveLS('mad_market_view_v1', t); }
   activeTab = t;
   summaryExpanded = false;
   renderAll();
@@ -5367,10 +5585,10 @@ function updateBackupHint() {
 function clearAiHistory() { aiHistory = []; saveLS(STORAGE_KEYS.AI_HISTORY, aiHistory); renderAll(); showToast('분석 기록을 초기화했습니다.'); }
 
 function exportPortfolio() {
-  const blob = new Blob([JSON.stringify({ holdings, watchlist, cash, smaState, divOpt, aiHistory, watchAiMap, trades, assetHistory, rebalTargets, rebalOpt, simCfg }, null, 2)], { type:'application/json' });
+  const blob = new Blob([JSON.stringify({ holdings, watchlist, cash, smaState, divOpt, aiHistory, watchAiMap, trades, assetHistory, rebalTargets, rebalOpt, simCfg, flows }, null, 2)], { type:'application/json' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `my-asset-backup-${new Date().toISOString().slice(0,10)}.json`; a.click();
   markBackedUp();
-  showToast('포트폴리오·현금·거래내역·자산추이 백업 완료');
+  showToast('포트폴리오·현금·거래내역·입출금·자산추이 백업 완료');
 }
 function triggerImport() { document.getElementById('importFile').click(); }
 function applyPortfolioJsonObject(j) {
@@ -5392,6 +5610,7 @@ function applyPortfolioJsonObject(j) {
   if (j.aiHistory) { aiHistory = j.aiHistory; saveLS(STORAGE_KEYS.AI_HISTORY, aiHistory); }
   if (j.watchAiMap && typeof j.watchAiMap === 'object') { watchAiMap = j.watchAiMap; saveLS(STORAGE_KEYS.WATCH_AI, watchAiMap); }
   if (Array.isArray(j.trades)) { trades = j.trades; saveLS(STORAGE_KEYS.TRADES, trades); }
+  if (Array.isArray(j.flows)) { flows = j.flows.filter(f => f && f.d && Number.isFinite(Number(f.amt))); saveLS(STORAGE_KEYS.FLOWS, flows); }
   if (j.rebalTargets && typeof j.rebalTargets === 'object') { rebalTargets = { LIQUID:{}, ALL:{}, PENSION:{}, ...j.rebalTargets }; saveLS(STORAGE_KEYS.REBAL_TARGETS, rebalTargets); }
   if (j.rebalOpt && typeof j.rebalOpt === 'object') { rebalOpt = { mode:'BOTH', band:1, ...j.rebalOpt }; saveLS(STORAGE_KEYS.REBAL_OPT, rebalOpt); }
   if (j.simCfg && typeof j.simCfg === 'object') { simCfg = { mode:'mine', items:[], startMan:null, monthlyMan:100, years:20, reinvest:true, taxRate:15.4, inflation:false, basis:'all', goalMan:0, ...j.simCfg }; saveSim(); simMemo.key = ''; }
@@ -5433,7 +5652,7 @@ function applyPastedJson() {
 }
 
 async function copyPortfolioText() {
-  const txt = JSON.stringify({ holdings, watchlist, cash, smaState, divOpt, aiHistory, watchAiMap, trades, assetHistory, rebalTargets, rebalOpt, simCfg });
+  const txt = JSON.stringify({ holdings, watchlist, cash, smaState, divOpt, aiHistory, watchAiMap, trades, assetHistory, rebalTargets, rebalOpt, simCfg, flows });
   try {
     await navigator.clipboard.writeText(txt);
     markBackedUp();
