@@ -10,7 +10,8 @@
   <meta name="apple-mobile-web-app-title" content="내 금융자산" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
-  <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
   <link rel="preconnect" href="https://raw.githubusercontent.com" crossorigin />
   <title>내 금융자산 대시보드 · 현금 · 배당 · 200일선 · Gemini 4 Hydrogen</title>
   <style>
@@ -81,6 +82,40 @@
     .st-ok { color: var(--green); } .st-warn { color: var(--amber); }
     .badge { border-radius: 6px; }
     .seg button, .subtabs button { border-radius: 8px; }
+    /* 로딩 스켈레톤: 첫 데이터가 그려지기 전까지 숫자 자리에 회색 막대 */
+    @keyframes sk-shimmer { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
+    .sk-line, .app-loading :is(#hdrFx, #hdrUpdated, #hdrCount, #sumSlimVal, #sumSlimToday, #sumSlimRet, #sumVal, #sumRet, #sumPnl, #sumCash, #sumDiv, #pieMain) {
+      color: transparent !important; border-radius: 6px;
+      background: linear-gradient(90deg, var(--pill-bg) 25%, var(--track-bg) 50%, var(--pill-bg) 75%);
+      background-size: 200% 100%; animation: sk-shimmer 1.3s ease-in-out infinite;
+    }
+    .app-loading :is(#hdrFx, #hdrUpdated, #hdrCount, #sumSlimToday, #sumPnl, #sumCash, #sumDiv) { display: inline-block; min-width: 54px; }
+    .app-loading :is(#sumVal) { display: block; width: 190px; }
+    .app-loading #sumToday { visibility: hidden; }
+    .app-loading :is(#sumSlimVal) { display: inline-block; min-width: 110px; }
+    .app-loading :is(#sumRet, #sumSlimRet, #pieMain) { display: inline-block; min-width: 52px; }
+    .sk-line { height: 12px; margin: 10px 0; }
+    .sk-line.lg { height: 22px; }
+    .sk-card { padding-top: 8px; }
+    @media (prefers-reduced-motion: reduce) { .sk-line, .app-loading :is(#hdrFx, #hdrUpdated, #hdrCount, #sumSlimVal, #sumSlimToday, #sumSlimRet, #sumVal, #sumRet, #sumPnl, #sumCash, #sumDiv, #pieMain) { animation: none; } }
+    /* 알림 상자: 왼쪽 색 띠 + 아이콘 한 가지 모양 */
+    .note { display: flex; gap: 8px; align-items: flex-start; background: var(--card2); border-left: 3px solid var(--primary); border-radius: 10px; padding: 10px 12px; font-size: 13px; line-height: 1.55; }
+    .note > svg.ic { margin-top: 2px; color: var(--primary); vertical-align: 0; }
+    .note > div { min-width: 0; flex: 1; }
+    .note.warn { border-left-color: var(--amber); } .note.warn > svg.ic { color: var(--amber); }
+    .note.danger { border-left-color: var(--up); } .note.danger > svg.ic { color: var(--up); }
+    .note.good { border-left-color: var(--green); } .note.good > svg.ic { color: var(--green); }
+    /* 강조 카드(관심종목 목표가 근접): 포인트 파랑 */
+    .item-card.is-hl { border-color: var(--primary); box-shadow: inset 3px 0 0 var(--primary); }
+    /* 누를 때 반응 + 탭 전환 */
+    button, .item-card, .sum-slim, .macro-tile.tap { -webkit-tap-highlight-color: transparent; }
+    .btn, .seg button, .subtabs button, nav.tabs button { transition: transform 0.1s ease, background 0.15s, color 0.15s, border-color 0.15s; }
+    .btn:active:not(:disabled), .seg button:active, .subtabs button:active, nav.tabs button:active { transform: scale(0.95); }
+    .item-card, .sum-slim, .macro-tile.tap { transition: transform 0.12s ease, border-color 0.15s; }
+    .item-card:active, .sum-slim:active, .macro-tile.tap:active { transform: scale(0.985); }
+    @keyframes tab-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+    #tabBody.tab-enter { animation: tab-in 0.2s ease-out; }
+    @media (prefers-reduced-motion: reduce) { #tabBody.tab-enter { animation: none; } .btn:active, .item-card:active, nav.tabs button:active { transform: none; } }
     svg.ic { display: inline-block; vertical-align: -3px; flex-shrink: 0; }
     .lamp-dot { display: block; width: 18px; height: 18px; border-radius: 999px; box-shadow: 0 0 0 5px color-mix(in srgb, currentColor 0%, transparent); }
     .hidden { display: none !important; }
@@ -441,7 +476,7 @@
     }
   </style>
 </head>
-<body>
+<body class="app-loading">
 <div class="wrap">
 
   <!-- 1. 상단 경량화 2줄 헤더 -->
@@ -570,7 +605,11 @@
     </div>
   </section>
 
-  <main id="tabBody"></main>
+  <main id="tabBody">
+    <section class="card sk-card" aria-hidden="true"><div class="sk-line" style="width:38%;"></div><div class="sk-line lg" style="width:72%;"></div><div class="sk-line" style="width:55%;"></div></section>
+    <section class="card sk-card" aria-hidden="true"><div class="sk-line" style="width:30%;"></div><div class="sk-line lg" style="width:64%;"></div><div class="sk-line" style="width:82%;"></div></section>
+    <section class="card sk-card" aria-hidden="true"><div class="sk-line" style="width:44%;"></div><div class="sk-line lg" style="width:58%;"></div><div class="sk-line" style="width:70%;"></div></section>
+  </main>
 
   <footer class="card" style="padding:10px 12px; margin-top:12px;">
     <div class="flex-between" style="font-size:11px; flex-wrap:wrap; gap:6px;">
@@ -784,7 +823,7 @@
       <div id="ghTestMsg" class="muted" style="font-size:11px;"></div>
     </div>
 
-    <div class="subbox" style="margin-bottom:12px; border-color:rgba(52,211,153,0.35);">
+    <div class="subbox" style="margin-bottom:12px;">
       <div style="font-size:13px; font-weight:700; margin-bottom:8px;">실시간 시세 서버 (Cloudflare + 한투 KIS · 0원 · 선택)</div>
       <div class="field">
         <label>Cloudflare Worker 주소 (설정 시 열자마자 1초 만에 실시간 시세 반영)</label>
@@ -1006,7 +1045,7 @@ let tradeSide = 'BUY';
 
 let fxOverride = null;
 let viewScope = loadLS('mad_scope_v2', 'LIQUID'); // 'LIQUID'(기본: 유동자산만) | 'ALL'(전체) | 'PENSION'(연금만)
-const ICON_PATHS = {"holdings":"<rect x=\"3\" y=\"6.5\" width=\"18\" height=\"13.5\" rx=\"2.5\"/><path d=\"M6.5 6.5V5.5a2 2 0 0 1 2-2h8\"/><path d=\"M15.5 13.2h2\"/>","market":"<path d=\"M3.5 17l5.5-5.5 4 4 7.5-7.5\"/><path d=\"M15 8h5.5v5.5\"/>","dividend":"<circle cx=\"9\" cy=\"9\" r=\"5.5\"/><path d=\"M14.6 9.4a5.5 5.5 0 1 1-5.2 5.2\"/>","watch":"<path d=\"M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z\"/>","sma200":"<circle cx=\"12\" cy=\"12\" r=\"8.5\"/><circle cx=\"12\" cy=\"12\" r=\"4.5\"/><circle cx=\"12\" cy=\"12\" r=\"1\" fill=\"currentColor\"/>","future":"<rect x=\"3.5\" y=\"5\" width=\"17\" height=\"15.5\" rx=\"2.5\"/><path d=\"M3.5 10h17M8.5 3v4M15.5 3v4\"/>","ai":"<path d=\"M11 3.5l1.9 5 5 1.9-5 1.9-1.9 5-1.9-5-5-1.9 5-1.9z\"/><path d=\"M18.5 14.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z\"/>","eye":"<path d=\"M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>","eyeOff":"<path d=\"M4 4l16 16\"/><path d=\"M9.9 5.7A10 10 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a17 17 0 0 1-2.8 3.6M6.4 7.2C3.9 8.9 2.5 12 2.5 12s3.5 6.5 9.5 6.5a9.6 9.6 0 0 0 4.2-1\"/><path d=\"M9.9 9.9a3 3 0 0 0 4.2 4.2\"/>","gear":"<circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1\"/>","refresh":"<path d=\"M20 12a8 8 0 1 1-2.3-5.6\"/><path d=\"M20 4v5h-5\"/>","bar":"<path d=\"M4 20h16\"/><rect x=\"5\" y=\"11\" width=\"3.5\" height=\"6\" rx=\"1\"/><rect x=\"10.25\" y=\"6\" width=\"3.5\" height=\"11\" rx=\"1\"/><rect x=\"15.5\" y=\"9\" width=\"3.5\" height=\"8\" rx=\"1\"/>","donut":"<circle cx=\"12\" cy=\"12\" r=\"8\"/><circle cx=\"12\" cy=\"12\" r=\"3.5\"/>","heat":"<rect x=\"3.5\" y=\"3.5\" width=\"17\" height=\"17\" rx=\"2\"/><path d=\"M12 3.5v17M12 11h8.5\"/>","shield":"<path d=\"M12 3l7.5 3v5.5c0 4.5-3.2 8.2-7.5 9.5-4.3-1.3-7.5-5-7.5-9.5V6z\"/>","trendUp":"<path d=\"M3.5 17l5.5-5.5 4 4 7.5-7.5\"/><path d=\"M15 8h5.5v5.5\"/>"};
+const ICON_PATHS = {"info":"<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 11v5M12 7.6v.4\"/>","alert":"<path d=\"M12 3.8l8.8 15.4H3.2z\"/><path d=\"M12 10v4.4M12 17.2v.3\"/>","check":"<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M8 12.5l2.7 2.7L16 9.5\"/>","holdings":"<rect x=\"3\" y=\"6.5\" width=\"18\" height=\"13.5\" rx=\"2.5\"/><path d=\"M6.5 6.5V5.5a2 2 0 0 1 2-2h8\"/><path d=\"M15.5 13.2h2\"/>","market":"<path d=\"M3.5 17l5.5-5.5 4 4 7.5-7.5\"/><path d=\"M15 8h5.5v5.5\"/>","dividend":"<circle cx=\"9\" cy=\"9\" r=\"5.5\"/><path d=\"M14.6 9.4a5.5 5.5 0 1 1-5.2 5.2\"/>","watch":"<path d=\"M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z\"/>","sma200":"<circle cx=\"12\" cy=\"12\" r=\"8.5\"/><circle cx=\"12\" cy=\"12\" r=\"4.5\"/><circle cx=\"12\" cy=\"12\" r=\"1\" fill=\"currentColor\"/>","future":"<rect x=\"3.5\" y=\"5\" width=\"17\" height=\"15.5\" rx=\"2.5\"/><path d=\"M3.5 10h17M8.5 3v4M15.5 3v4\"/>","ai":"<path d=\"M11 3.5l1.9 5 5 1.9-5 1.9-1.9 5-1.9-5-5-1.9 5-1.9z\"/><path d=\"M18.5 14.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z\"/>","eye":"<path d=\"M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>","eyeOff":"<path d=\"M4 4l16 16\"/><path d=\"M9.9 5.7A10 10 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a17 17 0 0 1-2.8 3.6M6.4 7.2C3.9 8.9 2.5 12 2.5 12s3.5 6.5 9.5 6.5a9.6 9.6 0 0 0 4.2-1\"/><path d=\"M9.9 9.9a3 3 0 0 0 4.2 4.2\"/>","gear":"<circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1\"/>","refresh":"<path d=\"M20 12a8 8 0 1 1-2.3-5.6\"/><path d=\"M20 4v5h-5\"/>","bar":"<path d=\"M4 20h16\"/><rect x=\"5\" y=\"11\" width=\"3.5\" height=\"6\" rx=\"1\"/><rect x=\"10.25\" y=\"6\" width=\"3.5\" height=\"11\" rx=\"1\"/><rect x=\"15.5\" y=\"9\" width=\"3.5\" height=\"8\" rx=\"1\"/>","donut":"<circle cx=\"12\" cy=\"12\" r=\"8\"/><circle cx=\"12\" cy=\"12\" r=\"3.5\"/>","heat":"<rect x=\"3.5\" y=\"3.5\" width=\"17\" height=\"17\" rx=\"2\"/><path d=\"M12 3.5v17M12 11h8.5\"/>","shield":"<path d=\"M12 3l7.5 3v5.5c0 4.5-3.2 8.2-7.5 9.5-4.3-1.3-7.5-5-7.5-9.5V6z\"/>","trendUp":"<path d=\"M3.5 17l5.5-5.5 4 4 7.5-7.5\"/><path d=\"M15 8h5.5v5.5\"/>"};
 function ic(name, size = 16, sw = 1.9) { return `<svg class="ic" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON_PATHS[name] || ''}</svg>`; }
 let activeTab = 'holdings';
 let marketFilter = 'ALL';
@@ -1471,6 +1510,7 @@ function computeSummary(items, scope = viewScope) {
 // 렌더링
 // =========================================================================
 function renderAll(opts = {}) {
+  document.body.classList.remove('app-loading');
   const allItems = computeHoldings();
   recordAssetSnapshot(allItems);
   const items = filterByScope(allItems, viewScope);
@@ -1759,7 +1799,7 @@ function renderHoldingsTab(items, sum, pensionSum) {
     </div>`;
 
   const hiddenPensionBanner = (viewScope === 'LIQUID' && pensionSum && pensionSum.totalAssets > 0) ? `
-    <div class="subbox flex-between" style="margin-top:8px; border-color:rgba(52,211,153,0.35);">
+    <div class="subbox flex-between" style="margin-top:8px;">
       <span style="font-size:13px;"><span class="muted">숨겨둔 연금자산</span> <b class="green num">${maskAmt(fmtKRW(pensionSum.totalAssets))}</b></span>
       <div class="flex-wrap" style="gap:5px;">
         <button class="btn btn-sm" onclick="setViewScope('PENSION')">연금만 보기</button>
@@ -2017,7 +2057,7 @@ function openMacroGuide(key) {
 
   document.getElementById('mgTitle').textContent = g.title;
   document.getElementById('mgBody').innerHTML = `
-    ${nowLine ? `<div class="subbox num" style="margin-bottom:8px; border-color:rgba(59,130,246,0.45); font-size:13px;"><b>현재 상태:</b> ${escapeHtml(nowLine)}</div>` : ''}
+    ${nowLine ? `<div class="note info" style="margin-bottom:8px;">${ic('info', 15)}<div><b>현재 상태:</b> ${escapeHtml(nowLine)}</div></div>` : ''}
     <div class="guide-sec"><b>이 지표는?</b><br/><span class="muted">${escapeHtml(g.desc)}</span></div>
     <div class="guide-sec" style="border-color:rgba(248,113,113,0.35);">
       <b class="up">높아질 때 (상승 시)</b>
@@ -2631,14 +2671,14 @@ function renderWatchTab(watchItems) {
     const isBelow = w.gapPct !== null && w.gapPct <= 0;
     const isNear = w.gapPct !== null && w.gapPct <= 3.0;
     const badgeHtml = isBelow
-      ? '<span class="badge badge-green" title="현재가가 내가 설정한 목표 매수가 이하입니다">목표가 이하</span>'
-      : (isNear ? '<span class="badge badge-green" title="현재가가 내가 설정한 목표 매수가 +3% 이내입니다">목표가 근접</span>' : '');
+      ? '<span class="badge badge-blue" title="현재가가 내가 설정한 목표 매수가 이하입니다">목표가 이하</span>'
+      : (isNear ? '<span class="badge badge-blue" title="현재가가 내가 설정한 목표 매수가 +3% 이내입니다">목표가 근접</span>' : '');
     const cachedAi = watchAiMap[tk];
     const aiBadge = cachedAi
       ? `<span class="badge badge-blue num" style="cursor:pointer;" onclick="event.stopPropagation(); openWatchAiModal(${w.idx})">${Number(cachedAi.total_10).toFixed(1)}/10</span>`
       : '';
     return `
-      <article class="item-card" style="${isNear?'border-color:var(--green);':''}">
+      <article class="item-card${isNear ? ' is-hl' : ''}">
         <div class="flex-between" style="align-items:flex-start;" onclick="openEditModal('watch', ${w.idx})">
           <div style="min-width:0;">
             <div class="flex-wrap" style="gap:5px;">${fmtStockTitle(w)}${badgeHtml}${aiBadge}</div>
@@ -2690,7 +2730,7 @@ function renderWatchAiBody(wIdx) {
       ${q.sma200_gap !== undefined && q.sma200_gap !== null ? ` · 200일선 ${fmtSignedPct(q.sma200_gap)}` : ''}<br/>
       거래량(5일/20일) <b>${q.vol_ratio ? q.vol_ratio + '배' : '수집 후 표시'}</b> · 자금흐름(MFI14) <b>${q.mfi_14 !== undefined && q.mfi_14 !== null ? q.mfi_14 + (q.mfi_14 >= 60 ? ' (유입)' : q.mfi_14 <= 40 ? ' (유출)' : ' (중립)') : '수집 후 표시'}</b>
     </div>
-  ` : `<div class="subbox muted" style="margin-bottom:10px; font-size:11px;">아직 시세 데이터가 수집되지 않은 종목입니다. <b>업데이트</b> 후 분석하면 거래량·자금흐름(MFI)·이평선까지 정확히 반영됩니다.</div>`;
+  ` : `<div class="note warn" style="margin-bottom:10px;">${ic('alert', 15)}<div>아직 시세 데이터가 수집되지 않은 종목입니다. <b>업데이트</b> 후 분석하면 거래량·자금흐름(MFI)·이평선까지 정확히 반영됩니다.</div></div>`;
 
   if (loading) {
     body.innerHTML = techHtml + `<div class="subbox" style="text-align:center; padding:26px 12px;"><div style="margin-bottom:6px; color:var(--primary);"><svg class="ic" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 3.5l1.9 5 5 1.9-5 1.9-1.9 5-1.9-5-5-1.9 5-1.9z"/><path d="M18.5 14.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg></div><div style="font-weight:800;">Gemini 4 Hydrogen이 7대 지표를 종합 분석 중...</div><div class="muted" style="font-size:11px; margin-top:4px;">시장흐름 · 펀더멘털 · 기업전망 · 자금흐름 · 주가/거래량 · 관심도 · 향후전망</div></div>`;
@@ -2739,14 +2779,14 @@ function renderWatchAiBody(wIdx) {
 
     ${rep.pros?.length || rep.risks?.length ? `
       <div class="grid-2" style="margin-bottom:8px;">
-        <div class="subbox" style="border-color:rgba(52,211,153,0.35); font-size:11px; line-height:1.5;">
-          <b class="green">핵심 강점·기회</b>
+        <div class="note good">${ic('check', 15)}<div>
+          <b>핵심 강점·기회</b>
           <ul style="padding-left:14px; margin-top:4px; color:var(--text);">${(rep.pros || []).map(x => `<li>${escapeHtml(x)}</li>`).join('')}</ul>
-        </div>
-        <div class="subbox" style="border-color:rgba(248,113,113,0.35); font-size:11px; line-height:1.5;">
-          <b class="up">유의할 리스크</b>
-          <ul style="padding-left:14px; margin-top:4px; color:var(--up);">${(rep.risks || []).map(x => `<li>${escapeHtml(x)}</li>`).join('')}</ul>
-        </div>
+        </div></div>
+        <div class="note danger">${ic('alert', 15)}<div>
+          <b>유의할 리스크</b>
+          <ul style="padding-left:14px; margin-top:4px; color:var(--text);">${(rep.risks || []).map(x => `<li>${escapeHtml(x)}</li>`).join('')}</ul>
+        </div></div>
       </div>
     ` : ''}
 
@@ -3050,7 +3090,11 @@ function buildSmaSvg(hist) {
   const closePts = hist.map((h, i) => `${x(i).toFixed(1)},${y(h.c).toFixed(1)}`).join(' ');
   const smaPts = hist.map((h, i) => `${x(i).toFixed(1)},${y(h.s).toFixed(1)}`).join(' ');
   const bandPoly = [...hist.map((h, i) => `${x(i).toFixed(1)},${y(h.s*1.02).toFixed(1)}`), ...hist.map((h, i) => `${x(i).toFixed(1)},${y(h.s*0.98).toFixed(1)}`).reverse()].join(' ');
-  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%; height:112px; display:block;"><polygon points="${bandPoly}" fill="rgba(251,191,36,0.14)" /><polyline points="${smaPts}" fill="none" stroke="#fbbf24" stroke-width="1.6" stroke-dasharray="4 3" /><polyline points="${closePts}" fill="none" stroke="#60a5fa" stroke-width="2.2" /></svg>`;
+  const yLbl = (v, pos) => `<span class="muted num" style="position:absolute; right:0; ${pos}; font-size:11px; background:var(--card2); padding:0 3px; border-radius:4px;">$${Math.round(v)}</span>`;
+  const grid = [6, H / 2, H - 6].map(gy => `<line x1="0" x2="${W}" y1="${gy}" y2="${gy}" stroke="var(--border)" stroke-width="1" vector-effect="non-scaling-stroke" />`).join('');
+  const midD = hist[Math.floor((hist.length - 1) / 2)].d;
+  return `<div style="position:relative;"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="width:100%; height:112px; display:block;">${grid}<polygon points="${bandPoly}" fill="rgba(251,191,36,0.14)" /><polyline points="${smaPts}" fill="none" stroke="#fbbf24" stroke-width="1.6" stroke-dasharray="4 3" vector-effect="non-scaling-stroke" /><polyline points="${closePts}" fill="none" stroke="#60a5fa" stroke-width="2.2" vector-effect="non-scaling-stroke" /></svg>${yLbl(maxV, 'top:-2px')}${yLbl((maxV + minV) / 2, 'top:50%; transform:translateY(-50%)')}${yLbl(minV, 'bottom:-2px')}</div>
+    <div class="flex-between muted num" style="font-size:11px; margin-top:3px;"><span>${escapeHtml(hist[0].d)}</span><span>${escapeHtml(midD)}</span><span>${escapeHtml(hist[hist.length - 1].d)}</span></div>`;
 }
 
 // =========================================================================
@@ -3150,13 +3194,13 @@ function renderAiTab(items, watchItems, sum) {
         </button>
       </div>
 
-      ${!hasKey ? `<div class="subbox muted" style="font-size:11px; margin-bottom:10px;">설정에 <b>Gemini API Key</b>를 넣으면 <b>Gemini 4 Hydrogen</b>이 심층 코멘트·점수를 산출하고, 미입력 시에는 내장 정량 엔진으로 점수와 코멘트를 즉시 기록합니다.</div>` : ''}
+      ${!hasKey ? `<div class="note info" style="margin-bottom:10px;">${ic('info', 15)}<div>설정에 <b>Gemini API Key</b>를 넣으면 <b>Gemini 4 Hydrogen</b>이 심층 코멘트·점수를 산출하고, 미입력 시에는 내장 정량 엔진으로 점수와 코멘트를 즉시 기록합니다.</div></div>` : ''}
 
       ${displayReport.macro_summary ? `
-        <div class="subbox" style="margin-bottom:8px; border-color:rgba(59,130,246,0.4);">
-          <div style="font-size:11px; font-weight:800; color:var(--primary); margin-bottom:3px;">현재 시장 국면 진단</div>
-          <p style="font-size:13px; color:var(--text); line-height:1.55;">${escapeHtml(displayReport.macro_summary)}</p>
-        </div>
+        <div class="note info" style="margin-bottom:8px;">${ic('info', 15)}<div>
+          <div style="font-weight:800; margin-bottom:3px;">현재 시장 국면 진단</div>
+          <p style="color:var(--text); line-height:1.55;">${escapeHtml(displayReport.macro_summary)}</p>
+        </div></div>
       ` : ''}
 
       <!-- 4대 항목별 점수 + 코멘트 -->
@@ -3174,12 +3218,12 @@ function renderAiTab(items, watchItems, sum) {
       </div>
 
       ${displayReport.actions?.length ? `
-        <div class="subbox" style="margin-top:8px; border-color:rgba(52,211,153,0.4);">
-          <div style="font-size:13px; font-weight:800; margin-bottom:4px;">Hydrogen 핵심 실행 제안</div>
+        <div class="note good" style="margin-top:8px;">${ic('check', 15)}<div>
+          <div style="font-weight:800; margin-bottom:4px;">Hydrogen 핵심 실행 제안</div>
           <ul style="padding-left:16px; font-size:13px; color:var(--text); display:flex; flex-direction:column; gap:3px;">
             ${displayReport.actions.map(a => `<li>${escapeHtml(maskMoneyText(a))}</li>`).join('')}
           </ul>
-        </div>
+        </div></div>
       ` : ''}
 
       ${displayReport.usage?.total ? `<div class="muted num" style="font-size:11px; margin-top:8px;">${fmtTokenUsage(displayReport.usage)}</div>` : ''}
@@ -3725,7 +3769,7 @@ function renderAssetTrendCard() {
 
   const fmtD = d => d.slice(2).replace(/-/g, '.');
   let line = '', area = '', benchLine = '', zeroY = null;
-  let topAxisLbl = '', botAxisLbl = '', rightSummaryHtml = '';
+  let topAxisLbl = '', botAxisLbl = '', midAxisLbl = '', rightSummaryHtml = '';
 
   if (useBench) {
     const myPcts = pts.map(p => baseV > 0 ? ((p.v - baseV) / baseV) * 100 : 0);
@@ -3754,6 +3798,7 @@ function renderAssetTrendCard() {
     zeroY = toY(0).toFixed(2);
     topAxisLbl = fmtSignedPct(hi - pad);
     botAxisLbl = fmtSignedPct(lo + pad);
+    midAxisLbl = fmtSignedPct((lo + hi) / 2);
     const myEnd = myPcts[myPcts.length - 1];
     const diffP = myEnd - endPct;
     rightSummaryHtml = `
@@ -3781,6 +3826,7 @@ function renderAssetTrendCard() {
     area = `M${(trendPts[0].x * 10).toFixed(1)},100 L${line.replace(/ /g, ' L')} L${(trendPts[trendPts.length - 1].x * 10).toFixed(1)},100 Z`;
     topAxisLbl = maskAmt(fmtKRWShort(hi - padV));
     botAxisLbl = maskAmt(fmtKRWShort(lo + padV));
+    midAxisLbl = maskAmt(fmtKRWShort((lo + hi) / 2));
     const chg = trendPts[trendPts.length - 1].v - trendPts[0].v;
     const chgPct = trendPts[0].v > 0 ? (chg / trendPts[0].v) * 100 : 0;
     rightSummaryHtml = `
@@ -3815,6 +3861,7 @@ function renderAssetTrendCard() {
         </svg>
         <span class="muted num" style="position:absolute; left:0; top:-2px; font-size:11px; background:var(--card); padding:0 3px; border-radius:4px;">${topAxisLbl}</span>
         <span class="muted num" style="position:absolute; left:0; bottom:-2px; font-size:11px; background:var(--card); padding:0 3px; border-radius:4px;">${botAxisLbl}</span>
+        ${midAxisLbl ? `<span class="muted num" style="position:absolute; left:0; top:50%; transform:translateY(-50%); font-size:11px; background:var(--card); padding:0 3px; border-radius:4px;">${midAxisLbl}</span>` : ''}
         <div id="trendCross" class="hidden" style="position:absolute; top:0; bottom:0; width:1px; background:rgba(148,163,184,0.7); pointer-events:none;"></div>
         <div id="trendDot" style="position:absolute; left:${last.x}%; top:${last.y}%; width:9px; height:9px; border-radius:999px; background:#3b82f6; box-shadow:0 0 0 2px var(--card); transform:translate(-50%,-50%); pointer-events:none;"></div>
         <div id="trendTip" class="hidden num" style="position:absolute; top:2px; padding:4px 8px; background:var(--card); border:1px solid var(--border); border-radius:8px; font-size:11px; white-space:nowrap; pointer-events:none; z-index:2; box-shadow:0 4px 12px rgba(0,0,0,0.18);"></div>
@@ -3822,9 +3869,10 @@ function renderAssetTrendCard() {
       </div>
       <div class="flex-between muted num" style="font-size:11px; margin-top:4px;">
         <span>${fmtD(first.d)}</span>
-        <span>${useBench ? `<span style="color:#3b82f6;">━</span> 내 자산 · <span style="color:#fbbf24;">┄</span> ${benchLbl} (누적%)` : `기록 ${trendPts.length}일 · 현금 입출금 포함 총자산`}</span>
+        ${trendPts.length > 2 && first.d !== last.d ? `<span>${fmtD(new Date((Date.parse(first.d) + Date.parse(last.d)) / 2).toISOString().slice(0, 10))}</span>` : ''}
         <span>${fmtD(last.d)}</span>
       </div>
+      <div class="muted num" style="font-size:11px; text-align:center; margin-top:2px;">${useBench ? `<span style="color:#3b82f6;">━</span> 내 자산 · <span style="color:#fbbf24;">┄</span> ${benchLbl} (누적%)` : `기록 ${trendPts.length}일 · 현금 입출금 포함 총자산`}</div>
       <details style="margin-top:6px;" ${trendTableOpen ? 'open' : ''} ontoggle="trendTableOpen = this.open">
         <summary class="muted" style="cursor:pointer; font-size:11px;">표로 보기 (최근 14일)</summary>
         <div style="margin-top:4px;">${tableRows}</div>
@@ -4046,8 +4094,8 @@ function renderRebalanceTab(items, sum) {
         <div><div class="hs-lbl">총 매도</div><div class="hs-val down">${won(rb.sellTotal)}</div></div>
         <div><div class="hs-lbl">실행 후 현금</div><div class="hs-val ${rb.cash.after < 0 ? 'up' : ''}">${won(rb.cash.after)}</div></div>
       </div>
-      ${rb.over ? `<div class="subbox" style="margin-top:9px; font-size:13px; border-color:var(--up);">목표 합계가 <b class="up">${(100 - rb.cash.tgtPct).toFixed(1)}%</b>로 100%를 넘어요. 목표를 낮춰 주세요. (목표 없는 종목의 현재 비중도 포함)</div>` : ''}
-      ${!rb.over && rb.scaled ? `<div class="subbox" style="margin-top:9px; font-size:11px;">현금이 모자라 부족한 비율대로 나눠서 샀어요. 쓸 수 있는 현금 ${won(rb.budget)}.</div>` : ''}
+      ${rb.over ? `<div class="note danger" style="margin-top:9px;">${ic('alert', 15)}<div>목표 합계가 <b class="up">${(100 - rb.cash.tgtPct).toFixed(1)}%</b>로 100%를 넘어요. 목표를 낮춰 주세요. (목표 없는 종목의 현재 비중도 포함)</div></div>` : ''}
+      ${!rb.over && rb.scaled ? `<div class="note info" style="margin-top:9px;">${ic('info', 15)}<div>현금이 모자라 부족한 비율대로 나눠서 샀어요. 쓸 수 있는 현금 ${won(rb.budget)}.</div></div>` : ''}
       ${rb.extra > 0 ? `<div class="muted num" style="font-size:11px; margin-top:7px;">추가 투자금 ${won(rb.extra)}을 현금에 더해서 계산했어요.</div>` : ''}
       <div class="flex-wrap" style="gap:6px; margin-top:10px;">
         <button class="btn btn-sm" onclick="fillRebalFromCurrent()">현재 비중으로 채우기</button>
@@ -4685,7 +4733,7 @@ function renderFutureTab(items, sum) {
     return compCard + condCard + `<section class="card muted" style="font-size:13px; line-height:1.6;">${yTxt}계산할 종목이 없어요. 과거 데이터가 1년 이상인 종목을 하나 이상 넣어 주세요.</section>`;
   }
   const youngNote = combo.young.length
-    ? `<div class="subbox" style="margin-top:9px; font-size:11px; line-height:1.55; border-color:var(--amber);"><b>${combo.young.map(t => escapeHtml(simShort(t))).join(', ')}</b>는 상장 1년이 안 돼서 계산에서 뺐어요. 몇 달 치 움직임으로 10년을 추정하면 크게 왜곡되기 때문이에요. 그 비중은 나머지 종목에 비율대로 나눴어요.</div>`
+    ? `<div class="note info" style="margin-top:9px;">${ic('info', 15)}<div><b>${combo.young.map(t => escapeHtml(simShort(t))).join(', ')}</b>는 상장 1년이 안 돼서 계산에서 뺐어요. 몇 달 치 움직임으로 10년을 추정하면 크게 왜곡되기 때문이에요. 그 비중은 나머지 종목에 비율대로 나눴어요.</div></div>`
     : '';
   const earlyNote = combo.missingEarly.length
     ? `<div class="muted" style="font-size:11px; line-height:1.55; margin-top:7px;">· ${combo.missingEarly.map(x => `${escapeHtml(simShort(x.tk))} ${x.s.replace('-', '.')}`).join(', ')} 상장 → 그 전 기간은 이미 상장해 있던 종목들만으로 계산했어요.</div>`
@@ -4747,7 +4795,9 @@ function renderFutureTab(items, sum) {
         <polyline points="${prin}" fill="none" stroke="var(--subtle)" stroke-width="1.5" stroke-dasharray="4 3" vector-effect="non-scaling-stroke" />
         <polyline points="${mid}" fill="none" stroke="#3b82f6" stroke-width="2.2" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round" />
       </svg>
-      <span class="muted num" style="position:absolute; left:0; top:-2px; font-size:11px; background:var(--card); padding:0 3px; border-radius:4px;">${short(maxV)}</span>
+      <span class="muted num" style="position:absolute; left:0; top:-2px; font-size:11px; background:var(--card); padding:0 3px; border-radius:4px;">${short(maxV * 1.06)}</span>
+      <span class="muted num" style="position:absolute; left:0; top:50%; transform:translateY(-50%); font-size:11px; background:var(--card); padding:0 3px; border-radius:4px;">${short(maxV * 0.53)}</span>
+      <span class="muted num" style="position:absolute; left:0; bottom:-2px; font-size:11px; background:var(--card); padding:0 3px; border-radius:4px;">0</span>
       <div id="futCross" class="hidden" style="position:absolute; top:0; bottom:0; width:1px; background:rgba(148,163,184,0.7); pointer-events:none;"></div>
       <div id="futDot" style="position:absolute; left:${lp.x}%; top:${lp.y50}%; width:9px; height:9px; border-radius:999px; background:#3b82f6; box-shadow:0 0 0 2px var(--card); transform:translate(-50%,-50%); pointer-events:none;"></div>
       <div id="futTip" class="hidden num" style="position:absolute; top:2px; padding:4px 8px; background:var(--card); border:1px solid var(--border); border-radius:8px; font-size:11px; white-space:nowrap; pointer-events:none; z-index:2; box-shadow:0 4px 12px rgba(0,0,0,0.18);"></div>
@@ -4755,8 +4805,11 @@ function renderFutureTab(items, sum) {
     </div>
     <div class="flex-between muted num" style="font-size:11px; margin-top:4px;">
       <span>지금</span>
+      ${last.y >= 4 ? `<span>${Math.round(last.y / 2)}년 뒤 (${thisYear + Math.round(last.y / 2)})</span>` : ''}
+      <span>${last.y}년 뒤 (${thisYear + last.y})</span>
+    </div>
+    <div class="muted num" style="font-size:11px; text-align:center; margin-top:2px;">
       <span><span style="color:#3b82f6;">━</span> 보통 · <span style="color:#3b82f6; opacity:0.5;">█</span> 나쁠 때~좋을 때 · <span>┄</span> 넣은 돈</span>
-      <span>${last.y}년 뒤</span>
     </div>
     <details style="margin-top:8px;">
       <summary class="muted" style="cursor:pointer; font-size:11px;">연도별 표로 보기</summary>
@@ -4776,9 +4829,9 @@ function renderFutureTab(items, sum) {
       <div><div class="hs-lbl">최대 하락(MDD)</div><div class="hs-val down">${(st.mdd * 100).toFixed(1)}%</div></div>
       <div><div class="hs-lbl">최악의 1년</div><div class="hs-val ${pnlCls(st.worst12 ?? 0)}">${st.worst12 === null ? '-' : fmtSignedPct(st.worst12 * 100)}</div></div>
     </div>
-    ${st.years < 3 ? `<div class="subbox" style="margin-top:9px; font-size:11px; border-color:var(--amber);">계산에 쓴 과거 데이터가 <b>${st.years.toFixed(1)}년</b>뿐이에요. 짧은 기간의 흐름(특히 급등·급락)이 10년 내내 반복된다고 가정하게 되어 결과가 크게 치우칠 수 있어요.</div>` : ''}
+    ${st.years < 3 ? `<div class="note warn" style="margin-top:9px;">${ic('alert', 15)}<div>계산에 쓴 과거 데이터가 <b>${st.years.toFixed(1)}년</b>뿐이에요. 짧은 기간의 흐름(특히 급등·급락)이 10년 내내 반복된다고 가정하게 되어 결과가 크게 치우칠 수 있어요.</div></div>` : ''}
     ${youngNote}${earlyNote}
-    ${levTks.length ? `<div class="subbox" style="margin-top:9px; font-size:11px; border-color:var(--up);"><b>${levTks.map(escapeHtml).join(', ')}</b>는 레버리지 상품이에요. 과거 상승장 수익률이 그대로 이어진다고 보면 결과가 크게 부풀려질 수 있어요. '최근 3년/5년'이나 일반 지수 ETF로 바꿔서도 비교해 보세요.</div>` : ''}
+    ${levTks.length ? `<div class="note danger" style="margin-top:9px;">${ic('alert', 15)}<div><b>${levTks.map(escapeHtml).join(', ')}</b>는 레버리지 상품이에요. 과거 상승장 수익률이 그대로 이어진다고 보면 결과가 크게 부풀려질 수 있어요. '최근 3년/5년'이나 일반 지수 ETF로 바꿔서도 비교해 보세요.</div></div>` : ''}
     <details style="margin-top:8px;" open>
       <summary class="muted" style="cursor:pointer; font-size:11px;">종목별 과거 성적 (각자 전체 기간)</summary>
       <div style="overflow-x:auto;"><table class="sim-tbl num"><thead><tr><th>종목</th><th>기간</th><th>주가/년</th><th>배당</th><th>변동성</th><th>MDD</th></tr></thead><tbody>${tkTable}</tbody></table></div>
@@ -5222,9 +5275,11 @@ function setViewScope(sc) {
   renderAll();
 }
 function setTab(t) {
+  const changed = activeTab !== t;
   activeTab = t;
   summaryExpanded = false;
   renderAll();
+  if (changed) { const b = document.getElementById('tabBody'); b.classList.remove('tab-enter'); void b.offsetWidth; b.classList.add('tab-enter'); }
   window.scrollTo({ top: 0, behavior: 'instant' });
 }
 function setHoldingSubTab(st) { holdingSubTab = st; renderAll(); }
