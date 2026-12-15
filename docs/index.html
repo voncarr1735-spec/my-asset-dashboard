@@ -150,7 +150,7 @@
     .btn-sm { min-height: 30px; padding: 0 11px; font-size: 13px; border-radius: 10px; }
     .badge {
       display: inline-flex; align-items: center; gap: 3px;
-      font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 999px;
+      font-size: 12px; font-weight: 700; padding: 2px 7px; border-radius: 999px;
       background: var(--pill-bg); color: var(--muted); white-space: nowrap;
     }
     .badge-isa, .badge-amber { background: var(--pill-bg); color: var(--muted); }
@@ -178,7 +178,7 @@
     }
     .seg button {
       border: 0; background: transparent; color: var(--muted);
-      font-size: 11px; font-weight: 600; padding: 5px 9px; border-radius: 8px; cursor: pointer;
+      font-size: 12px; font-weight: 600; padding: 5px 9px; border-radius: 8px; cursor: pointer;
       transition: background 0.15s, color 0.15s;
     }
     .seg button.active { background: var(--primary); color: #fff; }
@@ -195,7 +195,7 @@
     }
     nav.tabs button {
       border: 0; background: transparent; color: var(--muted);
-      font-size: 11px; font-weight: 700; padding: 6px 2px; border-radius: 10px; cursor: pointer;
+      font-size: 12px; font-weight: 700; padding: 6px 2px; border-radius: 10px; cursor: pointer;
       white-space: nowrap; display: flex; flex-direction: column; align-items: center; gap: 2px; line-height: 1.15;
       transition: background 0.15s, color 0.15s;
     }
@@ -218,7 +218,7 @@
     }
     .subtabs button {
       border: 0; background: transparent; color: var(--muted);
-      font-size: 11px; font-weight: 700; padding: 7px 3px; border-radius: 10px; cursor: pointer;
+      font-size: 12px; font-weight: 700; padding: 7px 3px; border-radius: 10px; cursor: pointer;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
       transition: background 0.15s, color 0.15s;
     }
@@ -243,7 +243,7 @@
     .item-card:hover { border-color: var(--primary); }
     .item-foot {
       margin-top: 10px; padding-top: 9px; border-top: 1px solid var(--border-soft);
-      display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px;
     }
     .quiet-tag { font-size: 11px; font-weight: 700; color: var(--muted); opacity: 0.85; }
     .quiet-tag.isa { color: var(--muted); }
@@ -269,8 +269,8 @@
     }
     .dm-col.selected .dm-bar { box-shadow: 0 0 10px rgba(52, 211, 153, 0.5); opacity: 1; }
     .dm-col.selected .dm-lbl { color: var(--green); font-weight: 800; }
-    .dm-lbl { font-size: 11px; color: var(--muted); white-space: nowrap; }
-    .dm-val { font-size: 11px; color: var(--muted); white-space: nowrap; letter-spacing: -0.4px; }
+    .dm-lbl { font-size: 12px; color: var(--muted); white-space: nowrap; }
+    .dm-val { font-size: 12px; color: var(--muted); white-space: nowrap; letter-spacing: -0.4px; }
 
     /* 점수 바 */
     .score-track { height: 7px; border-radius: 999px; background: var(--track-bg); overflow: hidden; margin: 6px 0; }
@@ -308,7 +308,7 @@
       border-radius: 16px; padding: 18px; box-shadow: 0 24px 56px rgba(0, 0, 0, 0.45);
     }
     .field { margin-bottom: 10px; }
-    .field label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+    .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
     .field input, .field select {
       width: 100%; background: var(--card2); border: 1px solid var(--border);
       border-radius: 10px; padding: 9px 11px; font-size: 13px; color: var(--text);
@@ -348,12 +348,14 @@
     }
     .hold-stats > div { padding: 0 9px; min-width: 0; }
     .hold-stats > div + div { border-left: 1px solid var(--border-soft); }
-    .hs-lbl { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hs-lbl { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .hs-val { font-size: 13px; font-weight: 700; color: var(--text); margin-top: 2px; letter-spacing: -0.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .hs-sub { font-size: 11px; font-weight: 700; margin-left: 3px; }
+    .hs-sub { font-size: 12px; font-weight: 700; margin-left: 3px; }
     .hold-val-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 8px; margin-top: 8px; }
     .btn-buy { background: color-mix(in srgb, var(--up) 14%, transparent); border-color: transparent; color: var(--up); }
     .btn-sell { background: color-mix(in srgb, var(--down) 14%, transparent); border-color: transparent; color: var(--down); }
+    .seg.seg-off { opacity: 0.4; }
+    .seg.seg-off button { cursor: default; }
     .seg button.on-buy { background: var(--up); color: #fff; }
     .seg button.on-sell { background: var(--down); color: #fff; }
     .trade-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--border-soft); font-size: 13px; }
@@ -399,7 +401,7 @@
     .ex-more { font-size: 11px; color: var(--muted); }
 
     /* 미래 자산 시뮬레이터 표 */
-    .sim-tbl { width: 100%; border-collapse: collapse; font-size: 11px; margin-top: 6px; white-space: nowrap; }
+    .sim-tbl { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 6px; white-space: nowrap; }
     .sim-tbl th { text-align: right; color: var(--muted); font-weight: 600; padding: 4px 5px; border-bottom: 1px solid var(--border); }
     .sim-tbl td { text-align: right; padding: 5px 5px; border-bottom: 1px solid var(--border-soft); }
     .sim-tbl th:first-child, .sim-tbl td:first-child { text-align: left; }
@@ -408,17 +410,17 @@
     .btn:active, .item-card:active { transform: scale(0.985); }
     .today-pill {
       display: inline-flex; align-items: center; gap: 4px; margin-top: 5px;
-      padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 700;
       background: var(--card2); border: 1px solid var(--border-soft);
     }
-    .w52-wrap { display: flex; align-items: center; gap: 7px; margin-top: 8px; font-size: 11px; color: var(--muted); }
+    .w52-wrap { display: flex; align-items: center; gap: 7px; margin-top: 8px; font-size: 12px; color: var(--muted); }
     .w52-track { position: relative; flex: 1; height: 3px; border-radius: 999px; background: var(--track-bg); overflow: visible; }
     .w52-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--down), var(--primary), var(--up)); opacity: 0.65; }
     .w52-dot { position: absolute; top: 50%; width: 6px; height: 6px; border-radius: 999px; background: var(--text); transform: translate(-50%, -50%); box-shadow: 0 0 0 2px var(--card); }
     .hold-compact { padding: 11px 13px; }
     .hold-compact .hc-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .hold-compact .hc-bot { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 4px; font-size: 11px; }
-    .hdr-meta { font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+    .hold-compact .hc-bot { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 4px; font-size: 12px; }
+    .hdr-meta { font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 
     /* 시장 지표 & AI 추천 카드 */
     .fg-track {
@@ -437,7 +439,7 @@
     }
     .fg-stages {
       display: flex; gap: 2px; padding: 0 2px;
-      text-align: center; font-size: 11px; margin-bottom: 5px;
+      text-align: center; font-size: 12px; margin-bottom: 5px;
     }
     .fg-stages span { color: var(--muted); opacity: 0.9; line-height: 1.25; min-width: 0; white-space: nowrap; }
     .fg-stages span.active { opacity: 1; font-weight: 800; }
@@ -447,9 +449,9 @@
     }
     .macro-tile.tap { cursor: pointer; }
     .macro-tile.tap:hover { border-color: var(--primary); }
-    .macro-tile .mt-lbl { font-size: 11px; color: var(--muted); display: flex; justify-content: space-between; align-items: center; gap: 4px; }
+    .macro-tile .mt-lbl { font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; align-items: center; gap: 4px; }
     .macro-tile .mt-val { font-size: 18px; font-weight: 800; margin-top: 4px; letter-spacing: -0.4px; }
-    .macro-tile .mt-sub { font-size: 11px; margin-top: 3px; color: var(--muted); }
+    .macro-tile .mt-sub { font-size: 12px; margin-top: 3px; color: var(--muted); }
     .grid-3 > .macro-tile .mt-lbl { flex-direction: column; align-items: flex-start; gap: 1px; }
     .grid-3 > .macro-tile .mt-lbl > span { white-space: nowrap; }
     .info-dot { font-size: 11px; opacity: 0.55; }
@@ -458,10 +460,10 @@
       padding: 12px 13px; margin-bottom: 8px;
     }
     .rec-card:last-child { margin-bottom: 0; }
-    .rec-risk { font-size: 11px; color: var(--muted); margin-top: 6px; line-height: 1.45; }
+    .rec-risk { font-size: 12px; color: var(--muted); margin-top: 6px; line-height: 1.45; }
     .score10-pill {
       display: inline-flex; align-items: center; gap: 3px; padding: 2px 8px;
-      border-radius: 999px; font-size: 11px; font-weight: 800;
+      border-radius: 999px; font-size: 12px; font-weight: 800;
       background: rgba(52, 211, 153, 0.13); color: var(--green);
     }
     .guide-sec { background: var(--card2); border: 1px solid var(--border-soft); border-radius: 10px; padding: 11px 12px; margin-bottom: 8px; font-size: 13px; line-height: 1.55; }
@@ -520,11 +522,11 @@
     <div style="min-width:0; display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
       <span id="sumSlimScope" class="badge badge-blue">유동</span>
       <span id="sumSlimVal" class="num" style="font-weight:800; font-size:15px;">-</span>
-      <span id="sumSlimToday" class="num" style="font-size:11px; font-weight:700;">-</span>
+      <span id="sumSlimToday" class="num" style="font-size:12px; font-weight:700;">-</span>
     </div>
     <div style="flex-shrink:0; display:flex; align-items:center; gap:6px;" class="num">
       <span id="sumSlimRet" style="font-size:13px; font-weight:800;">-</span>
-      <span class="muted" style="font-size:11px;">▾</span>
+      <span class="muted" style="font-size:12px;">▾</span>
     </div>
   </div>
 
@@ -540,27 +542,27 @@
     </div>
     <div class="flex-between" style="align-items:flex-start;">
       <div>
-        <div id="sumTitle" class="muted" style="font-size:11px;">유동자산 · 일반+ISA</div>
+        <div id="sumTitle" class="muted" style="font-size:12px;">유동자산 · 일반+ISA</div>
         <div id="sumVal" class="num" style="font-size:28px; font-weight:800; letter-spacing:-0.8px; margin-top:2px; line-height:1.15;">-</div>
         <div id="sumToday" class="today-pill num muted">오늘 -</div>
       </div>
       <div style="text-align:right;">
-        <div class="muted" style="font-size:11px;">누적 수익률</div>
+        <div class="muted" style="font-size:12px;">누적 수익률</div>
         <div id="sumRet" class="num" style="font-size:18px; font-weight:800; margin-top:3px; letter-spacing:-0.4px;">-</div>
       </div>
     </div>
 
     <div class="grid-3" style="margin-top:13px;">
       <div class="subbox">
-        <div class="muted" style="font-size:11px;">평가손익</div>
+        <div class="muted" style="font-size:12px;">평가손익</div>
         <div id="sumPnl" class="num" style="font-size:13px; font-weight:700; margin-top:3px;">-</div>
       </div>
       <div class="subbox" onclick="openCashModal()" style="cursor:pointer;">
-        <div class="muted" style="font-size:11px;">보유 현금 ✎</div>
+        <div class="muted" style="font-size:12px;">보유 현금 ✎</div>
         <div id="sumCash" class="num amber" style="font-size:13px; font-weight:700; margin-top:3px;">-</div>
       </div>
       <div class="subbox" onclick="setTab('dividend')" style="cursor:pointer;">
-        <div class="muted" style="font-size:11px;">세후 연배당 </div>
+        <div class="muted" style="font-size:12px;">세후 연배당 </div>
         <div id="sumDiv" class="num green" style="font-size:13px; font-weight:700; margin-top:3px;">-</div>
       </div>
     </div>
@@ -586,7 +588,7 @@
       <div id="allocBodyWrap">
         <div id="barWrap">
           <div id="allocBar" class="alloc-bar"></div>
-          <div id="allocLegendBar" class="flex-wrap muted" style="margin-top:7px; font-size:11px;"></div>
+          <div id="allocLegendBar" class="flex-wrap muted" style="margin-top:7px; font-size:12px;"></div>
         </div>
 
         <div id="heatWrap" class="hidden"></div>
@@ -595,7 +597,7 @@
           <div class="pie-box">
             <svg id="pieSvg" viewBox="0 0 120 120" style="width:100%; height:100%; transform:rotate(-90deg);"></svg>
             <div class="pie-center">
-              <span id="pieTop" class="muted" style="font-size:11px; max-width:96px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">최대 비중</span>
+              <span id="pieTop" class="muted" style="font-size:12px; max-width:96px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">최대 비중</span>
               <span id="pieMain" class="num" style="font-size:15px; font-weight:800;">-</span>
             </div>
           </div>
@@ -612,7 +614,7 @@
   </main>
 
   <footer class="card" style="padding:10px 12px; margin-top:12px;">
-    <div class="flex-between" style="font-size:11px; flex-wrap:wrap; gap:6px;">
+    <div class="flex-between" style="font-size:12px; flex-wrap:wrap; gap:6px;">
       <span class="muted">기기 저장 · <span id="backupStatus">-</span></span>
       <div class="flex-wrap" style="gap:6px;">
         <button id="backupBtn" class="btn btn-sm" onclick="exportPortfolio()">백업</button>
@@ -663,7 +665,7 @@
           <input id="cKrwIrp" type="number" step="1" min="0" inputmode="numeric" placeholder="0" />
         </div>
       </div>
-      <div class="subbox muted" style="font-size:11px; margin-bottom:12px;">
+      <div class="subbox muted" style="font-size:12px; margin-bottom:12px;">
         입력한 현금은 총 금융자산, 원그래프/막대 비중, AI 환율·안정성 점수에 즉시 반영됩니다.
       </div>
       <div class="flex-between">
@@ -739,7 +741,7 @@
 
       <div class="subbox" style="margin-bottom:10px;">
         <div class="flex-between" style="margin-bottom:6px;">
-          <span style="font-size:11px; font-weight:700;">시세·배당 자동 연동 (신규 종목은 수집 시 자동 채움)</span>
+          <span style="font-size:12px; font-weight:700;">시세·배당 자동 연동 (신규 종목은 수집 시 자동 채움)</span>
           <span id="autoDivFreqBadge" class="badge">자동</span>
         </div>
         <div id="priceDivGrid" class="grid-2">
@@ -804,7 +806,7 @@
         <input id="cfgSearchGrounding" type="checkbox" />
         <span><b>실시간 Google 뉴스 검색 연동</b> <span class="muted">(Tier 1 월 5,000회 무료 · Free tier는 OFF 권장)</span></span>
       </label>
-      <div class="muted" style="font-size:11px;">※ 키 저장 시 AI분석·관심종목 7대 지표 분석을 Hydrogen 모델로 실행합니다.</div>
+      <div class="muted" style="font-size:12px;">※ 키 저장 시 AI분석·관심종목 7대 지표 분석을 Hydrogen 모델로 실행합니다.</div>
     </div>
 
     <div class="subbox" style="margin-bottom:12px;">
@@ -817,8 +819,8 @@
         <label>Fine-grained PAT (Actions + Contents: Read and write)</label>
         <input id="cfgGhPat" type="password" placeholder="github_pat_..." />
       </div>
-      <div class="muted" style="font-size:11px; margin-bottom:4px;">※ 신규 종목 추가 후 업데이트을 누르면 티커 코드만 tracked_tickers.json에 반영해 시세·배당을 자동 수집합니다. (수량·평단가는 절대 전송 안 됨)</div>
-      <div id="ghTestMsg" class="muted" style="font-size:11px;"></div>
+      <div class="muted" style="font-size:12px; margin-bottom:4px;">※ 신규 종목 추가 후 업데이트을 누르면 티커 코드만 tracked_tickers.json에 반영해 시세·배당을 자동 수집합니다. (수량·평단가는 절대 전송 안 됨)</div>
+      <div id="ghTestMsg" class="muted" style="font-size:12px;"></div>
     </div>
 
     <div class="subbox" style="margin-bottom:12px;">
@@ -831,7 +833,7 @@
         <label>접근 비밀번호 SHARED_SECRET (Worker에 설정한 경우만 입력)</label>
         <input id="cfgLiveSecret" type="password" placeholder="선택 입력" />
       </div>
-      <div class="muted" style="font-size:11px;">※ 설정 방법은 저장소의 <code>cloudflare-worker/README.md</code> 참고.</div>
+      <div class="muted" style="font-size:12px;">※ 설정 방법은 저장소의 <code>cloudflare-worker/README.md</code> 참고.</div>
     </div>
 
     <div class="flex-between">
@@ -1705,9 +1707,9 @@ function updateHeaderStatus() {
 
 function fmtStockTitle(x) {
   if (x.market === 'US') {
-    return `<span style="font-weight:800; font-size:15px; letter-spacing:0.2px;">🇺🇸 ${escapeHtml(x.ticker)}</span><span class="muted" style="font-size:11px; max-width:155px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(x.name)}</span>`;
+    return `<span style="font-weight:800; font-size:15px; letter-spacing:0.2px;">🇺🇸 ${escapeHtml(x.ticker)}</span><span class="muted" style="font-size:12px; max-width:155px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(x.name)}</span>`;
   }
-  return `<span style="font-weight:800; font-size:15px;">🇰🇷 ${escapeHtml(x.name)}</span><span class="mono muted" style="font-size:11px;">${escapeHtml(x.ticker)}</span>`;
+  return `<span style="font-weight:800; font-size:15px;">🇰🇷 ${escapeHtml(x.name)}</span><span class="mono muted" style="font-size:12px;">${escapeHtml(x.ticker)}</span>`;
 }
 
 function renderAllocation(items, sum) {
@@ -1749,7 +1751,13 @@ function renderAllocation(items, sum) {
   const isHeat = chartType === 'heat';
   heatWrap.classList.toggle('hidden', !isHeat);
   document.getElementById('cht-heat')?.classList.toggle('active', isHeat);
-  document.getElementById('grp-stock')?.parentElement?.classList.toggle('hidden', isHeat); // 히트맵은 종목 단위만
+  // 히트맵은 종목 단위만 → 그룹 버튼은 자리를 지킨 채 비활성 (버튼 위치가 바뀌지 않게)
+  const grpSeg = document.getElementById('grp-stock')?.parentElement;
+  if (grpSeg) {
+    grpSeg.classList.toggle('seg-off', isHeat);
+    grpSeg.querySelectorAll('button').forEach(b => { b.disabled = isHeat; });
+    grpSeg.title = isHeat ? '히트맵은 종목 단위로만 표시됩니다' : '';
+  }
   if (isHeat) { heatWrap.innerHTML = renderHeatmap(items, sum); return; }
   heatWrap.innerHTML = '';
 
@@ -1808,11 +1816,11 @@ function renderHoldingsTab(items, sum, pensionSum) {
             <span style="font-weight:800; font-size:13px;">${viewScope==='PENSION'?'연금 예수금':'보유 현금'}</span>
             <span class="quiet-tag isa num">${cashPct.toFixed(1)}%</span>
           </div>
-          <div class="muted num" style="font-size:11px; margin-top:3px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${cashDetail}</div>
+          <div class="muted num" style="font-size:12px; margin-top:3px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${cashDetail}</div>
         </div>
         <div style="text-align:right; flex-shrink:0;">
           <div class="num amber" style="font-weight:800; font-size:15px;">${maskAmt(fmtKRW(sum.totalCashKrw))}</div>
-          <div class="muted" style="font-size:11px;">수정 ✎</div>
+          <div class="muted" style="font-size:12px;">수정 ✎</div>
         </div>
       </div>
     </article>
@@ -1937,7 +1945,7 @@ function renderHoldingCard(x, sum) {
         <span>${pos.toFixed(0)}%</span>
       </div>`;
   }
-  const usdVal = x.market === 'US' ? `<span class="muted num" style="font-size:11px; margin-left:6px;">${maskAmt(fmtUSD(Number(x.qty) * x.price))}</span>` : '';
+  const usdVal = x.market === 'US' ? `<span class="muted num" style="font-size:12px; margin-left:6px;">${maskAmt(fmtUSD(Number(x.qty) * x.price))}</span>` : '';
   return `
     <article class="item-card" onclick="openEditModal('holding', ${x.idx})">
       <div class="flex-between" style="gap:6px;">
@@ -1946,7 +1954,7 @@ function renderHoldingCard(x, sum) {
           ${accQuiet}
           ${stateBadge}
         </div>
-        <span class="muted num" style="font-size:11px; font-weight:700; flex-shrink:0;">${w.toFixed(1)}%</span>
+        <span class="muted num" style="font-size:12px; font-weight:700; flex-shrink:0;">${w.toFixed(1)}%</span>
       </div>
       <div class="hold-val-row">
         <div style="min-width:0;">
@@ -2123,12 +2131,12 @@ function openMacroGuide(key) {
     <div class="guide-sec" style="border-color:rgba(248,113,113,0.35);">
       <b class="up">높아질 때 (상승 시)</b>
       <div style="margin-top:3px; color:var(--text);">${escapeHtml(g.high)}</div>
-      <div style="margin-top:5px; font-size:11px; color:var(--green);">유리한 자산: ${escapeHtml(g.winnersUp)}</div>
+      <div style="margin-top:5px; font-size:12px; color:var(--green);">유리한 자산: ${escapeHtml(g.winnersUp)}</div>
     </div>
     <div class="guide-sec" style="border-color:rgba(96,165,250,0.35);">
       <b class="down">낮아질 때 (하락 시)</b>
       <div style="margin-top:3px; color:var(--text);">${escapeHtml(g.low)}</div>
-      <div style="margin-top:5px; font-size:11px; color:var(--green);">유리한 자산: ${escapeHtml(g.winnersDown)}</div>
+      <div style="margin-top:5px; font-size:12px; color:var(--green);">유리한 자산: ${escapeHtml(g.winnersDown)}</div>
     </div>
   `;
   document.getElementById('macroGuideModal').classList.remove('hidden');
@@ -2323,7 +2331,7 @@ function renderRecommendationsBlock(recs, title, badgeTxt, showAiBtn = false) {
               <div style="min-width:0;">
                 <div class="flex-wrap" style="gap:5px;">
                   <span style="font-weight:800; font-size:13px;">${mkFlag} ${escapeHtml(r.market === 'US' ? tk : r.name)}</span>
-                  <span class="mono muted" style="font-size:11px;">${escapeHtml(r.market === 'US' ? r.name : tk)}</span>
+                  <span class="mono muted" style="font-size:12px;">${escapeHtml(r.market === 'US' ? r.name : tk)}</span>
                 </div>
                 <div class="flex-wrap" style="gap:4px; margin-top:4px;">
                   ${sc !== null ? `<span class="score10-pill num" style="color:${scCol}; border-color:${scCol};">${sc.toFixed(1)} / 10</span>` : ''}
@@ -2340,7 +2348,7 @@ function renderRecommendationsBlock(recs, title, badgeTxt, showAiBtn = false) {
             ${r.risk ? `<div class="rec-risk">리스크: ${escapeHtml(r.risk)}</div>` : ''}
           </div>`;
       }).join('')}
-      <div class="muted" style="font-size:11px; margin-top:7px;">※ 거시지표·포트폴리오 데이터 기반 참고 제안이며, 최종 투자 판단과 책임은 본인에게 있습니다.</div>
+      <div class="muted" style="font-size:12px; margin-top:7px;">※ 거시지표·포트폴리오 데이터 기반 참고 제안이며, 최종 투자 판단과 책임은 본인에게 있습니다.</div>
     </section>`;
 }
 
@@ -2372,7 +2380,7 @@ function renderMarketTab(items, watchItems, sum) {
     const valStr = Number(obj.value).toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
     return `
       <div class="macro-tile tap num" onclick="openMacroGuide('${guideKey}')">
-        <div class="mt-lbl"><span>${flag} ${title}</span><span style="font-size:11px;">${escapeHtml((obj.as_of || '').slice(5))} ⓘ</span></div>
+        <div class="mt-lbl"><span>${flag} ${title}</span><span style="font-size:12px;">${escapeHtml((obj.as_of || '').slice(5))} ⓘ</span></div>
         <div class="mt-val">${unit === '$' ? '$' + valStr : valStr + unit}</div>
         <div class="mt-sub">
           <b class="${pnlCls(obj.day_pct)}">${fmtSignedPct(obj.day_pct)}</b>
@@ -2413,7 +2421,7 @@ function renderMarketTab(items, watchItems, sum) {
         <span style="font-size:13px; font-weight:800;">시장 변동 → 내 자산 민감도</span>
         <span class="badge num">달러 ${usdPct.toFixed(0)}% · 나스닥 ${sum.nasdaqEffPct.toFixed(0)}%</span>
       </div>
-      <div class="grid-2 num" style="font-size:11px;">
+      <div class="grid-2 num" style="font-size:12px;">
         <div class="subbox" style="padding:7px 9px;"><span class="muted">환율 ±50원 시</span><div style="font-weight:800; margin-top:2px;">±${maskAmt(fmtKRW(fx50Krw))}</div></div>
         <div class="subbox" style="padding:7px 9px;"><span class="muted">나스닥 ±1% 시</span><div style="font-weight:800; margin-top:2px;">±${maskAmt(fmtKRW(nq1Krw))}</div></div>
       </div>
@@ -2427,7 +2435,7 @@ function renderMarketTab(items, watchItems, sum) {
     <section class="card">
       <div class="flex-between" style="margin-bottom:10px;">
         <span style="font-weight:800; font-size:15px;">시장 심리</span>
-        <span class="muted" style="font-size:11px;">터치 시 해설 ⓘ</span>
+        <span class="muted" style="font-size:12px;">터치 시 해설 ⓘ</span>
       </div>
 
       ${fg ? (() => {
@@ -2441,7 +2449,7 @@ function renderMarketTab(items, watchItems, sum) {
         return `
         <div class="subbox" style="margin-bottom:8px; cursor:pointer;" onclick="openMacroGuide('fear_greed')">
           <div class="flex-between">
-            <span style="font-size:13px; font-weight:700;">공포 · 탐욕 지수 <span class="muted" style="font-weight:400; font-size:11px;">(${escapeHtml(fg.source || 'CNN')}) ⓘ</span></span>
+            <span style="font-size:13px; font-weight:700;">공포 · 탐욕 지수 <span class="muted" style="font-weight:400; font-size:12px;">(${escapeHtml(fg.source || 'CNN')}) ⓘ</span></span>
             <div class="flex-wrap" style="gap:5px;">
               <span class="num" style="font-size:18px; font-weight:900; color:${fgInfo.col};">${fg.score}</span>
               <span class="badge ${fgInfo.cls}">${fgInfo.lbl}</span>
@@ -2452,9 +2460,9 @@ function renderMarketTab(items, watchItems, sum) {
             <div class="fg-pin" style="left:${Math.max(2, Math.min(98, fg.score))}%;"></div>
           </div>
           <div class="fg-stages num">
-            ${fgStages.map((st, idx) => `<span class="${fgInfo.idx === idx ? 'active' : ''}" style="flex:${st.w}; ${fgInfo.idx === idx ? `color:${st.col};` : ''}">${st.lbl}<br/><small style="font-size:11px;">${st.rng}</small></span>`).join('')}
+            ${fgStages.map((st, idx) => `<span class="${fgInfo.idx === idx ? 'active' : ''}" style="flex:1; ${fgInfo.idx === idx ? `color:${st.col};` : ''}">${st.lbl}<br/><small style="font-size:12px;">${st.rng}</small></span>`).join('')}
           </div>
-          <div class="muted num" style="font-size:11px; text-align:center; padding-top:4px; border-top:1px solid var(--border);">
+          <div class="muted num" style="font-size:12px; text-align:center; padding-top:4px; border-top:1px solid var(--border);">
             전일 <b>${fg.prev_close}</b> · 1주전 <b>${fg.prev_1w}</b> · 1달전 <b>${fg.prev_1m}</b>
           </div>
         </div>`;
@@ -2471,16 +2479,16 @@ function renderMarketTab(items, watchItems, sum) {
           })() : '-'}</div>
         </div>
         <div class="macro-tile tap num" onclick="setTab('sma200')">
-          <div class="mt-lbl"><span>QQQ 200일선</span>${smaBadge || '<span class="muted" style="font-size:11px;">상세 </span>'}</div>
+          <div class="mt-lbl"><span>QQQ 200일선</span>${smaBadge || '<span class="muted" style="font-size:12px;">상세 </span>'}</div>
           <div class="mt-val" style="color:${smaCol};">${sma ? fmtSignedPct(sma.dist_sma_pct) : '-'}</div>
           <div class="mt-sub">${sma ? `종가 $${Number(sma.qqq_close).toFixed(1)} · 200선 $${Number(sma.sma200).toFixed(1)}` : '-'}</div>
         </div>
       </div>
 
       <div class="subbox" style="margin-top:2px;">
-        <div style="font-size:11px; color:var(--primary); font-weight:700;">현재 국면</div>
+        <div style="font-size:12px; color:var(--primary); font-weight:700;">현재 국면</div>
         <div style="font-size:13px; font-weight:700; margin-top:2px;">${escapeHtml(regime.stance)}</div>
-        <div class="muted" style="font-size:11px; margin-top:2px;">${escapeHtml(regime.line)}</div>
+        <div class="muted" style="font-size:12px; margin-top:2px;">${escapeHtml(regime.line)}</div>
       </div>
     </section>
 
@@ -2488,7 +2496,7 @@ function renderMarketTab(items, watchItems, sum) {
     <section class="card">
       <div class="flex-between" style="margin-bottom:10px;">
         <span style="font-weight:800; font-size:15px;">주요 지수 · 선행지표</span>
-        <span class="muted" style="font-size:11px;">미장 23:30 반영</span>
+        <span class="muted" style="font-size:12px;">미장 23:30 반영</span>
       </div>
       <div class="grid-2" style="margin-bottom:8px;">
         ${fmtIdxTile('sp500', '🇺🇸', 'S&P 500', m.sp500, '', 1)}
@@ -2612,13 +2620,13 @@ function renderDividendMonthly(items, sum) {
       </div>
 
       <div class="grid-3" style="margin-bottom:10px; grid-template-columns: 1.35fr 1.1fr 0.8fr;">
-        <div class="subbox"><div class="muted" style="font-size:11px;">연간 배당</div><div class="num green" style="font-size:15px; font-weight:800; margin-top:3px; white-space:nowrap;">${maskAmt(fmtKRW(sum.netDiv))}</div></div>
-        <div class="subbox"><div class="muted" style="font-size:11px;">월평균</div><div class="num" style="font-size:15px; font-weight:800; margin-top:3px; white-space:nowrap;">${maskAmt(fmtKRW(sum.netDiv/12))}</div></div>
-        <div class="subbox"><div class="muted" style="font-size:11px;">배당률</div><div class="num" style="font-size:15px; font-weight:800; color:var(--primary); margin-top:3px;">${sum.divYield.toFixed(2)}%</div></div>
+        <div class="subbox"><div class="muted" style="font-size:12px;">연간 배당</div><div class="num green" style="font-size:15px; font-weight:800; margin-top:3px; white-space:nowrap;">${maskAmt(fmtKRW(sum.netDiv))}</div></div>
+        <div class="subbox"><div class="muted" style="font-size:12px;">월평균</div><div class="num" style="font-size:15px; font-weight:800; margin-top:3px; white-space:nowrap;">${maskAmt(fmtKRW(sum.netDiv/12))}</div></div>
+        <div class="subbox"><div class="muted" style="font-size:12px;">배당률</div><div class="num" style="font-size:15px; font-weight:800; color:var(--primary); margin-top:3px;">${sum.divYield.toFixed(2)}%</div></div>
       </div>
 
       ${sum.isaSaved > 0 ? `<div class="subbox flex-between" style="margin-bottom:10px;">
-        <span style="font-size:11px;"><b>ISA 절세</b> <span class="muted">일반 15.4% 대비</span></span>
+        <span style="font-size:12px;"><b>ISA 절세</b> <span class="muted">일반 15.4% 대비</span></span>
         <span class="num amber" style="font-weight:800; font-size:13px;">연 ${maskAmt(fmtKRW(sum.isaSaved))}</span>
       </div>` : ''}
 
@@ -2629,8 +2637,8 @@ function renderDividendMonthly(items, sum) {
           const curMan = goal > 0 ? +(goal / 10000).toFixed(1) : '';
           return `<form class="subbox" style="margin-bottom:10px;" onsubmit="saveDivGoal(event)">
             <div class="flex-between" style="gap:6px; margin-bottom:6px;">
-              <span style="font-size:11px; font-weight:700;">목표 월배당 (만원)</span>
-              <span class="muted" style="font-size:11px;">0 입력 시 숨김</span>
+              <span style="font-size:12px; font-weight:700;">목표 월배당 (만원)</span>
+              <span class="muted" style="font-size:12px;">0 입력 시 숨김</span>
             </div>
             <div class="flex-between" style="gap:6px;">
               <input id="divGoalInput" type="number" step="any" min="0" inputmode="decimal" value="${curMan}" placeholder="예: 50 (월 50만원)" style="flex:1; min-width:0; background:var(--card); border:1px solid var(--border); border-radius:10px; padding:6px 9px; font-size:13px; color:var(--text);" />
@@ -2644,27 +2652,27 @@ function renderDividendMonthly(items, sum) {
           const barW = Math.min(100, Math.max(0, pct));
           const remain = Math.max(0, goal - monthlyAvg);
           return `<div class="subbox" style="margin-bottom:10px;">
-            <div class="flex-between" style="font-size:11px; gap:6px;">
+            <div class="flex-between" style="font-size:12px; gap:6px;">
               <span><b>월배당 목표</b> <span class="num muted">${maskAmt(fmtKRW(goal))}</span></span>
               <div class="flex-wrap" style="gap:5px;">
                 <span class="num ${pct >= 100 ? 'green' : ''}" style="font-weight:800;">${pct.toFixed(1)}%</span>
-                <button class="btn btn-sm" style="padding:1px 6px; font-size:11px;" onclick="toggleDivGoalEdit(true)">수정</button>
+                <button class="btn btn-sm" style="padding:1px 6px; font-size:12px;" onclick="toggleDivGoalEdit(true)">수정</button>
               </div>
             </div>
             <div class="score-track" style="height:6px; margin:6px 0 4px;"><div class="score-fill" style="width:${barW.toFixed(1)}%; background:var(--primary);"></div></div>
-            <div class="flex-between muted num" style="font-size:11px;">
+            <div class="flex-between muted num" style="font-size:12px;">
               <span>현재 월 ${maskAmt(fmtKRW(monthlyAvg))}</span>
               <span>${remain <= 0 ? '목표 달성!' : `앞으로 ${maskAmt(fmtKRW(remain))}`}</span>
             </div>
           </div>`;
         }
         return `<div class="subbox flex-between" style="margin-bottom:10px; padding:8px 11px;">
-          <span class="muted" style="font-size:11px;">목표 월배당을 정하면 달성률을 보여드려요</span>
+          <span class="muted" style="font-size:12px;">목표 월배당을 정하면 달성률을 보여드려요</span>
           <button class="btn btn-sm" onclick="toggleDivGoalEdit(true)">목표 설정</button>
         </div>`;
       })()}
 
-      <div class="flex-between" style="margin-bottom:4px; font-size:11px;">
+      <div class="flex-between" style="margin-bottom:4px; font-size:12px;">
         <span style="font-weight:700;">월별 배당 <span class="muted" style="font-weight:500;">· <span class="green">■</span> 확정 · ▨ 예상</span></span>
         <button class="btn btn-sm ${selM === 0 ? 'btn-green' : ''}" onclick="selectDivMonth(0)">전체</button>
       </div>
@@ -2673,7 +2681,7 @@ function renderDividendMonthly(items, sum) {
 
     <div class="flex-between" style="margin:6px 2px 8px;">
       <span style="font-size:13px; font-weight:700;">${selM>0 ? `${selM}월 배당 (${listItems.length})` : `종목별 연간 배당 (${listItems.length})`}</span>
-      <span class="muted" style="font-size:11px;">확정 시 자동 전환</span>
+      <span class="muted" style="font-size:12px;">확정 시 자동 전환</span>
     </div>
 
     ${listItems.length === 0
@@ -2705,12 +2713,12 @@ function renderDividendMonthly(items, sum) {
                     ${stBadge}
                     <span class="badge">${taxLbl}</span>
                   </div>
-                  <div class="muted num" style="font-size:11px; margin-top:4px;">${maskAmt(fmtQty(x.qty) + '주')} · 지급: ${monthsTxt}</div>
-                  <div class="muted num" style="font-size:11px; margin-top:2px;">주당 연 <b style="color:var(--text);">${fmtDivPerShare(x.market, x.divAnnualPerShare)}</b> · ${focusTxt}</div>
+                  <div class="muted num" style="font-size:12px; margin-top:4px;">${maskAmt(fmtQty(x.qty) + '주')} · 지급: ${monthsTxt}</div>
+                  <div class="muted num" style="font-size:12px; margin-top:2px;">주당 연 <b style="color:var(--text);">${fmtDivPerShare(x.market, x.divAnnualPerShare)}</b> · ${focusTxt}</div>
                 </div>
                 <div style="text-align:right; flex-shrink:0;">
                   <div class="num green" style="font-weight:800;">${maskAmt(fmtKRW(dispKrw))}</div>
-                  <div class="muted num" style="font-size:11px;">${selM>0 ? `${selM}월` : `${x.divYield.toFixed(2)}%`}</div>
+                  <div class="muted num" style="font-size:12px;">${selM>0 ? `${selM}월` : `${x.divYield.toFixed(2)}%`}</div>
                 </div>
               </div>
             </article>`;
@@ -2781,7 +2789,7 @@ function renderWatchAiBody(wIdx) {
   const loading = watchAiLoading === tk;
 
   const techHtml = q ? `
-    <div class="subbox num" style="margin-bottom:10px; font-size:11px; line-height:1.6;">
+    <div class="subbox num" style="margin-bottom:10px; font-size:12px; line-height:1.6;">
       <div style="font-weight:700; color:var(--primary); margin-bottom:3px;">실측 시세 · 거래량 · 자금흐름 데이터 (${escapeHtml(q.as_of || '-')})</div>
       현재가 <b>${fmtPx(w.market, q.price)}</b> (<b class="${pnlCls(q.day_pct)}">${fmtSignedPct(q.day_pct || 0)}</b>)
       ${q.ret_1m !== undefined ? ` · 1M <b class="${pnlCls(q.ret_1m)}">${fmtSignedPct(q.ret_1m)}</b>` : ''}
@@ -2794,7 +2802,7 @@ function renderWatchAiBody(wIdx) {
   ` : `<div class="note warn" style="margin-bottom:10px;">${ic('alert', 15)}<div>아직 시세 데이터가 수집되지 않은 종목입니다. <b>업데이트</b> 후 분석하면 거래량·자금흐름(MFI)·이평선까지 정확히 반영됩니다.</div></div>`;
 
   if (loading) {
-    body.innerHTML = techHtml + `<div class="subbox" style="text-align:center; padding:26px 12px;"><div style="margin-bottom:6px; color:var(--primary);"><svg class="ic" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 3.5l1.9 5 5 1.9-5 1.9-1.9 5-1.9-5-5-1.9 5-1.9z"/><path d="M18.5 14.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg></div><div style="font-weight:800;">Gemini 4 Hydrogen이 7대 지표를 종합 분석 중...</div><div class="muted" style="font-size:11px; margin-top:4px;">시장흐름 · 펀더멘털 · 기업전망 · 자금흐름 · 주가/거래량 · 관심도 · 향후전망</div></div>`;
+    body.innerHTML = techHtml + `<div class="subbox" style="text-align:center; padding:26px 12px;"><div style="margin-bottom:6px; color:var(--primary);"><svg class="ic" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 3.5l1.9 5 5 1.9-5 1.9-1.9 5-1.9-5-5-1.9 5-1.9z"/><path d="M18.5 14.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg></div><div style="font-weight:800;">Gemini 4 Hydrogen이 7대 지표를 종합 분석 중...</div><div class="muted" style="font-size:12px; margin-top:4px;">시장흐름 · 펀더멘털 · 기업전망 · 자금흐름 · 주가/거래량 · 관심도 · 향후전망</div></div>`;
     return;
   }
 
@@ -2809,13 +2817,13 @@ function renderWatchAiBody(wIdx) {
     ${techHtml}
     <div class="subbox flex-between" style="margin-bottom:10px; padding:11px 13px;">
       <div>
-        <div class="muted" style="font-size:11px;">종합 추천도 · ${escapeHtml(rep.model || '')}${rep.grounded ? ' · <span class="green">실시간 검색 반영</span>' : ''}</div>
+        <div class="muted" style="font-size:12px;">종합 추천도 · ${escapeHtml(rep.model || '')}${rep.grounded ? ' · <span class="green">실시간 검색 반영</span>' : ''}</div>
         <div class="flex-wrap" style="gap:7px; margin-top:2px;">
           <span class="num" style="font-size:28px; font-weight:900; color:${scCol};">${sc.toFixed(1)}</span>
           <span class="muted" style="font-size:13px;">/ 10점</span>
           <span class="badge badge-blue">${escapeHtml(rep.verdict || '-')}</span>
         </div>
-        <div class="muted num" style="font-size:11px; margin-top:2px;">분석 시각: ${escapeHtml(rep.time || '')}</div>
+        <div class="muted num" style="font-size:12px; margin-top:2px;">분석 시각: ${escapeHtml(rep.time || '')}</div>
       </div>
       <button class="btn btn-sm btn-primary" onclick="runWatchStockAi(${wIdx})">다시 분석</button>
     </div>
@@ -2829,11 +2837,11 @@ function renderWatchAiBody(wIdx) {
         return `
           <div class="pillar7-row">
             <div class="flex-between" style="margin-bottom:3px;">
-              <span style="font-weight:800; font-size:13px;">${escapeHtml(p.title)} ${p.basis ? `<span class="badge" style="font-size:11px; font-weight:600;">${escapeHtml(p.basis)}</span>` : ''}</span>
+              <span style="font-weight:800; font-size:13px;">${escapeHtml(p.title)} ${p.basis ? `<span class="badge" style="font-size:12px; font-weight:600;">${escapeHtml(p.basis)}</span>` : ''}</span>
               <span class="num" style="font-weight:900; font-size:13px; color:${pCol};">${pSc.toFixed(1)} / 10</span>
             </div>
             <div class="score-track" style="height:5px; margin:3px 0 5px;"><div class="score-fill" style="width:${Math.min(100, Math.max(0, pSc * 10)).toFixed(0)}%; background:${pCol};"></div></div>
-            <div class="muted" style="font-size:11px; line-height:1.5;">${escapeHtml(p.comment || '')}</div>
+            <div class="muted" style="font-size:12px; line-height:1.5;">${escapeHtml(p.comment || '')}</div>
           </div>`;
       }).join('')}
     </div>
@@ -2851,9 +2859,9 @@ function renderWatchAiBody(wIdx) {
       </div>
     ` : ''}
 
-    ${rep.usage?.total ? `<div class="muted num" style="font-size:11px; margin-bottom:6px;">${fmtTokenUsage(rep.usage)}</div>` : ''}
+    ${rep.usage?.total ? `<div class="muted num" style="font-size:12px; margin-bottom:6px;">${fmtTokenUsage(rep.usage)}</div>` : ''}
 
-    <div class="muted" style="font-size:11px; line-height:1.45;">
+    <div class="muted" style="font-size:12px; line-height:1.45;">
       ※ <b>데이터 출처 안내</b>: 시장흐름·자금흐름(MFI)·주가/거래량은 수집된 실측 데이터이며, 펀더멘털·전망·관심도는 ${rep.grounded ? 'Gemini 4 Hydrogen + 실시간 Google 뉴스 검색 기반 분석입니다.' : 'Gemini 4 Hydrogen 학습 지식 기반 정성 분석입니다 (설정에서 Tier 1 실시간 뉴스 검색 ON 가능).'} 투자 판단은 본인 책임입니다.
     </div>
   `;
@@ -3093,20 +3101,20 @@ function renderSma200Tab(sum) {
 
       <!-- 위치 게이지 -->
       <div style="margin-bottom:12px;">
-        <div class="flex-between num" style="font-size:11px; margin-bottom:5px;">
+        <div class="flex-between num" style="font-size:12px; margin-bottom:5px;">
           <span class="up">매도선(-2%)<br/><b>${fmtUSD(s.lower_band)}</b></span>
           <span class="muted" style="text-align:center;">기준 200일선<br/><b>${fmtUSD(s.sma200)}</b></span>
           <span class="green" style="text-align:right;">매수선(+2%)<br/><b>${fmtUSD(s.upper_band)}</b></span>
         </div>
         <div class="gauge-track"><div class="gauge-pin" style="left:${pinPct}%;"></div></div>
-        <div style="text-align:center; font-size:11px; margin-top:5px;" class="muted num">
+        <div style="text-align:center; font-size:12px; margin-top:5px;" class="muted num">
           현재 QQQ 종가 <b style="color:var(--text);">${fmtUSD(s.qqq_close)}</b> (200일선 대비 ${fmtSignedPct(s.dist_sma_pct)} · ${s.as_of})
         </div>
       </div>
 
       <!-- 120일 차트 -->
       <div class="subbox" style="padding:8px; margin-bottom:10px;">
-        <div class="flex-between" style="font-size:11px; margin-bottom:4px;">
+        <div class="flex-between" style="font-size:12px; margin-bottom:4px;">
           <span class="muted">QQQ 가격(파랑) vs 200일 평균선(노랑)</span>
           <span class="muted">노란띠 = ±2% 관망구간</span>
         </div>
@@ -3117,18 +3125,18 @@ function renderSma200Tab(sum) {
       <div class="grid-3" style="margin-bottom:10px; text-align:center;">
         <div class="subbox" style="padding:8px;">
           <div class="muted"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7.5 3v5.5c0 4.5-3.2 8.2-7.5 9.5-4.3-1.3-7.5-5-7.5-9.5V6z"/></svg></div>
-          <div style="font-size:11px; font-weight:700; margin-top:2px;">-2%↓ 대피</div>
-          <div class="muted" style="font-size:11px;">SGOV (${fmtUSD(qSgov?.price||100.42)})<br/>연 ${(qSgov?.div_yield||4.43).toFixed(1)}% 이자</div>
+          <div style="font-size:12px; font-weight:700; margin-top:2px;">-2%↓ 대피</div>
+          <div class="muted" style="font-size:12px;">SGOV (${fmtUSD(qSgov?.price||100.42)})<br/>연 ${(qSgov?.div_yield||4.43).toFixed(1)}% 이자</div>
         </div>
         <div class="subbox" style="padding:8px;">
           <div class="muted"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 17l5.5-5.5 4 4 7.5-7.5"/><path d="M15 8h5.5v5.5"/></svg></div>
-          <div style="font-size:11px; font-weight:700; margin-top:2px;">+2%↑ 진입</div>
-          <div class="muted" style="font-size:11px;">TQQQ (${fmtUSD(tqqqPrice)})<br/>3일간 1/3 분할</div>
+          <div style="font-size:12px; font-weight:700; margin-top:2px;">+2%↑ 진입</div>
+          <div class="muted" style="font-size:12px;">TQQQ (${fmtUSD(tqqqPrice)})<br/>3일간 1/3 분할</div>
         </div>
         <div class="subbox" style="padding:8px;">
           <div class="muted"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="5.5"/><path d="M14.6 9.4a5.5 5.5 0 1 1-5.2 5.2"/></svg></div>
-          <div style="font-size:11px; font-weight:700; margin-top:2px;">수익 챙기기</div>
-          <div class="muted" style="font-size:11px;">SPYM (${fmtUSD(qSpym?.price||68.9)})<br/>익절·급락시 이동</div>
+          <div style="font-size:12px; font-weight:700; margin-top:2px;">수익 챙기기</div>
+          <div class="muted" style="font-size:12px;">SPYM (${fmtUSD(qSpym?.price||68.9)})<br/>익절·급락시 이동</div>
         </div>
       </div>
 
@@ -3136,7 +3144,7 @@ function renderSma200Tab(sum) {
         <span style="font-size:13px;"><b>내 전체 나스닥100 레버리지 비중</b> <span class="muted">(QLD+TQQQ 합산)</span></span>
         <span class="num purple" style="font-weight:800; font-size:13px;">${sum.nasdaqEffPct.toFixed(1)}%</span>
       </div>
-      <div class="muted" style="font-size:11px; text-align:center; margin-top:8px;">미국 정규장 종가 확정 기준 · 애프터장 매매 대응</div>
+      <div class="muted" style="font-size:12px; text-align:center; margin-top:8px;">미국 정규장 종가 확정 기준 · 애프터장 매매 대응</div>
     </section>
   `;
 }
@@ -3155,7 +3163,7 @@ function buildSmaSvg(hist) {
   const grid = [6, H / 2, H - 6].map(gy => `<line x1="0" x2="${W}" y1="${gy}" y2="${gy}" stroke="var(--border)" stroke-width="1" vector-effect="non-scaling-stroke" />`).join('');
   const midD = hist[Math.floor((hist.length - 1) / 2)].d;
   return `<div style="position:relative;"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="width:100%; height:112px; display:block;">${grid}<polygon points="${bandPoly}" fill="rgba(251,191,36,0.14)" /><polyline points="${smaPts}" fill="none" stroke="#fbbf24" stroke-width="1.6" stroke-dasharray="4 3" vector-effect="non-scaling-stroke" /><polyline points="${closePts}" fill="none" stroke="#60a5fa" stroke-width="2.2" vector-effect="non-scaling-stroke" /></svg>${yLbl(maxV, 'top:-2px')}${yLbl((maxV + minV) / 2, 'top:50%; transform:translateY(-50%)')}${yLbl(minV, 'bottom:-2px')}</div>
-    <div class="flex-between muted num" style="font-size:11px; margin-top:3px;"><span>${escapeHtml(hist[0].d)}</span><span>${escapeHtml(midD)}</span><span>${escapeHtml(hist[hist.length - 1].d)}</span></div>`;
+    <div class="flex-between muted num" style="font-size:12px; margin-top:3px;"><span>${escapeHtml(hist[0].d)}</span><span>${escapeHtml(midD)}</span><span>${escapeHtml(hist[hist.length - 1].d)}</span></div>`;
 }
 
 // =========================================================================
@@ -3241,14 +3249,14 @@ function renderAiTab(items, watchItems, sum) {
       <!-- 총점 스코어보드 -->
       <div class="subbox flex-between" style="margin-bottom:10px; padding:13px 14px;">
         <div>
-          <div class="muted" style="font-size:11px;">종합 점수 · ${displayReport.model}</div>
+          <div class="muted" style="font-size:12px;">종합 점수 · ${displayReport.model}</div>
           <div class="flex-wrap" style="margin-top:2px; gap:7px;">
             <span class="num" style="font-size:28px; font-weight:900; line-height:1.1; color:${scoreColor(displayReport.total)};">${displayReport.total}</span>
             <span class="muted" style="font-size:13px;">/ 100</span>
-            <span class="badge badge-blue" style="font-size:11px;">${displayReport.grade}</span>
+            <span class="badge badge-blue" style="font-size:12px;">${displayReport.grade}</span>
             ${diffTotal !== null ? `<span class="badge ${diffTotal>=0?'badge-green':'badge-red'} num">${diffTotal>=0?'+':''}${diffTotal}</span>` : ''}
           </div>
-          ${displayReport.time ? `<div class="muted num" style="font-size:11px; margin-top:3px;">${displayReport.time}</div>` : ''}
+          ${displayReport.time ? `<div class="muted num" style="font-size:12px; margin-top:3px;">${displayReport.time}</div>` : ''}
         </div>
         <button class="btn btn-primary" ${aiLoading?'disabled':''} onclick="runHydrogenAnalysis()">
           ${aiLoading ? '분석 중...' : '분석 실행'}
@@ -3287,12 +3295,12 @@ function renderAiTab(items, watchItems, sum) {
         </div></div>
       ` : ''}
 
-      ${displayReport.usage?.total ? `<div class="muted num" style="font-size:11px; margin-top:8px;">${fmtTokenUsage(displayReport.usage)}</div>` : ''}
+      ${displayReport.usage?.total ? `<div class="muted num" style="font-size:12px; margin-top:8px;">${fmtTokenUsage(displayReport.usage)}</div>` : ''}
 
       <!-- 채점 기준 투명 안내 -->
       <details class="subbox" style="margin-top:10px;">
-        <summary style="cursor:pointer; font-size:11px; font-weight:700;" class="muted">AI 채점 기준 보기 (한국 개인 투자자 실전 기준)</summary>
-        <div class="muted" style="margin-top:6px; font-size:11px; line-height:1.55;">
+        <summary style="cursor:pointer; font-size:12px; font-weight:700;" class="muted">AI 채점 기준 보기 (한국 개인 투자자 실전 기준)</summary>
+        <div class="muted" style="margin-top:6px; font-size:12px; line-height:1.55;">
           • <b>90~100 (A+)</b>: 분산·성장·환율·방어 균형이 모두 매우 우수<br/>
           • <b>80~89 (A/A-)</b>: 구조가 탄탄하고 강점이 뚜렷함 (소폭 보완 여지)<br/>
           • <b>70~79 (B+/B)</b>: 개인 투자자 평균~양호 수준 (특정 리스크 점검 권장)<br/>
@@ -3309,9 +3317,9 @@ function renderAiTab(items, watchItems, sum) {
           ${aiHistory.length ? `<button class="btn btn-sm" onclick="clearAiHistory()">기록 초기화</button>` : ''}
         </div>
         ${aiHistory.length === 0
-          ? `<div class="muted" style="font-size:11px;">아직 저장된 분석 기록이 없습니다. 상단 <b>지금 분석·기록</b>을 눌러 첫 점수를 남겨보세요.</div>`
+          ? `<div class="muted" style="font-size:12px;">아직 저장된 분석 기록이 없습니다. 상단 <b>지금 분석·기록</b>을 눌러 첫 점수를 남겨보세요.</div>`
           : aiHistory.slice(0, 6).map(h => `
-              <div class="flex-between subbox num" style="padding:7px 10px; margin-bottom:5px; font-size:11px;">
+              <div class="flex-between subbox num" style="padding:7px 10px; margin-bottom:5px; font-size:12px;">
                 <span><b>${h.time}</b> <span class="muted">(${h.model})</span></span>
                 <span>배분 ${h.pillars[0].score} · 성장 ${h.pillars[1].score} · 환율 ${h.pillars[2].score} · 안정 ${h.pillars[3].score} → <b style="color:${scoreColor(h.total)};">${h.total}점</b></span>
               </div>
@@ -3508,7 +3516,7 @@ function onSearchInput() {
     return `<div class="ac-item" onclick="selectMasterItem('${escJs(tk)}', '${escJs(nm)}', '${escJs(mk)}')">
       <div style="min-width:0;">
         <div style="font-weight:700;">${mk==='US'?'🇺🇸':'🇰🇷'} ${escapeHtml(nm)} <span class="mono muted">${escapeHtml(tk)}</span></div>
-        <div class="muted" style="font-size:11px;">${escapeHtml(sec || (mk==='US'?'미국':'국내'))} · ${dStr}</div>
+        <div class="muted" style="font-size:12px;">${escapeHtml(sec || (mk==='US'?'미국':'국내'))} · ${dStr}</div>
       </div>
       <div class="num" style="font-weight:700; flex-shrink:0;">${pStr}</div>
     </div>`;
@@ -3517,7 +3525,7 @@ function onSearchInput() {
   if (rawQ) {
     const guessMarket = /^[0-9]{4}[0-9A-Za-z]{2}$/.test(rawQ) ? 'KR' : (/^[A-Za-z.-]{1,6}$/.test(rawQ) ? 'US' : 'KR');
     html += `<div class="ac-item" style="background:rgba(59,130,246,0.1);" onclick="applyDirectTicker('${escJs(rawQ)}', '${guessMarket}')">
-      <div><b>"${escapeHtml(rawQ.toUpperCase())}" 직접 등록</b><div class="muted" style="font-size:11px;">저장 후 업데이트 실행 시 시세·과거 12개월 배당 자동 연동</div></div>
+      <div><b>"${escapeHtml(rawQ.toUpperCase())}" 직접 등록</b><div class="muted" style="font-size:12px;">저장 후 업데이트 실행 시 시세·과거 12개월 배당 자동 연동</div></div>
       <span class="badge badge-blue">${guessMarket}</span>
     </div>`;
   }
@@ -3851,7 +3859,7 @@ function updateFlowPreview() {
   const key = FLOW_CASH_KEY[acc];
   const cur = Number(cash[key] || 0);
   const accLbl = ACCOUNT_META[acc]?.label || '';
-  if (!sync) { el.innerHTML = `예수금은 그대로 두고 기록만 남깁니다.<br/><span style="font-size:11px;">이미 현금 카드에서 금액을 고쳤다면 체크를 끄세요.</span>`; return; }
+  if (!sync) { el.innerHTML = `예수금은 그대로 두고 기록만 남깁니다.<br/><span style="font-size:12px;">이미 현금 카드에서 금액을 고쳤다면 체크를 끄세요.</span>`; return; }
   if (!(amt > 0)) { el.innerHTML = `${escapeHtml(accLbl)} 예수금: ${maskAmt(fmtKRW(cur))}`; return; }
   const next = flowSide === 'IN' ? cur + amt : cur - amt;
   el.innerHTML = `${escapeHtml(accLbl)} 예수금: ${maskAmt(fmtKRW(cur))} → <b style="color:var(--text);">${maskAmt(fmtKRW(Math.max(0, next)))}</b>`
@@ -3913,8 +3921,8 @@ function renderFlowCard() {
   const rows = flows.slice(0, 20).map(f => `
     <div class="trade-row num">
       <div style="min-width:0;">
-        <div><span class="badge ${f.amt >= 0 ? 'badge-red' : 'badge-blue'}">${f.amt >= 0 ? '입금' : '출금'}</span> <b>${maskAmt(fmtKRW(Math.abs(f.amt)))}</b> <span class="muted" style="font-size:11px;">${escapeHtml(ACCOUNT_META[f.acc]?.label || '')}</span>${f.cashDelta ? ' <span class="badge" style="font-size:11px;">예수금연동</span>' : ''}</div>
-        <div class="muted" style="font-size:11px; margin-top:2px;">${escapeHtml(f.d)}${f.memo ? ` · ${escapeHtml(f.memo)}` : ''}</div>
+        <div><span class="badge ${f.amt >= 0 ? 'badge-red' : 'badge-blue'}">${f.amt >= 0 ? '입금' : '출금'}</span> <b>${maskAmt(fmtKRW(Math.abs(f.amt)))}</b> <span class="muted" style="font-size:12px;">${escapeHtml(ACCOUNT_META[f.acc]?.label || '')}</span>${f.cashDelta ? ' <span class="badge" style="font-size:12px;">예수금연동</span>' : ''}</div>
+        <div class="muted" style="font-size:12px; margin-top:2px;">${escapeHtml(f.d)}${f.memo ? ` · ${escapeHtml(f.memo)}` : ''}</div>
       </div>
       <button class="btn btn-sm" aria-label="삭제" onclick="deleteFlow('${escapeHtml(f.id)}')">삭제</button>
     </div>`).join('');
@@ -3924,7 +3932,7 @@ function renderFlowCard() {
     </div>
     <div class="flex-between num" style="font-size:13px; padding:8px 0 2px;"><span class="muted">올해 넣은 돈 <b style="color:var(--text);">${maskAmt(fmtKRW(inY))}</b></span><span class="muted">뺀 돈 <b style="color:var(--text);">${maskAmt(fmtKRW(outY))}</b></span></div>
     <div style="margin-top:2px;">${rows}</div>
-    ${flows.length > 20 ? `<div class="muted" style="font-size:11px; margin-top:6px;">최근 20건 표시 (전체는 백업에 포함)</div>` : ''}
+    ${flows.length > 20 ? `<div class="muted" style="font-size:12px; margin-top:6px;">최근 20건 표시 (전체는 백업에 포함)</div>` : ''}
   </section>`;
 }
 
@@ -3936,7 +3944,7 @@ function renderAssetTrendCard() {
   const pts = assetHistory.filter(e => e.d >= cutoff && Number.isFinite(Number(e[key]))).map(e => ({ d: e.d, v: Number(e[key]) }));
   const seg = `<div class="seg">${Object.keys(TREND_RANGES).map(r => `<button class="${trendRange === r ? 'active' : ''}" onclick="setTrendRange('${r}')">${TREND_LABELS[r]}</button>`).join('')}</div>`;
   const benchSeg = `<div class="flex-between" style="margin-bottom:8px; gap:6px;">
-    <span class="muted" style="font-size:11px;">지수 비교</span>
+    <span class="muted" style="font-size:12px;">지수 비교</span>
     <div class="seg">${Object.keys(TREND_BENCH_LABELS).map(b => `<button class="${trendBench === b ? 'active' : ''}" onclick="setTrendBench('${b}')">${TREND_BENCH_LABELS[b]}</button>`).join('')}</div>
   </div>`;
   const head = `<div class="flex-between" style="margin-bottom:6px; flex-wrap:wrap; gap:6px;"><span style="font-weight:800; font-size:13px;">${scopeLbl} 추이</span>${seg}</div>${benchSeg}`;
@@ -3964,7 +3972,7 @@ function renderAssetTrendCard() {
   trendBenchActive = useBench ? trendBench : 'NONE';
   const benchLbl = TREND_BENCH_LABELS[trendBench] || '';
   const benchNotice = (trendBench !== 'NONE' && !useBench)
-    ? `<div class="muted" style="font-size:11px; margin-bottom:6px;">${benchLbl} 과거 지수 데이터는 상단 <b>업데이트</b> 1회 실행 후 바로 비교선이 표시됩니다.</div>`
+    ? `<div class="muted" style="font-size:12px; margin-bottom:6px;">${benchLbl} 과거 지수 데이터는 상단 <b>업데이트</b> 1회 실행 후 바로 비교선이 표시됩니다.</div>`
     : '';
 
   const fmtD = d => d.slice(2).replace(/-/g, '.');
@@ -4002,12 +4010,12 @@ function renderAssetTrendCard() {
     const myEnd = myPcts[myPcts.length - 1];
     const diffP = myEnd - endPct;
     rightSummaryHtml = `
-      <div class="muted" style="font-size:11px;">내 자산 vs ${benchLbl} (${fmtD(pts[0].d)}~)</div>
+      <div class="muted" style="font-size:12px;">내 자산 vs ${benchLbl} (${fmtD(pts[0].d)}~)</div>
       <div style="font-size:13px; font-weight:800;">
         <span class="${pnlCls(myEnd)}">${fmtSignedPct(myEnd)}</span>
         <span class="muted" style="font-weight:500;"> vs </span>
         <span class="amber">${fmtSignedPct(endPct)}</span>
-        <span class="${diffP >= 0 ? 'green' : 'up'}" style="font-size:11px; margin-left:3px;">(${diffP >= 0 ? '+' : ''}${diffP.toFixed(1)}%p)</span>
+        <span class="${diffP >= 0 ? 'green' : 'up'}" style="font-size:12px; margin-left:3px;">(${diffP >= 0 ? '+' : ''}${diffP.toFixed(1)}%p)</span>
       </div>`;
   } else {
     const vals = pts.map(p => p.v).concat(hasFlow ? adj.map(a => a.inv) : []);
@@ -4037,12 +4045,12 @@ function renderAssetTrendCard() {
       const gain = chg - netFlow;
       const twr = adj[adj.length - 1].twr;
       rightSummaryHtml = `
-      <div class="muted" style="font-size:11px;">${TREND_LABELS[trendRange]} 실제 수익 (입출금 제외)</div>
+      <div class="muted" style="font-size:12px;">${TREND_LABELS[trendRange]} 실제 수익 (입출금 제외)</div>
       <div class="${pnlCls(gain)}" style="font-size:13px; font-weight:800;">${maskAmt(fmtSignedKRW(gain))} (${fmtSignedPct(twr)})</div>
-      <div class="muted" style="font-size:11px;">총 변화 ${maskAmt((chg > 0 ? '+' : '') + fmtKRWShort(chg))} · 순입금 ${maskAmt((netFlow > 0 ? '+' : '') + fmtKRWShort(netFlow))}</div>`;
+      <div class="muted" style="font-size:12px;">총 변화 ${maskAmt((chg > 0 ? '+' : '') + fmtKRWShort(chg))} · 순입금 ${maskAmt((netFlow > 0 ? '+' : '') + fmtKRWShort(netFlow))}</div>`;
     } else {
       rightSummaryHtml = `
-      <div class="muted" style="font-size:11px;">${TREND_LABELS[trendRange]} 변화 (${fmtD(pts[0].d)}~)</div>
+      <div class="muted" style="font-size:12px;">${TREND_LABELS[trendRange]} 변화 (${fmtD(pts[0].d)}~)</div>
       <div class="${pnlCls(chg)}" style="font-size:13px; font-weight:800;">${maskAmt(fmtSignedKRW(chg))} (${fmtSignedPct(chgPct)})</div>`;
     }
   }
@@ -4054,7 +4062,7 @@ function renderAssetTrendCard() {
     const prev = arr[i + 1];
     const dd = prev ? p.v - prev.v : null;
     const fl = Number(p.flow || 0);
-    return `<div class="flex-between num" style="font-size:11px; padding:3px 0; border-bottom:1px solid var(--border);"><span class="muted">${p.d}</span><span><b>${maskAmt(fmtKRW(p.v))}</b> ${dd !== null ? `<span class="${pnlCls(dd)}">${maskAmt(fmtSignedKRW(dd))}</span>` : ''}${fl ? ` <span class="muted">(${fl > 0 ? '입금' : '출금'} ${maskAmt(fmtKRWShort(Math.abs(fl)))})</span>` : ''}</span></div>`;
+    return `<div class="flex-between num" style="font-size:12px; padding:3px 0; border-bottom:1px solid var(--border);"><span class="muted">${p.d}</span><span><b>${maskAmt(fmtKRW(p.v))}</b> ${dd !== null ? `<span class="${pnlCls(dd)}">${maskAmt(fmtSignedKRW(dd))}</span>` : ''}${fl ? ` <span class="muted">(${fl > 0 ? '입금' : '출금'} ${maskAmt(fmtKRWShort(Math.abs(fl)))})</span>` : ''}</span></div>`;
   }).join('');
 
   return `
@@ -4062,7 +4070,7 @@ function renderAssetTrendCard() {
       ${head}
       ${benchNotice}
       <div class="flex-between num" style="align-items:flex-end; margin-bottom:6px; gap:6px;">
-        <div><div class="muted" style="font-size:11px;">최근 기록 (${fmtD(last.d)})</div><div style="font-size:15px; font-weight:800;">${maskAmt(fmtKRW(last.v))}</div></div>
+        <div><div class="muted" style="font-size:12px;">최근 기록 (${fmtD(last.d)})</div><div style="font-size:15px; font-weight:800;">${maskAmt(fmtKRW(last.v))}</div></div>
         <div style="text-align:right;">${rightSummaryHtml}</div>
       </div>
       <div id="trendWrap" tabindex="0" aria-label="${scopeLbl} 추이 그래프 · 좌우 화살표로 날짜 이동" onkeydown="trendKey(event)" style="position:relative; height:132px; outline:none;">
@@ -4079,18 +4087,18 @@ function renderAssetTrendCard() {
         ${midAxisLbl ? `<span class="muted num" style="position:absolute; left:0; top:50%; transform:translateY(-50%); font-size:11px; background:var(--card); padding:0 3px; border-radius:4px;">${midAxisLbl}</span>` : ''}
         <div id="trendCross" class="hidden" style="position:absolute; top:0; bottom:0; width:1px; background:rgba(148,163,184,0.7); pointer-events:none;"></div>
         <div id="trendDot" style="position:absolute; left:${last.x}%; top:${last.y}%; width:9px; height:9px; border-radius:999px; background:#3b82f6; box-shadow:0 0 0 2px var(--card); transform:translate(-50%,-50%); pointer-events:none;"></div>
-        <div id="trendTip" class="hidden num" style="position:absolute; top:2px; padding:4px 8px; background:var(--card); border:1px solid var(--border); border-radius:8px; font-size:11px; white-space:nowrap; pointer-events:none; z-index:2; box-shadow:0 4px 12px rgba(0,0,0,0.18);"></div>
+        <div id="trendTip" class="hidden num" style="position:absolute; top:2px; padding:4px 8px; background:var(--card); border:1px solid var(--border); border-radius:8px; font-size:12px; white-space:nowrap; pointer-events:none; z-index:2; box-shadow:0 4px 12px rgba(0,0,0,0.18);"></div>
         <div style="position:absolute; inset:0; touch-action:pan-y; cursor:crosshair;" onpointermove="trendHover(event)" onpointerdown="trendHover(event)" onpointerleave="trendLeave()"></div>
       </div>
-      <div class="flex-between muted num" style="font-size:11px; margin-top:4px;">
+      <div class="flex-between muted num" style="font-size:12px; margin-top:4px;">
         <span>${fmtD(first.d)}</span>
         ${trendPts.length > 2 && first.d !== last.d ? `<span>${fmtD(new Date((Date.parse(first.d) + Date.parse(last.d)) / 2).toISOString().slice(0, 10))}</span>` : ''}
         <span>${fmtD(last.d)}</span>
       </div>
-      <div class="muted num" style="font-size:11px; text-align:center; margin-top:2px;">${useBench ? `<span style="color:#3b82f6;">━</span> 내 자산${hasFlow ? '(입출금 제외)' : ''} · <span style="color:#fbbf24;">┄</span> ${benchLbl} (누적%)` : hasFlow ? `<span style="color:#3b82f6;">━</span> 총자산 · <span>┄</span> 넣은 돈 (시작 금액 + 순입금) · 차이가 실제 수익` : `기록 ${trendPts.length}일 · 현금 포함 총자산`}</div>
-      <div class="flex-between" style="gap:8px; margin-top:8px; padding-top:8px; border-top:1px solid var(--border);"><span class="muted" style="font-size:11px; line-height:1.5;">${hasFlow ? `이 기간 입출금 ${scopeFlows.filter(f => f.d > pts[0].d && f.d <= pts[pts.length - 1].d).length}건 반영 · 전체 목록은 <b>거래내역</b> 탭` : `월급 등 새로 넣은 돈을 기록하면 그 돈을 뺀 <b>실제 수익</b>이 따로 계산됩니다.`}</span><button class="btn btn-sm" style="flex-shrink:0;" onclick="openFlowModal('IN')">입금 기록</button></div>
+      <div class="muted num" style="font-size:12px; text-align:center; margin-top:2px;">${useBench ? `<span style="color:#3b82f6;">━</span> 내 자산${hasFlow ? '(입출금 제외)' : ''} · <span style="color:#fbbf24;">┄</span> ${benchLbl} (누적%)` : hasFlow ? `<span style="color:#3b82f6;">━</span> 총자산 · <span>┄</span> 넣은 돈 (시작 금액 + 순입금) · 차이가 실제 수익` : `기록 ${trendPts.length}일 · 현금 포함 총자산`}</div>
+      <div class="flex-between" style="gap:8px; margin-top:8px; padding-top:8px; border-top:1px solid var(--border);"><span class="muted" style="font-size:12px; line-height:1.5;">${hasFlow ? `이 기간 입출금 ${scopeFlows.filter(f => f.d > pts[0].d && f.d <= pts[pts.length - 1].d).length}건 반영 · 전체 목록은 <b>거래내역</b> 탭` : `월급 등 새로 넣은 돈을 기록하면 그 돈을 뺀 <b>실제 수익</b>이 따로 계산됩니다.`}</span><button class="btn btn-sm" style="flex-shrink:0;" onclick="openFlowModal('IN')">입금 기록</button></div>
       <details style="margin-top:6px;" ${trendTableOpen ? 'open' : ''} ontoggle="trendTableOpen = this.open">
-        <summary class="muted" style="cursor:pointer; font-size:11px;">표로 보기 (최근 14일)</summary>
+        <summary class="muted" style="cursor:pointer; font-size:12px;">표로 보기 (최근 14일)</summary>
         <div style="margin-top:4px;">${tableRows}</div>
       </details>
     </section>`;
@@ -4289,20 +4297,20 @@ function renderRebalanceTab(items, sum) {
     <div class="card" style="padding:13px 14px;">
       <div class="flex-between" style="gap:8px;">
         <div style="font-weight:800; font-size:13px;">목표 비중 리밸런싱</div>
-        <span class="muted" style="font-size:11px;">${escapeHtml(REBAL_SCOPE_LABEL[viewScope] || '')} 기준</span>
+        <span class="muted" style="font-size:12px;">${escapeHtml(REBAL_SCOPE_LABEL[viewScope] || '')} 기준</span>
       </div>
-      <div class="muted" style="font-size:11px; margin-top:5px; line-height:1.55;">종목별 목표 %를 넣으면 몇 주를 사고팔면 되는지 계산해요. <b>비워둔 종목은 그대로 두고</b>, <b>현금은 나머지 %</b>를 자동으로 가집니다.</div>
+      <div class="muted" style="font-size:12px; margin-top:5px; line-height:1.55;">종목별 목표 %를 넣으면 몇 주를 사고팔면 되는지 계산해요. <b>비워둔 종목은 그대로 두고</b>, <b>현금은 나머지 %</b>를 자동으로 가집니다.</div>
       <div class="seg" style="width:100%; display:grid; grid-template-columns:1fr 1fr; margin-top:10px;">
         <button type="button" class="${rebalOpt.mode !== 'BUY' ? 'active' : ''}" onclick="setRebalOpt('mode','BOTH')">매수 + 매도</button>
         <button type="button" class="${rebalOpt.mode === 'BUY' ? 'active' : ''}" onclick="setRebalOpt('mode','BUY')">추가 매수만 (안 팔기)</button>
       </div>
       <div class="grid-2" style="margin-top:9px; gap:8px;">
-        <label style="font-size:11px; min-width:0;"><span class="muted">허용 오차 (이 안이면 유지)</span>
+        <label style="font-size:12px; min-width:0;"><span class="muted">허용 오차 (이 안이면 유지)</span>
           <select class="rb-input wide" style="margin-top:3px;" onchange="setRebalOpt('band', this.value)">
             ${[0, 1, 2, 3, 5].map(b => `<option value="${b}" ${Number(rebalOpt.band) === b ? 'selected' : ''}>${b === 0 ? '없음 (정확히 맞추기)' : `±${b}%p`}</option>`).join('')}
           </select>
         </label>
-        <label style="font-size:11px; min-width:0;"><span class="muted">이번에 추가로 넣을 돈 (원)</span>
+        <label style="font-size:12px; min-width:0;"><span class="muted">이번에 추가로 넣을 돈 (원)</span>
           <input class="rb-input wide num" style="margin-top:3px;" type="number" inputmode="numeric" min="0" step="any" placeholder="0" value="${rebalExtra || ''}" onchange="setRebalExtra(this.value)" />
         </label>
       </div>
@@ -4313,7 +4321,7 @@ function renderRebalanceTab(items, sum) {
       </div>
       ${rb.over ? `<div class="note danger" style="margin-top:9px;">${ic('alert', 15)}<div>목표 합계가 <b class="up">${(100 - rb.cash.tgtPct).toFixed(1)}%</b>로 100%를 넘어요. 목표를 낮춰 주세요. (목표 없는 종목의 현재 비중도 포함)</div></div>` : ''}
       ${!rb.over && rb.scaled ? `<div class="note info" style="margin-top:9px;">${ic('info', 15)}<div>현금이 모자라 부족한 비율대로 나눠서 샀어요. 쓸 수 있는 현금 ${won(rb.budget)}.</div></div>` : ''}
-      ${rb.extra > 0 ? `<div class="muted num" style="font-size:11px; margin-top:7px;">추가 투자금 ${won(rb.extra)}을 현금에 더해서 계산했어요.</div>` : ''}
+      ${rb.extra > 0 ? `<div class="muted num" style="font-size:12px; margin-top:7px;">추가 투자금 ${won(rb.extra)}을 현금에 더해서 계산했어요.</div>` : ''}
       <div class="flex-wrap" style="gap:6px; margin-top:10px;">
         <button class="btn btn-sm" onclick="fillRebalFromCurrent()">현재 비중으로 채우기</button>
         ${hasAnyTarget ? `<button class="btn btn-sm" onclick="clearRebalTargets()">목표 지우기</button>` : ''}
@@ -4341,14 +4349,14 @@ function renderRebalanceTab(items, sum) {
       const btns = r.idxs.length === 1
         ? `<button class="btn btn-sm ${r.side === 'BUY' ? 'btn-buy' : 'btn-sell'}" onclick="openTradeModal(${r.idxs[0]}, '${r.side}', ${r.shares})">입력</button>`
         : r.idxs.map(i => `<button class="btn btn-sm ${r.side === 'BUY' ? 'btn-buy' : 'btn-sell'}" onclick="openTradeModal(${i}, '${r.side}', ${r.side === 'SELL' ? Math.min(r.shares, Number(holdings[i]?.qty || 0)) : r.shares})">${escapeHtml(ACCOUNT_META[holdings[i]?.account || 'GENERAL']?.label || '일반')} 입력</button>`).join('');
-      act = `<span><b class="${r.side === 'BUY' ? 'up' : 'down'}">${r.side === 'BUY' ? '▲ 매수' : '▼ 매도'} ${maskAmt(fmtQty(r.shares) + '주')}</b> · ${won(r.amt)}${usdTxt}<br/><span class="muted" style="font-size:11px;">실행 후 ${r.afterPct.toFixed(1)}% · 1주 ${fmtPx(r.market, r.price)}</span></span>
+      act = `<span><b class="${r.side === 'BUY' ? 'up' : 'down'}">${r.side === 'BUY' ? '▲ 매수' : '▼ 매도'} ${maskAmt(fmtQty(r.shares) + '주')}</b> · ${won(r.amt)}${usdTxt}<br/><span class="muted" style="font-size:12px;">실행 후 ${r.afterPct.toFixed(1)}% · 1주 ${fmtPx(r.market, r.price)}</span></span>
              <span class="flex-wrap" style="gap:4px; justify-content:flex-end;">${btns}</span>`;
     }
     return `
       <div class="rb-row">
         <div class="rb-top">
           <div class="flex-wrap" style="gap:5px; min-width:0;"><b style="font-size:13px;">${escapeHtml(r.label)}</b> ${accTags}</div>
-          <div class="muted num" style="font-size:11px; flex-shrink:0;">${won(r.val)}</div>
+          <div class="muted num" style="font-size:12px; flex-shrink:0;">${won(r.val)}</div>
         </div>
         <div class="rb-mid num">
           <span>현재 <b>${r.curPct.toFixed(1)}%</b></span>
@@ -4367,8 +4375,8 @@ function renderRebalanceTab(items, sum) {
   const cashRow = `
     <div class="rb-row">
       <div class="rb-top">
-        <b style="font-size:13px;">현금 <span class="muted" style="font-weight:600; font-size:11px;">(원화+달러 합산)</span></b>
-        <div class="muted num" style="font-size:11px;">${won(c.cur)}</div>
+        <b style="font-size:13px;">현금 <span class="muted" style="font-weight:600; font-size:12px;">(원화+달러 합산)</span></b>
+        <div class="muted num" style="font-size:12px;">${won(c.cur)}</div>
       </div>
       <div class="rb-mid num">
         <span>현재 <b>${c.curPct.toFixed(1)}%</b></span>
@@ -4378,7 +4386,7 @@ function renderRebalanceTab(items, sum) {
       <div class="rb-act"><span class="muted">실행 후 <b style="color:var(--text);">${won(c.after)}</b> · ${c.afterPct.toFixed(1)}%</span></div>
     </div>`;
 
-  const note = `<div class="muted" style="font-size:11px; line-height:1.55; padding:2px 4px 8px;">※ 막대는 현재 비중, 세로선은 목표예요. 주수는 목표를 넘지 않게 내림했고 수수료·세금·환전은 빠져 있어요. 계좌 간 현금 이동(예: 일반 → ISA)은 직접 확인해 주세요. <b>입력</b>을 누르면 매수/매도 창이 수량이 채워진 채로 열려요.</div>`;
+  const note = `<div class="muted" style="font-size:12px; line-height:1.55; padding:2px 4px 8px;">※ 막대는 현재 비중, 세로선은 목표예요. 주수는 목표를 넘지 않게 내림했고 수수료·세금·환전은 빠져 있어요. 계좌 간 현금 이동(예: 일반 → ISA)은 직접 확인해 주세요. <b>입력</b>을 누르면 매수/매도 창이 수량이 채워진 채로 열려요.</div>`;
 
   return head + rb.rows.map(rowHtml).join('') + cashRow + note;
 }
@@ -4476,7 +4484,7 @@ function renderHeatmap(items, sum) {
          <b>${escapeHtml(s.label)}</b> <span class="muted">${s.accounts.map(a => escapeHtml(ACCOUNT_META[a]?.label || a)).join('·')} · 비중 ${(s.val / Math.max(1, stockTotal) * 100).toFixed(1)}% (주식 중)</span><br/>
          평가 ${maskAmt(fmtKRW(s.val))} · 오늘 <b class="${pnlCls(s.dayPct)}">${fmtSignedPct(s.dayPct)}</b> <span class="${pnlCls(s.today)}">${maskAmt(fmtSignedKRW(s.today))}</span> · 수익률 <b class="${pnlCls(s.retPct)}">${fmtSignedPct(s.retPct)}</b>
        </div>`
-    : `<div class="muted" style="font-size:11px; margin-top:7px;">칸 크기 = 보유 비중 · 색 = ${heatMetric === 'day' ? '오늘 등락' : '총 수익률'} (빨강 상승 · 파랑 하락 · ±${cap}%에서 가장 진함) · 칸을 누르면 자세히 · 현금 제외</div>`;
+    : `<div class="muted" style="font-size:12px; margin-top:7px;">칸 크기 = 보유 비중 · 색 = ${heatMetric === 'day' ? '오늘 등락' : '총 수익률'} (빨강 상승 · 파랑 하락 · ±${cap}%에서 가장 진함) · 칸을 누르면 자세히 · 현금 제외</div>`;
   const todaySum = groups.reduce((a, g) => a + g.today, 0);
   return `
     <div class="flex-between" style="margin-bottom:7px; gap:6px; flex-wrap:wrap;">
@@ -4624,9 +4632,9 @@ function renderExDivCalendar(items) {
     return `<div class="trade-row num">
       <div style="min-width:0;">
         <div><b>${e.d.slice(5).replace('-', '.')}(${WD_KO[dowOf(e.d)]})</b> ${e.st !== 'actual' && dd >= 0 ? `<span class="${dd <= 3 ? 'up' : 'muted'}" style="font-weight:700;">${dd === 0 ? '오늘' : `D-${dd}`}</span>` : ''} · <b>${escapeHtml(e.label)}</b> ${accs} ${stBadge(e)}</div>
-        <div class="muted" style="font-size:11px; margin-top:2px;">1주 ${fmtPer(e.market, e.amt)} × ${maskAmt(fmtQty(e.qty) + '주')}${e.st !== 'actual' && dd >= 0 ? ` · ${prevBizDay(e.d, e.market).slice(5).replace('-', '.')}까지 매수` : ''}${e.pay ? ` · 지급 ${e.pay.slice(5).replace('-', '.')}` : ''}${e.st === 'estimated' && e.from ? ` · 작년 ${e.from.slice(5).replace('-', '.')} 기준` : ''}</div>
+        <div class="muted" style="font-size:12px; margin-top:2px;">1주 ${fmtPer(e.market, e.amt)} × ${maskAmt(fmtQty(e.qty) + '주')}${e.st !== 'actual' && dd >= 0 ? ` · ${prevBizDay(e.d, e.market).slice(5).replace('-', '.')}까지 매수` : ''}${e.pay ? ` · 지급 ${e.pay.slice(5).replace('-', '.')}` : ''}${e.st === 'estimated' && e.from ? ` · 작년 ${e.from.slice(5).replace('-', '.')} 기준` : ''}</div>
       </div>
-      <div style="text-align:right; flex-shrink:0;"><div style="font-weight:700;">${maskAmt(fmtKRW(e.payKrw))}</div><div class="muted" style="font-size:11px;">${divOpt.afterTax ? '세후' : '세전'} 예상</div></div>
+      <div style="text-align:right; flex-shrink:0;"><div style="font-weight:700;">${maskAmt(fmtKRW(e.payKrw))}</div><div class="muted" style="font-size:12px;">${divOpt.afterTax ? '세후' : '세전'} 예상</div></div>
     </div>`;
   }).join('');
 
@@ -4644,7 +4652,7 @@ function renderExDivCalendar(items) {
       ${nextBox}
       <div class="ex-grid ex-head">${WD_KO.map((w, i) => `<div class="${i === 0 ? 'up' : i === 6 ? 'down' : ''}">${w}</div>`).join('')}</div>
       <div class="ex-grid">${cells}</div>
-      <div class="flex-between muted" style="font-size:11px; margin-top:8px; gap:6px; flex-wrap:wrap;">
+      <div class="flex-between muted" style="font-size:12px; margin-top:8px; gap:6px; flex-wrap:wrap;">
         <span><span class="ex-dot" style="background:var(--green);"></span> 확정 <span class="ex-dot" style="background:var(--amber); margin-left:6px;"></span> 예상 <span class="ex-dot" style="background:var(--subtle); margin-left:6px;"></span> 지난 배당락</span>
         <span class="num">이달 배당 합계 <b>${maskAmt(fmtKRW(monthTotal))}</b></span>
       </div>
@@ -4654,8 +4662,8 @@ function renderExDivCalendar(items) {
       ${exSelDay && exSelDay.startsWith(ymKey) ? `<button class="btn btn-sm" onclick="selectExDay(null)">이달 전체</button>` : ''}
     </div>
     ${listEv.length ? `<div class="card" style="padding:4px 13px;">${rows}</div>` : `<div class="card muted" style="text-align:center; padding:18px; font-size:13px;">이 달에는 보유 종목 배당락일이 없어요.</div>`}
-    ${noData.length ? `<div class="muted" style="font-size:11px; padding:2px 4px 6px;">배당락일 기록 대기: ${noData.map(escapeHtml).join(', ')} — 다음 자동 수집(또는 업데이트) 후 표시돼요.</div>` : ''}
-    <div class="muted" style="font-size:11px; line-height:1.55; padding:2px 4px 10px;">※ <b>배당락일</b>에 팔아도 배당은 받고, 그날 사면 못 받아요. 예상일은 작년 같은 달 배당락일로 추정해 하루 이틀 다를 수 있고, 설·추석 같은 음력 연휴는 반영하지 않아요. 수령액은 지금 보유 수량 기준이에요.</div>`;
+    ${noData.length ? `<div class="muted" style="font-size:12px; padding:2px 4px 6px;">배당락일 기록 대기: ${noData.map(escapeHtml).join(', ')} — 다음 자동 수집(또는 업데이트) 후 표시돼요.</div>` : ''}
+    <div class="muted" style="font-size:12px; line-height:1.55; padding:2px 4px 10px;">※ <b>배당락일</b>에 팔아도 배당은 받고, 그날 사면 못 받아요. 예상일은 작년 같은 달 배당락일로 추정해 하루 이틀 다를 수 있고, 설·추석 같은 음력 연휴는 반영하지 않아요. 수령액은 지금 보유 수량 기준이에요.</div>`;
 }
 function setDivView(v) { divView = v; exSelDay = null; renderAll(); }
 function shiftExMonth(n) { exMonthOffset = n === 0 ? 0 : exMonthOffset + n; exSelDay = null; renderAll(); }
@@ -4865,7 +4873,7 @@ function simUseAssets(kind) {
 
 function renderFutureTab(items, sum) {
   if (longState === 'idle' || longState === 'stale') setTimeout(() => ensureLongterm(), 0);
-  const head = `<div class="flex-between" style="margin-bottom:6px; gap:6px;"><span style="font-weight:800; font-size:15px;">미래 자산 시뮬레이터</span>${longData?.updated ? `<span class="muted" style="font-size:11px;">데이터 ${escapeHtml(longData.updated)}</span>` : ''}</div>`;
+  const head = `<div class="flex-between" style="margin-bottom:6px; gap:6px;"><span style="font-weight:800; font-size:15px;">미래 자산 시뮬레이터</span>${longData?.updated ? `<span class="muted" style="font-size:12px;">데이터 ${escapeHtml(longData.updated)}</span>` : ''}</div>`;
   if (!longData || !longData.tickers) {
     const msg = longState === 'loading' ? '종목별 10년 과거 데이터를 불러오는 중…'
       : '아직 과거 데이터 파일이 없어요. 자동 수집이 한 번 돌면(또는 상단 업데이트) 보유·관심 종목의 10년 데이터가 만들어져요.';
@@ -4888,16 +4896,16 @@ function renderFutureTab(items, sum) {
   </div>`;
   const tkStats = tk => { const t = longData.tickers[tk]; return t ? seriesStats(t.p, t.d) : null; };
   const statLine = st => st && st.years * 12 < SIM_MIN_MONTHS - 0.5
-    ? `<span class="badge" style="font-size:11px; background:rgba(251,191,36,0.14); color:var(--amber);">상장 ${Math.round(st.years * 12)}개월 · 1년 미만이라 계산 제외</span>`
-    : st ? `<span class="muted num" style="font-size:11px;">${st.years.toFixed(1)}년 · 주가 연 <b class="${pnlCls(st.priceCagr)}">${fmtSignedPct(st.priceCagr * 100)}</b> · 배당 <b class="green">${(st.divYield * 100).toFixed(2)}%</b></span>` : '';
+    ? `<span class="badge" style="font-size:12px; background:rgba(251,191,36,0.14); color:var(--amber);">상장 ${Math.round(st.years * 12)}개월 · 1년 미만이라 계산 제외</span>`
+    : st ? `<span class="muted num" style="font-size:12px;">${st.years.toFixed(1)}년 · 주가 연 <b class="${pnlCls(st.priceCagr)}">${fmtSignedPct(st.priceCagr * 100)}</b> · 배당 <b class="green">${(st.divYield * 100).toFixed(2)}%</b></span>` : '';
   let compHtml = '';
   if (simCfg.mode === 'mine') {
     compHtml = mine.comp.length
       ? mine.comp.map(c => `<div class="flex-between" style="padding:5px 0; border-bottom:1px solid var(--border-soft); gap:8px;">
-          <div style="min-width:0;"><div style="font-size:13px; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(simShort(c.tk))}${simLeverage(c.tk) > 1 ? ` <span class="badge badge-red" style="font-size:11px;">${simLeverage(c.tk)}배</span>` : ''}</div>${statLine(tkStats(c.tk))}</div>
+          <div style="min-width:0;"><div style="font-size:13px; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(simShort(c.tk))}${simLeverage(c.tk) > 1 ? ` <span class="badge badge-red" style="font-size:12px;">${simLeverage(c.tk)}배</span>` : ''}</div>${statLine(tkStats(c.tk))}</div>
           <b class="num" style="font-size:13px; flex-shrink:0;">${c.w.toFixed(1)}%</b></div>`).join('')
       : `<div class="muted" style="font-size:13px;">이 보기에 보유 종목이 없어요.</div>`;
-    if (mine.miss.length) compHtml += `<div class="muted" style="font-size:11px; margin-top:6px;">과거 데이터 대기로 제외: ${mine.miss.map(t => escapeHtml(simShort(t))).join(', ')} (다음 주간 수집 때 포함)</div>`;
+    if (mine.miss.length) compHtml += `<div class="muted" style="font-size:12px; margin-top:6px;">과거 데이터 대기로 제외: ${mine.miss.map(t => escapeHtml(simShort(t))).join(', ')} (다음 주간 수집 때 포함)</div>`;
   } else {
     const wTot = simCfg.items.reduce((s, x) => s + (Number(x.w) || 0), 0);
     compHtml = simCfg.items.map((x, i) => `
@@ -4911,19 +4919,19 @@ function renderFutureTab(items, sum) {
           <span class="muted">%</span>
           <button class="btn btn-sm" aria-label="삭제" onclick="simDel(${i})">✕</button>
         </div>
-        <div style="margin-top:3px;">${statLine(tkStats(x.tk))}${simLeverage(x.tk) > 1 ? ` <span class="badge badge-red" style="font-size:11px;">${simLeverage(x.tk)}배 레버리지</span>` : ''}</div>
+        <div style="margin-top:3px;">${statLine(tkStats(x.tk))}${simLeverage(x.tk) > 1 ? ` <span class="badge badge-red" style="font-size:12px;">${simLeverage(x.tk)}배 레버리지</span>` : ''}</div>
       </div>`).join('') + `
       <div class="flex-between" style="margin-top:8px; gap:6px; flex-wrap:wrap;">
-        <span class="num" style="font-size:13px;">합계 <b class="${Math.abs(wTot - 100) < 0.05 ? 'st-ok' : 'st-warn'}">${wTot.toFixed(1)}%</b>${Math.abs(wTot - 100) >= 0.05 && wTot > 0 ? ' <span class="muted" style="font-size:11px;">→ 비율대로 100%로 맞춰 계산</span>' : ''}</span>
+        <span class="num" style="font-size:13px;">합계 <b class="${Math.abs(wTot - 100) < 0.05 ? 'st-ok' : 'st-warn'}">${wTot.toFixed(1)}%</b>${Math.abs(wTot - 100) >= 0.05 && wTot > 0 ? ' <span class="muted" style="font-size:12px;">→ 비율대로 100%로 맞춰 계산</span>' : ''}</span>
         <div class="flex-wrap" style="gap:5px;"><button class="btn btn-sm" onclick="simEqualize()">똑같이 나누기</button><button class="btn btn-sm btn-primary" onclick="simAdd()">+ 종목</button></div>
       </div>`;
   }
   const compCard = `<section class="card">${head}
-    <div class="muted" style="font-size:11px; line-height:1.55;">종목마다 <b>실제 과거 10년</b>의 월별 주가 수익률과 배당 수익률로 계산해요. 여러 종목을 섞으면 매달 정한 비중대로 다시 맞춘다고 가정해요.</div>
+    <div class="muted" style="font-size:12px; line-height:1.55;">종목마다 <b>실제 과거 10년</b>의 월별 주가 수익률과 배당 수익률로 계산해요. 여러 종목을 섞으면 매달 정한 비중대로 다시 맞춘다고 가정해요.</div>
     ${modeSeg}${compHtml}</section>`;
 
   // --- 2) 조건 카드 ---
-  const field = (lbl, inner) => `<label style="font-size:11px; min-width:0; display:block;"><span class="muted">${lbl}</span><div style="margin-top:3px;">${inner}</div></label>`;
+  const field = (lbl, inner) => `<label style="font-size:12px; min-width:0; display:block;"><span class="muted">${lbl}</span><div style="margin-top:3px;">${inner}</div></label>`;
   const numIn = (k, val, ph, step = 1) => `<input class="rb-input wide num" type="number" inputmode="numeric" min="0" step="${step}" placeholder="${ph}" value="${val ?? ''}" onchange="simUpdate('${k}', this.value)" />`;
   const condCard = `<section class="card">
     <div style="font-weight:800; font-size:13px; margin-bottom:8px;">조건</div>
@@ -4953,7 +4961,7 @@ function renderFutureTab(items, sum) {
     ? `<div class="note info" style="margin-top:9px;">${ic('info', 15)}<div><b>${combo.young.map(t => escapeHtml(simShort(t))).join(', ')}</b>는 상장 1년이 안 돼서 계산에서 뺐어요. 몇 달 치 움직임으로 10년을 추정하면 크게 왜곡되기 때문이에요. 그 비중은 나머지 종목에 비율대로 나눴어요.</div></div>`
     : '';
   const earlyNote = combo.missingEarly.length
-    ? `<div class="muted" style="font-size:11px; line-height:1.55; margin-top:7px;">· ${combo.missingEarly.map(x => `${escapeHtml(simShort(x.tk))} ${x.s.replace('-', '.')}`).join(', ')} 상장 → 그 전 기간은 이미 상장해 있던 종목들만으로 계산했어요.</div>`
+    ? `<div class="muted" style="font-size:12px; line-height:1.55; margin-top:7px;">· ${combo.missingEarly.map(x => `${escapeHtml(simShort(x.tk))} ${x.s.replace('-', '.')}`).join(', ')} 상장 → 그 전 기간은 이미 상장해 있던 종목들만으로 계산했어요.</div>`
     : '';
 
   // --- 3) 결과 ---
@@ -4992,15 +5000,15 @@ function renderFutureTab(items, sum) {
   }).join('');
 
   const resultCard = `<section class="card">
-    <div class="flex-between" style="gap:6px; margin-bottom:4px;"><span style="font-weight:800; font-size:13px;">${last.y}년 뒤 (${thisYear + last.y}년)</span><span class="muted" style="font-size:11px;">${simCfg.inflation ? '오늘 가치 기준' : '그때 금액'}</span></div>
+    <div class="flex-between" style="gap:6px; margin-bottom:4px;"><span style="font-weight:800; font-size:13px;">${last.y}년 뒤 (${thisYear + last.y}년)</span><span class="muted" style="font-size:12px;">${simCfg.inflation ? '오늘 가치 기준' : '그때 금액'}</span></div>
     <div class="num" style="font-size:22px; font-weight:800; letter-spacing:-0.3px;">${won(last.p50)}</div>
-    <div class="muted num" style="font-size:11px; margin-top:2px;">보통(중앙값) · 나쁠 때 ${short(last.p10)} ~ 좋을 때 ${short(last.p90)}</div>
+    <div class="muted num" style="font-size:12px; margin-top:2px;">보통(중앙값) · 나쁠 때 ${short(last.p10)} ~ 좋을 때 ${short(last.p90)}</div>
     <div class="rb-sum num">
       <div><div class="hs-lbl">넣은 돈 합계</div><div class="hs-val">${short(last.principal)}</div></div>
       <div><div class="hs-lbl">불어난 돈</div><div class="hs-val ${pnlCls(last.p50 - last.principal)}">${short(last.p50 - last.principal)}</div></div>
       <div><div class="hs-lbl">월 배당 (세후)</div><div class="hs-val green">${short(last.inc50)}</div></div>
     </div>
-    ${!simCfg.reinvest ? `<div class="muted num" style="font-size:11px; margin-top:6px;">배당을 받아서 쓰면 ${last.y}년 동안 받는 배당 합계 약 ${short(last.paid50)} (자산에는 미포함)</div>` : ''}
+    ${!simCfg.reinvest ? `<div class="muted num" style="font-size:12px; margin-top:6px;">배당을 받아서 쓰면 ${last.y}년 동안 받는 배당 합계 약 ${short(last.paid50)} (자산에는 미포함)</div>` : ''}
     ${(cfg.goal > 0 || divGoal > 0) ? `<div class="subbox num" style="margin-top:9px; font-size:13px; line-height:1.6;">
       ${cfg.goal > 0 ? `목표 자산 ${short(cfg.goal)}: ${goalY ? `<b>약 ${goalY.y}년 뒤 (${thisYear + goalY.y}년)</b>` : `<b class="amber">${last.y}년 안에는 어려움</b>`} · ${last.y}년 뒤 달성 확률 <b>${Math.round((res[res.length - 1].goalProb || 0) * 100)}%</b><br/>` : ''}
       ${divGoal > 0 ? `월배당 목표 ${short(divGoal)}: ${divGoalY ? `<b>약 ${divGoalY.y}년 뒤 (${thisYear + divGoalY.y}년)</b>` : `<b class="amber">${last.y}년 안에는 어려움</b>`} <span class="muted">(배당 탭 목표)</span>` : ''}
@@ -5017,25 +5025,25 @@ function renderFutureTab(items, sum) {
       <span class="muted num" style="position:absolute; left:0; bottom:-2px; font-size:11px; background:var(--card); padding:0 3px; border-radius:4px;">0</span>
       <div id="futCross" class="hidden" style="position:absolute; top:0; bottom:0; width:1px; background:rgba(148,163,184,0.7); pointer-events:none;"></div>
       <div id="futDot" style="position:absolute; left:${lp.x}%; top:${lp.y50}%; width:9px; height:9px; border-radius:999px; background:#3b82f6; box-shadow:0 0 0 2px var(--card); transform:translate(-50%,-50%); pointer-events:none;"></div>
-      <div id="futTip" class="hidden num" style="position:absolute; top:2px; padding:4px 8px; background:var(--card); border:1px solid var(--border); border-radius:8px; font-size:11px; white-space:nowrap; pointer-events:none; z-index:2; box-shadow:0 4px 12px rgba(0,0,0,0.18);"></div>
+      <div id="futTip" class="hidden num" style="position:absolute; top:2px; padding:4px 8px; background:var(--card); border:1px solid var(--border); border-radius:8px; font-size:12px; white-space:nowrap; pointer-events:none; z-index:2; box-shadow:0 4px 12px rgba(0,0,0,0.18);"></div>
       <div style="position:absolute; inset:0; touch-action:pan-y; cursor:crosshair;" onpointermove="futHover(event)" onpointerdown="futHover(event)" onpointerleave="futLeave(event)"></div>
     </div>
-    <div class="flex-between muted num" style="font-size:11px; margin-top:4px;">
+    <div class="flex-between muted num" style="font-size:12px; margin-top:4px;">
       <span>지금</span>
       ${last.y >= 4 ? `<span>${Math.round(last.y / 2)}년 뒤 (${thisYear + Math.round(last.y / 2)})</span>` : ''}
       <span>${last.y}년 뒤 (${thisYear + last.y})</span>
     </div>
-    <div class="muted num" style="font-size:11px; text-align:center; margin-top:2px;">
+    <div class="muted num" style="font-size:12px; text-align:center; margin-top:2px;">
       <span><span style="color:#3b82f6;">━</span> 보통 · <span style="color:#3b82f6; opacity:0.5;">█</span> 나쁠 때~좋을 때 · <span>┄</span> 넣은 돈</span>
     </div>
     <details style="margin-top:8px;">
-      <summary class="muted" style="cursor:pointer; font-size:11px;">연도별 표로 보기</summary>
+      <summary class="muted" style="cursor:pointer; font-size:12px;">연도별 표로 보기</summary>
       <div style="overflow-x:auto;"><table class="sim-tbl num"><thead><tr><th>시점</th><th>넣은 돈</th><th>보통</th><th>나쁠 때~좋을 때</th><th>월배당</th></tr></thead><tbody>${tableRows}</tbody></table></div>
     </details>
   </section>`;
 
   const histCard = `<section class="card">
-    <div class="flex-between" style="gap:6px; margin-bottom:6px;"><span style="font-weight:800; font-size:13px;">이 조합의 과거 성적</span><span class="muted num" style="font-size:11px;">${combo.start.replace('-', '.')}~${combo.end.replace('-', '.')} · ${st.years.toFixed(1)}년</span></div>
+    <div class="flex-between" style="gap:6px; margin-bottom:6px;"><span style="font-weight:800; font-size:13px;">이 조합의 과거 성적</span><span class="muted num" style="font-size:12px;">${combo.start.replace('-', '.')}~${combo.end.replace('-', '.')} · ${st.years.toFixed(1)}년</span></div>
     <div class="rb-sum num" style="margin-top:0;">
       <div><div class="hs-lbl">연평균 주가</div><div class="hs-val ${pnlCls(st.priceCagr)}">${fmtSignedPct(st.priceCagr * 100)}</div></div>
       <div><div class="hs-lbl">평균 배당률</div><div class="hs-val green">${(st.divYield * 100).toFixed(2)}%</div></div>
@@ -5050,10 +5058,10 @@ function renderFutureTab(items, sum) {
     ${youngNote}${earlyNote}
     ${levTks.length ? `<div class="note danger" style="margin-top:9px;">${ic('alert', 15)}<div><b>${levTks.map(escapeHtml).join(', ')}</b>는 레버리지 상품이에요. 과거 상승장 수익률이 그대로 이어진다고 보면 결과가 크게 부풀려질 수 있어요. '최근 3년/5년'이나 일반 지수 ETF로 바꿔서도 비교해 보세요.</div></div>` : ''}
     <details style="margin-top:8px;" open>
-      <summary class="muted" style="cursor:pointer; font-size:11px;">종목별 과거 성적 (각자 전체 기간)</summary>
+      <summary class="muted" style="cursor:pointer; font-size:12px;">종목별 과거 성적 (각자 전체 기간)</summary>
       <div style="overflow-x:auto;"><table class="sim-tbl num"><thead><tr><th>종목</th><th>기간</th><th>주가/년</th><th>배당</th><th>변동성</th><th>MDD</th></tr></thead><tbody>${tkTable}</tbody></table></div>
     </details>
-    <div class="muted" style="font-size:11px; line-height:1.55; margin-top:8px;">※ 계산 방법: 과거 월별 수익을 12개월 묶음으로 무작위로 이어 붙여 600가지 미래를 만들고, 가운데(보통)·하위 10%(나쁠 때)·상위 10%(좋을 때)를 보여줘요. 매달 넣는 돈은 월초에 같은 비중으로 산다고 보고, 매매 수수료·환율 변화·세금(배당 제외)은 빠져 있어요. <b>과거 수익률이 미래를 보장하지 않아요.</b></div>
+    <div class="muted" style="font-size:12px; line-height:1.55; margin-top:8px;">※ 계산 방법: 과거 월별 수익을 12개월 묶음으로 무작위로 이어 붙여 600가지 미래를 만들고, 가운데(보통)·하위 10%(나쁠 때)·상위 10%(좋을 때)를 보여줘요. 매달 넣는 돈은 월초에 같은 비중으로 산다고 보고, 매매 수수료·환율 변화·세금(배당 제외)은 빠져 있어요. <b>과거 수익률이 미래를 보장하지 않아요.</b></div>
   </section>`;
 
   return compCard + condCard + resultCard + histCard;
@@ -5289,7 +5297,7 @@ function undoLastTrade() {
 
 function renderTradeHistoryCard(standalone = false) {
   if (!trades.length) {
-    return `<div class="card muted" style="font-size:13px; padding:18px 14px; text-align:center;"><b>거래내역이 아직 없습니다</b><br/><span style="font-size:11px;">보유 종목 카드의 <b class="up">매수</b> / <b class="down">매도</b> 버튼으로 입력하면 수량·평단이 자동 계산되고 여기에 기록됩니다.</span></div>`;
+    return `<div class="card muted" style="font-size:13px; padding:18px 14px; text-align:center;"><b>거래내역이 아직 없습니다</b><br/><span style="font-size:12px;">보유 종목 카드의 <b class="up">매수</b> / <b class="down">매도</b> 버튼으로 입력하면 수량·평단이 자동 계산되고 여기에 기록됩니다.</span></div>`;
   }
   const year = todayKst().slice(0, 4);
   const realizedYear = trades
@@ -5299,8 +5307,8 @@ function renderTradeHistoryCard(standalone = false) {
   const rows = trades.slice(0, limit).map((t, i) => `
     <div class="trade-row num">
       <div style="min-width:0;">
-        <div><span class="badge ${t.side === 'BUY' ? 'badge-red' : 'badge-blue'}">${t.side === 'BUY' ? '매수' : '매도'}</span> <b>${escapeHtml(t.market === 'US' ? t.ticker : t.name)}</b> <span class="muted" style="font-size:11px;">${escapeHtml(ACCOUNT_META[t.account]?.label || '')}</span>${t.cashKey ? ' <span class="badge" style="font-size:11px;">예수금연동</span>' : ''}</div>
-        <div class="muted" style="font-size:11px; margin-top:2px;">${escapeHtml(t.date)} · ${maskAmt(fmtQty(t.qty) + '주')} @ ${fmtPx(t.market, t.price)} → ${t.removed ? '전량 매도' : `${maskAmt(fmtQty(t.qtyAfter) + '주')} · 평단 ${fmtAvgPx(t.market, t.avgAfter)}`}</div>
+        <div><span class="badge ${t.side === 'BUY' ? 'badge-red' : 'badge-blue'}">${t.side === 'BUY' ? '매수' : '매도'}</span> <b>${escapeHtml(t.market === 'US' ? t.ticker : t.name)}</b> <span class="muted" style="font-size:12px;">${escapeHtml(ACCOUNT_META[t.account]?.label || '')}</span>${t.cashKey ? ' <span class="badge" style="font-size:12px;">예수금연동</span>' : ''}</div>
+        <div class="muted" style="font-size:12px; margin-top:2px;">${escapeHtml(t.date)} · ${maskAmt(fmtQty(t.qty) + '주')} @ ${fmtPx(t.market, t.price)} → ${t.removed ? '전량 매도' : `${maskAmt(fmtQty(t.qtyAfter) + '주')} · 평단 ${fmtAvgPx(t.market, t.avgAfter)}`}</div>
       </div>
       <div style="text-align:right; flex-shrink:0;">
         ${t.side === 'SELL' ? `<div class="${pnlCls(t.realized)}" style="font-weight:700;">${maskAmt(t.market === 'US' ? fmtSignedUSD(t.realized) : fmtSignedKRW(t.realized))}</div>` : ''}
@@ -5312,20 +5320,20 @@ function renderTradeHistoryCard(standalone = false) {
       <section class="card" style="padding:12px 13px;">
         <div class="flex-between" style="padding-bottom:8px; border-bottom:1px solid var(--border);">
           <span style="font-weight:800; font-size:15px;">거래내역 (${trades.length})</span>
-          <span class="num" style="font-size:13px;">올해 실현손익 <b class="${pnlCls(realizedYear)}">${maskAmt(fmtSignedKRW(realizedYear))}</b></span>
+          <span class="num" style="font-size:13px;">올해 실현손익<span class="muted" style="font-size:12px;">(앱 기록분)</span> <b class="${pnlCls(realizedYear)}">${maskAmt(fmtSignedKRW(realizedYear))}</b></span>
         </div>
         <div style="margin-top:4px;">${rows}</div>
-        <div class="muted" style="font-size:11px; margin-top:6px;">실현손익은 수수료·세금 제외 · 미국주식은 매도 당시 환율로 원화 환산${trades.length > limit ? ` · 최근 ${limit}건 표시(전체는 백업에 포함)` : ''}</div>
+        <div class="muted" style="font-size:12px; margin-top:6px;">실현손익은 이 앱에 입력한 매도만 합산 (배당·평가손익과 별도) · 수수료·세금 제외 · 미국주식은 매도 당시 환율로 환산${trades.length > limit ? ` · 최근 ${limit}건 표시(전체는 백업에 포함)` : ''}</div>
       </section>`;
   }
   return `
     <details class="card" style="padding:11px 13px;" ${tradesOpen ? 'open' : ''} ontoggle="tradesOpen = this.open">
       <summary class="flex-between" style="cursor:pointer;">
         <span style="font-weight:800; font-size:13px;">거래내역 (${trades.length})</span>
-        <span class="num" style="font-size:13px;">올해 실현손익 <b class="${pnlCls(realizedYear)}">${maskAmt(fmtSignedKRW(realizedYear))}</b></span>
+        <span class="num" style="font-size:13px;">올해 실현손익<span class="muted" style="font-size:12px;">(앱 기록분)</span> <b class="${pnlCls(realizedYear)}">${maskAmt(fmtSignedKRW(realizedYear))}</b></span>
       </summary>
       <div style="margin-top:6px;">${rows}</div>
-      <div class="muted" style="font-size:11px; margin-top:6px;">실현손익은 수수료·세금 제외 · 미국주식은 매도 당시 환율로 원화 환산${trades.length > limit ? ` · 최근 ${limit}건 표시(전체는 백업에 포함)` : ''}</div>
+      <div class="muted" style="font-size:12px; margin-top:6px;">실현손익은 이 앱에 입력한 매도만 합산 (배당·평가손익과 별도) · 수수료·세금 제외 · 미국주식은 매도 당시 환율로 환산${trades.length > limit ? ` · 최근 ${limit}건 표시(전체는 백업에 포함)` : ''}</div>
     </details>`;
 }
 
