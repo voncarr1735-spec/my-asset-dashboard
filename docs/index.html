@@ -22,7 +22,7 @@
       --border-soft: rgba(148, 163, 184, 0.08);
       --text: #f8fafc;
       --muted: #94a3b8;
-      --subtle: #64748b;
+      --subtle: #7d8ba0;
       --primary: #3b82f6;
       --primary-soft: rgba(59, 130, 246, 0.16);
       --up: #fb7185;
@@ -43,14 +43,14 @@
       --border: rgba(15, 23, 42, 0.09);
       --border-soft: rgba(15, 23, 42, 0.05);
       --text: #0f172a;
-      --muted: #64748b;
+      --muted: #556274;
       --subtle: #94a3b8;
       --primary: #2563eb;
       --primary-soft: rgba(37, 99, 235, 0.11);
-      --up: #e11d48;
+      --up: #d0103f;
       --down: #2563eb;
-      --green: #059669;
-      --amber: #d97706;
+      --green: #047857;
+      --amber: #b45309;
       --purple: #7c3aed;
       --glass: rgba(255, 255, 255, 0.92);
       --nav-bg: rgba(255, 255, 255, 0.95);
@@ -159,6 +159,9 @@
     nav.tabs button .tab-ic { font-size: 16px; line-height: 1; }
     nav.tabs button.active { background: var(--primary-soft); color: var(--primary); }
     :root:not([data-theme="light"]) nav.tabs button.active { color: #93c5fd; }
+    :root:not([data-theme="light"]) .btn-primary,
+    :root:not([data-theme="light"]) .seg button.active,
+    :root:not([data-theme="light"]) .subtabs button.active { background: #2563eb; border-color: #2563eb; }
     .sum-slim {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
       background: var(--card); border: 1px solid var(--border); border-radius: 15px;
@@ -365,7 +368,7 @@
       padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
       background: var(--card2); border: 1px solid var(--border-soft);
     }
-    .w52-wrap { display: flex; align-items: center; gap: 7px; margin-top: 8px; font-size: 10px; color: var(--subtle); }
+    .w52-wrap { display: flex; align-items: center; gap: 7px; margin-top: 8px; font-size: 10px; color: var(--muted); }
     .w52-track { position: relative; flex: 1; height: 3px; border-radius: 999px; background: var(--track-bg); overflow: visible; }
     .w52-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--down), var(--primary), var(--up)); opacity: 0.65; }
     .w52-dot { position: absolute; top: 50%; width: 6px; height: 6px; border-radius: 999px; background: var(--text); transform: translate(-50%, -50%); box-shadow: 0 0 0 2px var(--card); }
@@ -393,7 +396,7 @@
       display: flex; gap: 2px; padding: 0 2px;
       text-align: center; font-size: 9.5px; margin-bottom: 5px;
     }
-    .fg-stages span { color: var(--muted); opacity: 0.6; line-height: 1.25; min-width: 0; white-space: nowrap; }
+    .fg-stages span { color: var(--muted); opacity: 0.9; line-height: 1.25; min-width: 0; white-space: nowrap; }
     .fg-stages span.active { opacity: 1; font-weight: 800; }
     .macro-tile {
       background: var(--card2); border: 1px solid var(--border-soft); border-radius: 13px;
@@ -404,6 +407,8 @@
     .macro-tile .mt-lbl { font-size: 11px; color: var(--muted); display: flex; justify-content: space-between; align-items: center; gap: 4px; }
     .macro-tile .mt-val { font-size: 16.5px; font-weight: 800; margin-top: 4px; letter-spacing: -0.4px; }
     .macro-tile .mt-sub { font-size: 11px; margin-top: 3px; color: var(--muted); }
+    .grid-3 > .macro-tile .mt-lbl { flex-direction: column; align-items: flex-start; gap: 1px; }
+    .grid-3 > .macro-tile .mt-lbl > span { white-space: nowrap; }
     .info-dot { font-size: 10px; opacity: 0.55; }
     .rec-card {
       background: var(--card2); border: 1px solid var(--border-soft); border-radius: 14px;
@@ -2336,7 +2341,7 @@ function renderMarketTab(items, watchItems, sum) {
             <div class="fg-pin" style="left:${Math.max(2, Math.min(98, fg.score))}%;"></div>
           </div>
           <div class="fg-stages num">
-            ${fgStages.map((st, idx) => `<span class="${fgInfo.idx === idx ? 'active' : ''}" style="flex:${st.w}; ${fgInfo.idx === idx ? `color:${st.col};` : ''}">${st.lbl}<br/><small style="font-size:8.5px; opacity:0.75;">${st.rng}</small></span>`).join('')}
+            ${fgStages.map((st, idx) => `<span class="${fgInfo.idx === idx ? 'active' : ''}" style="flex:${st.w}; ${fgInfo.idx === idx ? `color:${st.col};` : ''}">${st.lbl}<br/><small style="font-size:9.5px;">${st.rng}</small></span>`).join('')}
           </div>
           <div class="muted num" style="font-size:10px; text-align:center; padding-top:4px; border-top:1px solid var(--border);">
             전일 <b>${fg.prev_close}</b> · 1주전 <b>${fg.prev_1w}</b> · 1달전 <b>${fg.prev_1m}</b>
@@ -2495,9 +2500,9 @@ function renderDividendMonthly(items, sum) {
         </div>
       </div>
 
-      <div class="grid-3" style="margin-bottom:10px;">
-        <div class="subbox"><div class="muted" style="font-size:10.5px;">연간 배당</div><div class="num green" style="font-size:14px; font-weight:800; margin-top:3px;">${maskAmt(fmtKRW(sum.netDiv))}</div></div>
-        <div class="subbox"><div class="muted" style="font-size:10.5px;">월평균</div><div class="num" style="font-size:14px; font-weight:800; margin-top:3px;">${maskAmt(fmtKRW(sum.netDiv/12))}</div></div>
+      <div class="grid-3" style="margin-bottom:10px; grid-template-columns: 1.35fr 1.1fr 0.8fr;">
+        <div class="subbox"><div class="muted" style="font-size:10.5px;">연간 배당</div><div class="num green" style="font-size:14px; font-weight:800; margin-top:3px; white-space:nowrap;">${maskAmt(fmtKRW(sum.netDiv))}</div></div>
+        <div class="subbox"><div class="muted" style="font-size:10.5px;">월평균</div><div class="num" style="font-size:14px; font-weight:800; margin-top:3px; white-space:nowrap;">${maskAmt(fmtKRW(sum.netDiv/12))}</div></div>
         <div class="subbox"><div class="muted" style="font-size:10.5px;">배당률</div><div class="num" style="font-size:14px; font-weight:800; color:var(--primary); margin-top:3px;">${sum.divYield.toFixed(2)}%</div></div>
       </div>
 
