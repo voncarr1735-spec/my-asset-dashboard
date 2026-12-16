@@ -1029,13 +1029,8 @@ const FALLBACK_CATALOG = [
   { market:'US', ticker:'O', name:'Realty Income (리얼티인컴)', sector:'리츠/월배당', isaEligible:false, leverage:1, nasdaqExposure:false, divFreq:'월배당', divMonths:[1,2,3,4,5,6,7,8,9,10,11,12], estDiv:3.16, price:57.2 }
 ];
 
-const DEFAULT_HOLDINGS = [
-  { market:'KR', ticker:'458730', name:'TIGER 미국배당다우존스', account:'ISA', qty:450, avg:11600, manualPrice:12450, manualDiv:420, divMonths:[1,2,3,4,5,6,7,8,9,10,11,12], target:14000 },
-  { market:'KR', ticker:'360750', name:'TIGER 미국S&P500', account:'ISA', qty:260, avg:18900, manualPrice:21350, manualDiv:260, divMonths:[2,5,8,11], target:24000 },
-  { market:'US', ticker:'QLD', name:'ProShares Ultra QQQ (2배)', account:'GENERAL', qty:75, avg:82.4, manualPrice:88.5, manualDiv:0.35, divMonths:[3,6,9,12], target:115 },
-  { market:'US', ticker:'SGOV', name:'iShares 0-3M Treasury Bond', account:'GENERAL', qty:45, avg:100.2, manualPrice:100.42, manualDiv:4.45, divMonths:[1,2,3,4,5,6,7,8,9,10,11,12], target:null },
-  { market:'US', ticker:'SCHD', name:'Schwab US Dividend Equity', account:'GENERAL', qty:130, avg:26.9, manualPrice:28.9, manualDiv:1.03, divMonths:[3,6,9,12], target:32 }
-];
+// 보유 수량·평단은 공개 저장소에 두지 않고, 각 기기의 localStorage에만 저장한다.
+const DEFAULT_HOLDINGS = [];
 
 const DEFAULT_WATCH = [
   { market:'US', ticker:'TQQQ', name:'ProShares UltraPro QQQ (3배)', manualPrice:61.8, manualDiv:0.95, divMonths:[3,6,9,12], targetBuy:58.0, memo:'QQQ 200일선 +2% 돌파 시 3일 분할 진입' },
@@ -1043,7 +1038,7 @@ const DEFAULT_WATCH = [
   { market:'KR', ticker:'005930', name:'삼성전자', manualPrice:68400, manualDiv:1444, divMonths:[4,5,8,11], targetBuy:65000, memo:'ISA 배당 보강 후보' }
 ];
 
-const DEFAULT_CASH = { krwGeneral: 2500000, krwIsa: 1000000, usdGeneral: 1200, krwPension: 0, krwIrp: 0 };
+const DEFAULT_CASH = { krwGeneral: 0, krwIsa: 0, usdGeneral: 0, krwPension: 0, krwIrp: 0 };
 
 const ACCOUNT_META = {
   GENERAL: { label:'일반', badge:'', quiet:'', isPension:false },
