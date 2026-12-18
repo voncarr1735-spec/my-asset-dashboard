@@ -1,11 +1,11 @@
 {
   "schema_version": 4,
   "mode": "live",
-  "updated_kst": "2026-12-18 22:27 KST",
+  "updated_kst": "2026-12-18 23:10 KST",
   "fx": {
-    "usd_krw": 1344.58,
+    "usd_krw": 1344.8,
     "source": "Yahoo 시장환율(KRW=X)",
-    "date": "2026-12-18 22:26"
+    "date": "2026-12-18 23:10"
   },
   "quotes": {
     "QQQ": {
@@ -634,7 +634,7 @@
       "ret_3m": -2.34,
       "sma50_gap": -2.48,
       "sma200_gap": -3.65,
-      "vol_ratio": 0.91,
+      "vol_ratio": 0.9,
       "mfi_14": 36.9,
       "div_annual": 431.0,
       "div_yield": 2.99,
@@ -984,7 +984,7 @@
       "sma50_gap": -4.7,
       "sma200_gap": -15.48,
       "vol_ratio": 1.05,
-      "mfi_14": 46.4,
+      "mfi_14": 46.3,
       "div_annual": 1109.0,
       "div_yield": 5.29,
       "div_months": [
@@ -1103,7 +1103,7 @@
       "ret_3m": -18.11,
       "sma50_gap": -4.49,
       "sma200_gap": -19.75,
-      "vol_ratio": 0.53,
+      "vol_ratio": 0.52,
       "mfi_14": 61.4,
       "div_annual": 1.0,
       "div_yield": 0.0,
@@ -1143,8 +1143,8 @@
       "ret_3m": -15.12,
       "sma50_gap": -3.73,
       "sma200_gap": -15.32,
-      "vol_ratio": 0.73,
-      "mfi_14": 45.7,
+      "vol_ratio": 0.71,
+      "mfi_14": 45.4,
       "div_annual": 2162.0,
       "div_yield": 24.08,
       "div_months": [
@@ -1264,7 +1264,7 @@
       "sma50_gap": -5.35,
       "sma200_gap": -10.23,
       "vol_ratio": 1.12,
-      "mfi_14": 29.2,
+      "mfi_14": 29.0,
       "div_annual": 1429.0,
       "div_yield": 17.36,
       "div_months": [
@@ -1385,7 +1385,7 @@
       "sma50_gap": -4.0,
       "sma200_gap": null,
       "vol_ratio": 0.61,
-      "mfi_14": 57.0,
+      "mfi_14": 56.9,
       "div_annual": 948.0,
       "div_yield": 14.89,
       "div_months": [
@@ -1698,7 +1698,7 @@
       "ret_3m": -8.97,
       "sma50_gap": -4.02,
       "sma200_gap": -6.18,
-      "vol_ratio": 0.98,
+      "vol_ratio": 0.97,
       "mfi_14": 32.8,
       "div_annual": 65.0,
       "div_yield": 0.45,
@@ -2737,53 +2737,53 @@
       "as_of": "2026-12-17"
     },
     "vix": {
-      "value": 20.78,
+      "value": 20.66,
       "prev": 20.38,
-      "day_pct": 1.96,
-      "m1_pct": -42.1,
+      "day_pct": 1.37,
+      "m1_pct": -42.44,
       "as_of": "2026-12-18"
     },
     "gold": {
-      "value": 3672.0,
+      "value": 3653.6,
       "prev": 3734.6,
-      "day_pct": -1.68,
-      "m1_pct": -0.37,
+      "day_pct": -2.17,
+      "m1_pct": -0.87,
       "as_of": "2026-12-18"
     },
     "wti": {
-      "value": 80.34,
+      "value": 80.78,
       "prev": 81.51,
-      "day_pct": -1.44,
-      "m1_pct": -3.45,
+      "day_pct": -0.9,
+      "m1_pct": -2.92,
       "as_of": "2026-12-18"
     },
     "copper": {
       "value": 5.44,
       "prev": 5.41,
-      "day_pct": 0.59,
-      "m1_pct": -3.23,
+      "day_pct": 0.58,
+      "m1_pct": -3.24,
       "as_of": "2026-12-18"
     },
     "btc": {
-      "value": 43912.0,
+      "value": 44009.0,
       "prev": 44773.0,
-      "day_pct": -1.92,
-      "m1_pct": -25.98,
+      "day_pct": -1.71,
+      "m1_pct": -25.81,
       "as_of": "2026-12-18"
     },
     "dxy": {
-      "value": 106.14,
+      "value": 106.27,
       "prev": 106.05,
-      "day_pct": 0.09,
-      "m1_pct": 2.16,
+      "day_pct": 0.21,
+      "m1_pct": 2.28,
       "as_of": "2026-12-18"
     },
     "us10y": {
-      "value": 4.97,
-      "prev": 4.89,
-      "day_pct": 1.55,
-      "m1_pct": -1.88,
-      "as_of": "2026-12-17"
+      "value": 4.98,
+      "prev": 4.97,
+      "day_pct": 0.12,
+      "m1_pct": -1.48,
+      "as_of": "2026-12-18"
     },
     "us2y": {
       "value": 4.82,
@@ -2795,12 +2795,12 @@
     "rates": {
       "us_fed_low": {
         "value": 4.0,
-        "as_of": "2026-12-16",
+        "as_of": "2026-12-17",
         "source": "미 연준(NY Fed)"
       },
       "us_fed_high": {
         "value": 4.25,
-        "as_of": "2026-12-16",
+        "as_of": "2026-12-17",
         "source": "미 연준(NY Fed)"
       },
       "us_effr": 4.14,
@@ -2810,20 +2810,20 @@
         "source": "한국은행(BIS)"
       },
       "us10y": {
-        "value": 4.97,
-        "day_pct": 1.55,
-        "as_of": "2026-12-17"
+        "value": 4.98,
+        "day_pct": 0.12,
+        "as_of": "2026-12-18"
       },
       "us2y": {
         "value": 4.82,
         "day_pct": 0.0,
         "as_of": "2026-12-10"
       },
-      "us_spread_10_2": 0.15,
+      "us_spread_10_2": 0.16,
       "kr_us_spread": -1.0
     },
     "fear_greed": {
-      "score": 34.5,
+      "score": 33.6,
       "rating": "fear",
       "prev_close": 32.0,
       "prev_1w": 27.8,
@@ -4847,7 +4847,7 @@
     ]
   },
   "failed": [],
-  "collect_sec": 6.3,
+  "collect_sec": 5.8,
   "sma200_signal": {
     "as_of": "2026-12-17",
     "qqq_close": 667.39,
