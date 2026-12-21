@@ -3,7 +3,7 @@
 // - 아이콘·manifest: 저장본 우선
 // - 종목 사전(tickers*.json): 저장본으로 바로 쓰고 뒤에서 새로 받아 둠
 // - 시세 데이터(data.json 등)는 건드리지 않음 (앱이 자체적으로 최신/저장본을 관리)
-const CACHE = 'mad-shell-v1';
+const CACHE = 'mad-shell-v2';
 const SHELL = ['./', './index.html', './manifest.json', './icon.svg', './icons/icon-192.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
@@ -18,21 +18,28 @@ self.addEventListener('activate', e => {
   );
 });
 
-function networkFirst(req, cacheKey, timeoutMs) {
+function networkFirst(e, req, cacheKey, timeoutMs) {
   return caches.open(CACHE).then(cache => new Promise(resolve => {
     let settled = false;
     const fromCache = () => cache.match(cacheKey, { ignoreSearch: true }).then(r => r || cache.match('./index.html'));
     const timer = setTimeout(() => {
       fromCache().then(r => { if (r && !settled) { settled = true; resolve(r); } });
     }, timeoutMs);
-    fetch(req).then(res => {
-      if (res && res.ok) cache.put(cacheKey, res.clone()).catch(() => {});
+    const net = fetch(req).then(res => {
       clearTimeout(timer);
-      if (!settled) { settled = true; resolve(res); }
+      if (res && res.ok) {
+        const put = cache.put(cacheKey, res.clone()).catch(() => {});
+        if (!settled) { settled = true; resolve(res); }
+        return put;
+      }
+      return fromCache().then(hit => {
+        if (!settled) { settled = true; resolve(hit || res); }
+      });
     }).catch(() => {
       clearTimeout(timer);
-      fromCache().then(r => { if (!settled) { settled = true; resolve(r || Response.error()); } });
+      return fromCache().then(r => { if (!settled) { settled = true; resolve(r || Response.error()); } });
     });
+    e.waitUntil(net);
   }));
 }
 
@@ -44,20 +51,28 @@ self.addEventListener('fetch', e => {
   const path = url.pathname;
 
   if (req.mode === 'navigate' || path.endsWith('/index.html')) {
-    e.respondWith(networkFirst(req, './', 3000));
+    e.respondWith(networkFirst(e, req, './', 3000));
     return;
   }
   if (path.endsWith('/manifest.json') || path.endsWith('/icon.svg') || path.includes('/icons/')) {
-    e.respondWith(caches.open(CACHE).then(c => c.match(req).then(hit => hit || fetch(req).then(res => {
+    e.respondWith(caches.open(CACHE).then(c => c.match(req, { ignoreSearch: true }).then(hit => hit || fetch(req).then(res => {
       if (res.ok) c.put(req, res.clone()).catch(() => {});
       return res;
     }))));
     return;
   }
   if (/\/tickers(_master)?\.json$/.test(path)) {
-    e.respondWith(caches.open(CACHE).then(c => c.match(req).then(hit => {
-      const net = fetch(req).then(res => { if (res.ok) c.put(req, res.clone()).catch(() => {}); return res; }).catch(() => hit || Response.error());
-      return hit || net;
+    const key = url.origin + path;
+    e.respondWith(caches.open(CACHE).then(c => c.match(key, { ignoreSearch: true }).then(hit => {
+      const net = fetch(req).then(res => {
+        if (res.ok) c.put(key, res.clone()).catch(() => {});
+        return res;
+      }).catch(() => hit || Response.error());
+      if (hit) {
+        e.waitUntil(net);
+        return hit;
+      }
+      return net;
     })));
   }
   // 그 외(data.json, longterm.json 등)는 기본 네트워크 동작

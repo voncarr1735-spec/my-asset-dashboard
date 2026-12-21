@@ -819,7 +819,7 @@
         <label>Fine-grained PAT (Actions + Contents: Read and write)</label>
         <input id="cfgGhPat" type="password" placeholder="github_pat_..." />
       </div>
-      <div class="muted" style="font-size:12px; margin-bottom:4px;">※ 신규 종목 추가 후 업데이트을 누르면 티커 코드만 tracked_tickers.json에 반영해 시세·배당을 자동 수집합니다. (수량·평단가는 절대 전송 안 됨)</div>
+      <div class="muted" style="font-size:12px; margin-bottom:4px;">※ 신규 종목 추가 후 업데이트를 누르면 티커 코드만 tracked_tickers.json에 반영해 시세·배당을 자동 수집합니다. (수량·평단가는 절대 전송 안 됨)</div>
       <div id="ghTestMsg" class="muted" style="font-size:12px;"></div>
     </div>
 
@@ -3055,7 +3055,7 @@ async function runWatchStockAi(wIdx) {
 // =========================================================================
 function renderSma200Tab(sum) {
   const s = marketData?.sma200_signal;
-  if (!s) return `<div class="card muted">200일선 데이터가 없습니다. 업데이트을 눌러주세요.</div>`;
+  if (!s) return `<div class="card muted">200일선 데이터가 없습니다. 업데이트를 눌러주세요.</div>`;
 
   const qTqqq = lookupQuote('TQQQ'), qSpym = lookupQuote('SPYM'), qSgov = lookupQuote('SGOV');
   const tqqqPrice = qTqqq?.price || 61.8;
@@ -3726,7 +3726,7 @@ function saveItem(e) {
     activeTab = 'watch';
   }
   closeModal('itemModal'); renderAll();
-  showToast(useManualPrice ? '수동 입력한 현재가로 즉시 반영되었습니다. (업데이트 시 최신 시세로 갱신)' : (lookupQuote(ticker) ? '저장 완료! 즉시 반영되었습니다.' : '저장 완료! 업데이트을 누르면 시세·배당이 자동 수집됩니다.'));
+  showToast(useManualPrice ? '수동 입력한 현재가로 즉시 반영되었습니다. (업데이트 시 최신 시세로 갱신)' : (lookupQuote(ticker) ? '저장 완료! 즉시 반영되었습니다.' : '저장 완료! 업데이트를 누르면 시세·배당이 자동 수집됩니다.'));
 }
 
 function deleteItem() {
@@ -3816,14 +3816,18 @@ function flowSumBetween(list, fromD, toD) {
   for (const f of list) if (f.d > fromD && f.d <= toD) s += Number(f.amt);
   return s;
 }
-// 기록 지점마다 입출금을 뺀 누적 수익률(시간가중) · 넣은 돈 기준선
+// 기록 지점마다 입출금을 뺀 누적 수익률(수정 디츠 시간가중) · 넣은 돈 기준선
 function computeFlowAdjusted(pts, list) {
   let idx = 1, inv = pts[0].v;
   const out = [{ twr: 0, inv, flow: 0 }];
   for (let i = 1; i < pts.length; i++) {
     const p = pts[i - 1], c = pts[i];
     const F = flowSumBetween(list, p.d, c.d);
-    if (p.v > 0) idx *= (c.v - F) / p.v;
+    const denom = p.v + F * 0.5;
+    if (denom > 0) {
+      const step = Math.max(0.01, 1 + (c.v - p.v - F) / denom);
+      idx *= step;
+    }
     inv += F;
     out.push({ twr: (idx - 1) * 100, inv, flow: F });
   }
@@ -3924,7 +3928,7 @@ function renderFlowCard() {
         <div><span class="badge ${f.amt >= 0 ? 'badge-red' : 'badge-blue'}">${f.amt >= 0 ? '입금' : '출금'}</span> <b>${maskAmt(fmtKRW(Math.abs(f.amt)))}</b> <span class="muted" style="font-size:12px;">${escapeHtml(ACCOUNT_META[f.acc]?.label || '')}</span>${f.cashDelta ? ' <span class="badge" style="font-size:12px;">예수금연동</span>' : ''}</div>
         <div class="muted" style="font-size:12px; margin-top:2px;">${escapeHtml(f.d)}${f.memo ? ` · ${escapeHtml(f.memo)}` : ''}</div>
       </div>
-      <button class="btn btn-sm" aria-label="삭제" onclick="deleteFlow('${escapeHtml(f.id)}')">삭제</button>
+      <button class="btn btn-sm" aria-label="삭제" onclick="deleteFlow('${escJs(f.id)}')">삭제</button>
     </div>`).join('');
   return `<section class="card" style="padding:12px 13px;">
     <div class="flex-between" style="padding-bottom:8px; border-bottom:1px solid var(--border); gap:8px;">
@@ -5528,7 +5532,7 @@ function toggleCompactCards() {
 }
 function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') ['watchAiModal', 'macroGuideModal', 'tradeModal', 'itemModal', 'cashModal', 'settingsModal', 'pasteModal'].forEach(closeModal);
+  if (e.key === 'Escape') ['watchAiModal', 'macroGuideModal', 'tradeModal', 'flowModal', 'itemModal', 'cashModal', 'settingsModal', 'pasteModal'].forEach(closeModal);
 });
 function toggleFxEdit() {
   const el = document.getElementById('fxSimCard'); el.classList.toggle('hidden');
