@@ -469,6 +469,10 @@
     .guide-sec { background: var(--card2); border: 1px solid var(--border-soft); border-radius: 10px; padding: 11px 12px; margin-bottom: 8px; font-size: 13px; line-height: 1.55; }
     .pillar7-row { background: var(--card2); border: 1px solid var(--border-soft); border-radius: 10px; padding: 10px 12px; margin-bottom: 7px; }
     .pillar7-row:last-child { margin-bottom: 0; }
+    .qld-list { background: var(--card2); border: 1px solid var(--border-soft); border-radius: 10px; padding: 4px 12px; margin-bottom: 10px; }
+    .qld-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--border-soft); font-size: 13px; }
+    .qld-row:last-child { border-bottom: 0; }
+    .qld-dot { width: 8px; height: 8px; border-radius: 999px; flex-shrink: 0; }
     @media (max-width: 430px) {
       .wrap { padding: 8px 10px 98px; }
       header.topbar { padding: 9px 11px; }
@@ -1663,13 +1667,13 @@ function renderAll(opts = {}) {
   }
   const openDetails = opts.soft ? [...body.querySelectorAll('details')].map(d => d.open) : null;
   const marketSeg = MARKET_VIEWS.includes(activeTab)
-    ? `<div class="subtabs" style="grid-template-columns: repeat(3, 1fr);">${[['market', '시장 지표'], ['sma200', '200일선 전략'], ['ai', 'AI 분석']].map(([k, l]) => `<button class="${activeTab === k ? 'active' : ''}" onclick="setTab('${k}')">${l}</button>`).join('')}</div>`
+    ? `<div class="subtabs" style="grid-template-columns: repeat(3, 1fr);">${[['market', '시장 지표'], ['sma200', '레버리지 전략'], ['ai', 'AI 분석']].map(([k, l]) => `<button class="${activeTab === k ? 'active' : ''}" onclick="setTab('${k}')">${l}</button>`).join('')}</div>`
     : '';
   if (activeTab === 'holdings') body.innerHTML = renderHoldingsTab(items, sum, pensionSum);
   else if (activeTab === 'market') body.innerHTML = marketSeg + renderMarketTab(items, watchItems, sum);
   else if (activeTab === 'dividend') body.innerHTML = renderDividendTab(items, sum);
   else if (activeTab === 'watch') body.innerHTML = renderWatchTab(watchItems);
-  else if (activeTab === 'sma200') body.innerHTML = marketSeg + renderSma200Tab(sum);
+  else if (activeTab === 'sma200') body.innerHTML = marketSeg + renderSma200Tab(items, sum);
   else if (activeTab === 'future') body.innerHTML = renderFutureTab(items, sum);
   else if (activeTab === 'ai') body.innerHTML = marketSeg + renderAiTab(items, watchItems, sum);
   if (openDetails) body.querySelectorAll('details').forEach((d, i) => { if (i < openDetails.length && d.open !== openDetails[i]) d.open = openDetails[i]; });
@@ -1946,12 +1950,18 @@ function renderHoldingCard(x, sum) {
       </div>`;
   }
   const usdVal = x.market === 'US' ? `<span class="muted num" style="font-size:12px; margin-left:6px;">${maskAmt(fmtUSD(Number(x.qty) * x.price))}</span>` : '';
+  let qldSigBadge = '';
+  if (String(x.ticker).toUpperCase() === 'QLD') {
+    const qs = computeQldSignal();
+    if (qs) qldSigBadge = `<span class="badge ${qs.badgeCls}" style="cursor:pointer;" onclick="event.stopPropagation(); setTab('sma200')" title="QLD 매매 나침반 상세 보기">${qs.shortLbl}</span>`;
+  }
   return `
     <article class="item-card" onclick="openEditModal('holding', ${x.idx})">
       <div class="flex-between" style="gap:6px;">
         <div class="flex-wrap" style="gap:5px; min-width:0;">
           ${fmtStockTitle(x)}
           ${accQuiet}
+          ${qldSigBadge}
           ${stateBadge}
         </div>
         <span class="muted num" style="font-size:12px; font-weight:700; flex-shrink:0;">${w.toFixed(1)}%</span>
@@ -3051,11 +3061,192 @@ async function runWatchStockAi(wIdx) {
 }
 
 // =========================================================================
-// 탭 4: 초보자도 3초 만에 이해하는 TQQQ 200일선 (QQQ ±2%)
+// 탭 4: 레버리지 전략 — QLD 5대 지표 합치 나침반 + QQQ 200일선 (±2%)
 // =========================================================================
-function renderSma200Tab(sum) {
+function computeQldSignal(overrides = null) {
+  const q = overrides?.qld || lookupQuote('QLD');
+  const s = overrides?.sma200 || marketData?.sma200_signal;
+  const m = overrides?.macro || marketData?.macro || {};
+  if (!q || !s) return null;
+
+  const price = Number(q.price || 0);
+  const high52 = Number(q.high_52 || 0);
+  const dd52 = (high52 > 0 && price > 0) ? ((price - high52) / high52) * 100 : null;
+  const rsi = Number.isFinite(Number(q.rsi)) ? Number(q.rsi) : 50;
+  const sma50Gap = Number.isFinite(Number(q.sma50_gap)) ? Number(q.sma50_gap) : 0;
+  const sma200Gap = Number.isFinite(Number(q.sma200_gap)) ? Number(q.sma200_gap) : 0;
+  const mfi = Number.isFinite(Number(q.mfi_14)) ? Number(q.mfi_14) : 50;
+  const vix = Number.isFinite(Number(m?.vix?.value)) ? Number(m.vix.value) : 18;
+  const fg = Number.isFinite(Number(m?.fear_greed?.score)) ? Number(m.fear_greed.score) : 50;
+  const soxM1 = Number.isFinite(Number(m?.sox?.m1_pct)) ? Number(m.sox.m1_pct) : null;
+
+  // 1) 축 1: 추세 & 변동성 안전성
+  const trend = s.zone === 'ABOVE_UPPER' ? 'UP' : (s.zone === 'BELOW_LOWER' ? 'DOWN' : 'BAND');
+  const fTrend = {
+    name: 'QQQ 200일선 추세',
+    val: `${fmtSignedPct(s.dist_sma_pct)}`,
+    state: trend === 'UP' ? 'buy' : (trend === 'DOWN' ? 'sell' : 'neutral'),
+    tag: trend === 'UP' ? '상승장' : (trend === 'DOWN' ? '하락장' : '관망 경계')
+  };
+  const vixState = vix < 20 ? 'buy' : (vix >= 26 ? 'sell' : 'neutral');
+  const fVix = {
+    name: 'VIX 변동성',
+    val: vix.toFixed(2),
+    state: vixState,
+    tag: vixState === 'buy' ? '안정' : (vixState === 'sell' ? '위험' : '경계')
+  };
+
+  // 2) 축 2: 단기 타이밍 (차트 · 가격 할인 · 심리/수급)
+  const rsiBuy = rsi <= 45 || (rsi <= 52 && sma50Gap <= -3);
+  const rsiSell = rsi >= 70 || (rsi >= 65 && sma50Gap >= 15);
+  const fRsi = {
+    name: 'QLD RSI · 50일선',
+    val: `RSI ${rsi.toFixed(1)} · ${fmtSignedPct(sma50Gap)}`,
+    state: rsiBuy ? 'buy' : (rsiSell ? 'sell' : 'neutral'),
+    tag: rsiBuy ? '눌림·과매도' : (rsiSell ? '단기 과열' : '중립')
+  };
+
+  const ddBuy = dd52 !== null && dd52 <= -10;
+  const ddSell = dd52 !== null && dd52 >= -2 && sma200Gap >= 25;
+  const fDd = {
+    name: '52주 고점 대비',
+    val: dd52 !== null ? `${dd52.toFixed(1)}% (${fmtUSD(price)})` : fmtUSD(price),
+    state: ddBuy ? 'buy' : (ddSell ? 'sell' : 'neutral'),
+    tag: ddBuy ? (dd52 <= -20 ? '깊은 할인' : '할인 구간') : (ddSell ? '고점 과열' : '보통')
+  };
+
+  const fgBuy = fg <= 42 || (fg <= 48 && mfi <= 45);
+  const fgSell = fg >= 75 || (fg >= 68 && mfi >= 75);
+  const fFg = {
+    name: '공포·탐욕 · 수급(MFI)',
+    val: `F&G ${fg.toFixed(1)} · MFI ${mfi.toFixed(0)}`,
+    state: fgBuy ? 'buy' : (fgSell ? 'sell' : 'neutral'),
+    tag: fgBuy ? (fg <= 25 ? '극단 공포' : '공포 구간') : (fgSell ? '극단 탐욕' : '중립')
+  };
+
+  const factors = [fTrend, fVix, fRsi, fDd, fFg];
+  const timingBuy = [fRsi, fDd, fFg].filter(f => f.state === 'buy').length;
+  const overheat = [fRsi, fDd, fFg].filter(f => f.state === 'sell').length;
+  const buyCount = factors.filter(f => f.state === 'buy').length;
+  const sellCount = factors.filter(f => f.state === 'sell').length;
+
+  let code = 'HOLD', label = '유지 · 관망', shortLbl = '유지', badgeCls = '';
+  let lampCol = 'var(--muted)', bg = 'var(--card2)', bd = 'var(--border)';
+  let guide = '매수·매도 조건이 뚜렷하게 겹치지 않는 중립 구간입니다. 기존 보유분은 유지하고 여러 지표가 맞물릴 때까지 현금을 아껴두세요.';
+
+  if (trend === 'DOWN' && (vixState === 'sell' || mfi <= 38 || timingBuy < 2)) {
+    code = 'SELL_DEFENSE'; label = '매도 · 방어 축소'; shortLbl = '방어·축소'; badgeCls = 'badge-red';
+    lampCol = 'var(--up)'; bg = 'rgba(248,113,113,0.12)'; bd = 'rgba(248,113,113,0.45)';
+    guide = 'QQQ가 200일선 -2% 아래로 이탈해 2배 레버리지 손실·변동성 끌림 위험이 큰 구간입니다. 신규 매수를 멈추고 비중 축소·SGOV 대피를 검토하세요.';
+  } else if (overheat >= 2 || (overheat >= 1 && rsi >= 72 && fg >= 75)) {
+    code = 'SELL_OVERHEAT'; label = '일부 익절 · 추격 금지'; shortLbl = '과열·익절'; badgeCls = 'badge-red';
+    lampCol = 'var(--amber)'; bg = 'rgba(251,191,36,0.12)'; bd = 'rgba(251,191,36,0.5)';
+    guide = '단기 과열 지표가 동시에 켜졌습니다. 추격 매수를 멈추고 수익 일부를 현금·SPYM으로 챙기는 것을 검토하세요.';
+  } else if ((trend === 'UP' && vix < 24 && timingBuy >= 2) || (trend === 'BAND' && vix < 20 && timingBuy === 3)) {
+    code = 'STRONG_BUY'; label = '적극 분할 매수'; shortLbl = '적극매수'; badgeCls = 'badge-blue';
+    lampCol = 'var(--green)'; bg = 'rgba(52,211,153,0.12)'; bd = 'rgba(52,211,153,0.5)';
+    guide = `추세·변동성이 안정된 상태에서 눌림목 지표 ${timingBuy}개가 동시에 합치했습니다. 계획된 금액을 확실히 분할 매수할 구간입니다.`;
+  } else if (
+    (trend === 'UP' && vix < 24 && timingBuy === 1) ||
+    (trend === 'BAND' && vix < 22 && timingBuy >= 2) ||
+    (trend === 'DOWN' && vix < 25 && timingBuy === 3 && fg <= 25)
+  ) {
+    code = 'BUY'; label = '분할 매수 검토'; shortLbl = '분할매수'; badgeCls = 'badge-blue';
+    lampCol = 'var(--primary)'; bg = 'var(--primary-soft)'; bd = 'rgba(96,165,250,0.45)';
+    if (trend === 'BAND') {
+      guide = `가격·심리 지표(${timingBuy}/3)는 매력적이나 QQQ가 200일선(±2%) 경계에 있습니다. 1차 소액 분할 진입 후 200일선 +2% 돌파 시 본격 확대가 안전합니다.`;
+    } else if (trend === 'UP') {
+      guide = '상승 추세 유지 중 단기 숨고르기 구간입니다. 추격 없이 정액·소액 분할 매수에 무리 없습니다.';
+    } else {
+      guide = '극단 공포로 가격 메리트는 크나 QQQ가 200일선 아래 하락 추세입니다. 소액 역발상 분할만 권장합니다.';
+    }
+  }
+
+  return {
+    code, label, shortLbl, badgeCls, lampCol, bg, bd, guide,
+    factors, buyCount, sellCount, timingBuy, overheat,
+    price, dayPct: Number(q.day_pct || 0), dd52, soxM1, asOf: q.as_of || s.as_of || ''
+  };
+}
+
+function renderQldCompassCard(items, sum) {
+  const sig = computeQldSignal();
+  if (!sig) return '';
+  const fx = getFx();
+  const qldList = (items || []).filter(x => String(x.ticker).toUpperCase() === 'QLD');
+  const qldVal = qldList.reduce((a, x) => a + (Number(x.valKrw) || 0), 0);
+  const qldQty = qldList.reduce((a, x) => a + (Number(x.qty) || 0), 0);
+  const qldW = sum?.totalAssets > 0 ? (qldVal / sum.totalAssets) * 100 : 0;
+  const qldAvgUsd = qldQty > 0 ? qldList.reduce((a, x) => a + Number(x.qty) * Number(x.avg), 0) / qldQty : 0;
+  const vsAvgPct = qldAvgUsd > 0 ? ((sig.price - qldAvgUsd) / qldAvgUsd) * 100 : null;
+
+  const fxNote = fx >= 1430 ? `환율 ${Math.round(fx).toLocaleString('ko-KR')}원 (고환율 · 원화 환전은 분할 권장)`
+    : fx <= 1350 ? `환율 ${Math.round(fx).toLocaleString('ko-KR')}원 (환전 부담 낮음)`
+    : `환율 ${Math.round(fx).toLocaleString('ko-KR')}원 (보통)`;
+  const posNote = qldQty > 0
+    ? `내 QLD 비중 <b>${qldW.toFixed(1)}%</b> · 평단 ${fmtUSD(qldAvgUsd)} 대비 <b class="${pnlCls(vsAvgPct)}">${fmtSignedPct(vsAvgPct)}</b>`
+    : '현재 QLD 미보유';
+  const highLevWarn = (qldW >= 25 || (sum?.nasdaqEffPct || 0) >= 45)
+    ? `<div class="note warn" style="margin-top:8px;">${ic('alert', 15)}<div>내 나스닥 레버리지 실효 비중이 <b>${(sum?.nasdaqEffPct || 0).toFixed(1)}%</b>로 높습니다. 매수 의견이라도 정해둔 비중 상한 안에서만 접근하세요.</div></div>`
+    : '';
+
+  const dotCol = st => st === 'buy' ? 'var(--green)' : (st === 'sell' ? 'var(--up)' : 'var(--subtle)');
+  const tagCls = st => st === 'buy' ? 'st-ok' : (st === 'sell' ? 'up' : 'muted');
+
+  return `
+    <section class="card">
+      <div class="flex-between" style="margin-bottom:10px; gap:6px;">
+        <span style="font-weight:800; font-size:15px;">QLD 매매 나침반</span>
+        <span class="muted num" style="font-size:12px;">${fmtUSD(sig.price)} (<b class="${pnlCls(sig.dayPct)}">${fmtSignedPct(sig.dayPct)}</b>) · ${sig.code.startsWith('SELL') ? `경계 <b>${sig.sellCount}/5</b>` : `매수 합치 <b>${sig.buyCount}/5</b>`}</span>
+      </div>
+
+      <div class="signal-hero" style="background:${sig.bg}; border:1px solid ${sig.bd};">
+        <div class="signal-lamp" style="background:var(--card2);"><span class="lamp-dot" style="background:${sig.lampCol};"></span></div>
+        <div style="min-width:0;">
+          <div style="font-size:15px; font-weight:800;">${sig.label}</div>
+          <p class="muted" style="font-size:13px; margin-top:3px;">${sig.guide}</p>
+        </div>
+      </div>
+
+      <div class="qld-list num">
+        ${sig.factors.map(f => `
+          <div class="qld-row">
+            <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+              <span class="qld-dot" style="background:${dotCol(f.state)};"></span>
+              <span style="font-weight:700; white-space:nowrap;">${f.name}</span>
+            </div>
+            <div style="text-align:right; flex-shrink:0;">
+              <span class="muted" style="font-size:12px; margin-right:6px;">${f.val}</span>
+              <b class="${tagCls(f.state)}" style="font-size:12px;">${f.tag}</b>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+
+      <div class="subbox num" style="font-size:12px; line-height:1.6;">
+        <div>${posNote}${sig.soxM1 !== null ? ` · 반도체(SOX) 1M <b class="${pnlCls(sig.soxM1)}">${fmtSignedPct(sig.soxM1)}</b>` : ''}</div>
+        <div class="muted">${fxNote}</div>
+      </div>
+      ${highLevWarn}
+
+      <details style="margin-top:8px;">
+        <summary class="muted" style="cursor:pointer; font-size:12px;">판정 기준 보기 (2축 · 5대 지표 합치 규칙)</summary>
+        <div class="muted" style="font-size:12px; line-height:1.6; margin-top:6px;">
+          • <b>적극 분할 매수</b>: QQQ 200일선 상승장(+2%↑) · VIX 24 미만 + 눌림목 3지표(RSI·고점낙폭·공포탐욕) 중 <b>2개 이상 합치</b> (또는 200일선 경계·VIX 20 미만 + 3개 전부 합치)<br/>
+          • <b>분할 매수 검토</b>: 상승장 속 1개 눌림, 200일선 경계(±2%) + 2개 합치, 또는 극단공포(25↓) 3개 합치 시 소액 역발상<br/>
+          • <b>일부 익절 · 추격 금지</b>: RSI 70↑ · 신고가 과열 · 극단탐욕(75↑) 중 2개 이상 동시 점등<br/>
+          • <b>매도 · 방어 축소</b>: QQQ 200일선 -2%↓ 이탈 + VIX 26↑(또는 수급 약화)<br/>
+          • <b>유지 · 관망</b>: 뚜렷한 매수/매도 합치가 없는 중립 구간
+        </div>
+      </details>
+    </section>
+  `;
+}
+
+function renderSma200Tab(items, sum) {
+  const qldCard = renderQldCompassCard(items, sum);
   const s = marketData?.sma200_signal;
-  if (!s) return `<div class="card muted">200일선 데이터가 없습니다. 업데이트를 눌러주세요.</div>`;
+  if (!s) return qldCard + `<div class="card muted">200일선 데이터가 없습니다. 업데이트를 눌러주세요.</div>`;
 
   const qTqqq = lookupQuote('TQQQ'), qSpym = lookupQuote('SPYM'), qSgov = lookupQuote('SGOV');
   const tqqqPrice = qTqqq?.price || 61.8;
@@ -3085,8 +3276,12 @@ function renderSma200Tab(sum) {
   const pinPct = Math.max(3, Math.min(97, ((s.dist_sma_pct + 6) / 12) * 100));
   const chartSvg = buildSmaSvg(s.history || []);
 
-  return `
+  return qldCard + `
     <section class="card">
+      <div class="flex-between" style="margin-bottom:10px; gap:6px;">
+        <span style="font-weight:800; font-size:15px;">TQQQ 200일선 전략 (QQQ ±2%)</span>
+        <span class="muted num" style="font-size:12px;">${escapeHtml(s.as_of || '')}</span>
+      </div>
       <div class="signal-hero" style="background:${bg}; border:1px solid ${bd};">
         <div class="signal-lamp" style="background:var(--card2);">${lamp}</div>
         <div style="min-width:0;">
