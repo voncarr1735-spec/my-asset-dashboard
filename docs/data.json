@@ -1,11 +1,11 @@
 {
   "schema_version": 4,
   "mode": "live",
-  "updated_kst": "2026-12-24 23:27 KST",
+  "updated_kst": "2026-12-25 10:02 KST",
   "fx": {
-    "usd_krw": 1333.83,
+    "usd_krw": 1333.02,
     "source": "Yahoo 시장환율(KRW=X)",
-    "date": "2026-12-24 23:27"
+    "date": "2026-12-25 10:02"
   },
   "quotes": {
     "QQQ": {
@@ -20,7 +20,7 @@
       "ret_3m": -8.22,
       "sma50_gap": 0.51,
       "sma200_gap": -1.59,
-      "vol_ratio": 1.0,
+      "vol_ratio": 0.88,
       "mfi_14": 50.6,
       "div_annual": 3.478,
       "div_yield": 0.51,
@@ -54,7 +54,6 @@
       },
       "div_freq": "분기",
       "ex_dates": {
-        "2024-12-23": 0.835,
         "2025-03-24": 0.716,
         "2025-06-23": 0.591,
         "2025-09-22": 0.694,
@@ -72,7 +71,7 @@
       "leverage": 1,
       "nasdaq_exposure": true,
       "source": "yfinance(QQQ)",
-      "as_of": "2026-12-23"
+      "as_of": "2026-12-24"
     },
     "TQQQ": {
       "ticker": "TQQQ",
@@ -86,8 +85,8 @@
       "ret_3m": -30.65,
       "sma50_gap": -4.44,
       "sma200_gap": -18.1,
-      "vol_ratio": 0.79,
-      "mfi_14": 45.7,
+      "vol_ratio": 0.78,
+      "mfi_14": 45.8,
       "div_annual": 0.594,
       "div_yield": 1.11,
       "div_months": [
@@ -120,7 +119,6 @@
       },
       "div_freq": "분기",
       "ex_dates": {
-        "2025-09-24": 0.049,
         "2025-12-24": 0.086,
         "2026-03-25": 0.072,
         "2026-06-24": 0.171,
@@ -135,7 +133,7 @@
       "leverage": 3,
       "nasdaq_exposure": true,
       "source": "yfinance(TQQQ)",
-      "as_of": "2026-12-23"
+      "as_of": "2026-12-24"
     },
     "QLD": {
       "ticker": "QLD",
@@ -149,8 +147,8 @@
       "ret_3m": -19.08,
       "sma50_gap": -1.06,
       "sma200_gap": -8.41,
-      "vol_ratio": 1.01,
-      "mfi_14": 50.3,
+      "vol_ratio": 1.04,
+      "mfi_14": 50.4,
       "div_annual": 0.241,
       "div_yield": 0.31,
       "div_months": [
@@ -183,7 +181,6 @@
       },
       "div_freq": "분기",
       "ex_dates": {
-        "2025-09-24": 0.0205,
         "2025-12-24": 0.023,
         "2026-03-25": 0.013,
         "2026-06-24": 0.061,
@@ -198,7 +195,7 @@
       "leverage": 2,
       "nasdaq_exposure": true,
       "source": "yfinance(QLD)",
-      "as_of": "2026-12-23"
+      "as_of": "2026-12-24"
     },
     "SPYM": {
       "ticker": "SPYM",
@@ -212,7 +209,7 @@
       "ret_3m": -3.91,
       "sma50_gap": -0.63,
       "sma200_gap": -0.31,
-      "vol_ratio": 0.59,
+      "vol_ratio": 0.5,
       "mfi_14": 35.0,
       "div_annual": 0.988,
       "div_yield": 1.14,
@@ -261,7 +258,7 @@
       "leverage": 1,
       "nasdaq_exposure": false,
       "source": "yfinance(SPYM)",
-      "as_of": "2026-12-23"
+      "as_of": "2026-12-24"
     },
     "SGOV": {
       "ticker": "SGOV",
@@ -275,7 +272,7 @@
       "ret_3m": -0.35,
       "sma50_gap": -0.22,
       "sma200_gap": -0.21,
-      "vol_ratio": 1.06,
+      "vol_ratio": 0.99,
       "mfi_14": 90.3,
       "div_annual": 3.669,
       "div_yield": 3.66,
@@ -376,7 +373,7 @@
       "leverage": 1,
       "nasdaq_exposure": false,
       "source": "yfinance(SGOV)",
-      "as_of": "2026-12-23"
+      "as_of": "2026-12-24"
     },
     "005930": {
       "ticker": "005930",
@@ -390,8 +387,8 @@
       "ret_3m": -32.59,
       "sma50_gap": -6.68,
       "sma200_gap": -24.14,
-      "vol_ratio": 0.95,
-      "mfi_14": 40.1,
+      "vol_ratio": 0.94,
+      "mfi_14": 39.7,
       "div_annual": 5913.0,
       "div_yield": 3.22,
       "div_months": [
@@ -452,8 +449,8 @@
       "ret_3m": -33.26,
       "sma50_gap": -4.64,
       "sma200_gap": -24.66,
-      "vol_ratio": 0.71,
-      "mfi_14": 48.0,
+      "vol_ratio": 0.7,
+      "mfi_14": 48.2,
       "div_annual": 22625.0,
       "div_yield": 1.92,
       "div_months": [
@@ -577,7 +574,7 @@
       "sma50_gap": 1.12,
       "sma200_gap": -7.32,
       "vol_ratio": 0.65,
-      "mfi_14": 49.8,
+      "mfi_14": 49.7,
       "div_annual": 935.0,
       "div_yield": 0.57,
       "div_months": [
@@ -879,7 +876,7 @@
       "sma50_gap": 0.1,
       "sma200_gap": -6.48,
       "vol_ratio": 1.16,
-      "mfi_14": 55.2,
+      "mfi_14": 55.1,
       "div_annual": 730.0,
       "div_yield": 7.56,
       "div_months": [
@@ -925,8 +922,8 @@
       "ret_3m": -17.29,
       "sma50_gap": -4.53,
       "sma200_gap": -9.97,
-      "vol_ratio": 0.69,
-      "mfi_14": 45.6,
+      "vol_ratio": 0.68,
+      "mfi_14": 45.3,
       "div_annual": 5070.0,
       "div_yield": 3.53,
       "div_months": [
@@ -988,7 +985,7 @@
       "sma50_gap": 0.82,
       "sma200_gap": -10.82,
       "vol_ratio": 0.82,
-      "mfi_14": 57.2,
+      "mfi_14": 57.1,
       "div_annual": 1109.0,
       "div_yield": 5.04,
       "div_months": [
@@ -1108,7 +1105,7 @@
       "sma50_gap": -4.38,
       "sma200_gap": -19.86,
       "vol_ratio": 1.3,
-      "mfi_14": 42.3,
+      "mfi_14": 42.2,
       "div_annual": 1.0,
       "div_yield": 0.0,
       "div_months": [
@@ -1148,7 +1145,7 @@
       "sma50_gap": -0.38,
       "sma200_gap": -13.05,
       "vol_ratio": 0.86,
-      "mfi_14": 53.7,
+      "mfi_14": 53.6,
       "div_annual": 2162.0,
       "div_yield": 23.5,
       "div_months": [
@@ -1388,8 +1385,8 @@
       "ret_3m": -27.63,
       "sma50_gap": -4.15,
       "sma200_gap": null,
-      "vol_ratio": 0.87,
-      "mfi_14": 52.6,
+      "vol_ratio": 0.86,
+      "mfi_14": 52.7,
       "div_annual": 948.0,
       "div_yield": 15.24,
       "div_months": [
@@ -1703,7 +1700,7 @@
       "sma50_gap": -1.48,
       "sma200_gap": -4.27,
       "vol_ratio": 0.84,
-      "mfi_14": 43.0,
+      "mfi_14": 42.8,
       "div_annual": 65.0,
       "div_yield": 0.44,
       "div_months": [
@@ -1742,7 +1739,7 @@
       "ret_3m": 5.05,
       "sma50_gap": -1.31,
       "sma200_gap": 4.11,
-      "vol_ratio": 1.0,
+      "vol_ratio": 0.93,
       "mfi_14": 39.3,
       "div_annual": 1.057,
       "div_yield": 3.06,
@@ -1776,7 +1773,6 @@
       },
       "div_freq": "분기",
       "ex_dates": {
-        "2025-09-24": 0.26,
         "2025-12-10": 0.278,
         "2026-03-25": 0.257,
         "2026-06-24": 0.253,
@@ -1791,7 +1787,7 @@
       "leverage": 1,
       "nasdaq_exposure": false,
       "source": "yfinance(SCHD)",
-      "as_of": "2026-12-23"
+      "as_of": "2026-12-24"
     },
     "VOO": {
       "ticker": "VOO",
@@ -1805,7 +1801,7 @@
       "ret_3m": -3.85,
       "sma50_gap": -0.61,
       "sma200_gap": -0.3,
-      "vol_ratio": 1.13,
+      "vol_ratio": 1.02,
       "mfi_14": 50.8,
       "div_annual": 7.701,
       "div_yield": 1.14,
@@ -1854,7 +1850,7 @@
       "leverage": 1,
       "nasdaq_exposure": false,
       "source": "yfinance(VOO)",
-      "as_of": "2026-12-23"
+      "as_of": "2026-12-24"
     },
     "NVDA": {
       "ticker": "NVDA",
@@ -1868,7 +1864,7 @@
       "ret_3m": -38.03,
       "sma50_gap": -16.58,
       "sma200_gap": -28.99,
-      "vol_ratio": 1.03,
+      "vol_ratio": 0.87,
       "mfi_14": 52.0,
       "div_annual": 0.76,
       "div_yield": 0.54,
@@ -1916,7 +1912,7 @@
       "leverage": 1,
       "nasdaq_exposure": true,
       "source": "yfinance(NVDA)",
-      "as_of": "2026-12-23"
+      "as_of": "2026-12-24"
     },
     "AAPL": {
       "ticker": "AAPL",
@@ -1930,7 +1926,7 @@
       "ret_3m": 3.96,
       "sma50_gap": -0.93,
       "sma200_gap": 9.79,
-      "vol_ratio": 1.35,
+      "vol_ratio": 1.18,
       "mfi_14": 57.9,
       "div_annual": 1.07,
       "div_yield": 0.31,
@@ -1978,7 +1974,7 @@
       "leverage": 1,
       "nasdaq_exposure": true,
       "source": "yfinance(AAPL)",
-      "as_of": "2026-12-23"
+      "as_of": "2026-12-24"
     },
     "MSFT": {
       "ticker": "MSFT",
@@ -1992,7 +1988,7 @@
       "ret_3m": -9.58,
       "sma50_gap": -7.4,
       "sma200_gap": 2.23,
-      "vol_ratio": 1.12,
+      "vol_ratio": 0.95,
       "mfi_14": 44.2,
       "div_annual": 3.71,
       "div_yield": 0.81,
@@ -2044,7 +2040,7 @@
       "leverage": 1,
       "nasdaq_exposure": true,
       "source": "yfinance(MSFT)",
-      "as_of": "2026-12-23"
+      "as_of": "2026-12-24"
     },
     "O": {
       "ticker": "O",
@@ -2058,7 +2054,7 @@
       "ret_3m": 7.18,
       "sma50_gap": 1.43,
       "sma200_gap": -2.7,
-      "vol_ratio": 0.97,
+      "vol_ratio": 0.91,
       "mfi_14": 50.2,
       "div_annual": 3.254,
       "div_yield": 5.51,
@@ -2168,7 +2164,7 @@
       "leverage": 1,
       "nasdaq_exposure": false,
       "source": "yfinance(O)",
-      "as_of": "2026-12-23"
+      "as_of": "2026-12-24"
     },
     "JEPI": {
       "ticker": "JEPI",
@@ -2182,7 +2178,7 @@
       "ret_3m": 0.5,
       "sma50_gap": 0.18,
       "sma200_gap": 0.07,
-      "vol_ratio": 1.0,
+      "vol_ratio": 0.9,
       "mfi_14": 50.6,
       "div_annual": 4.175,
       "div_yield": 7.35,
@@ -2282,7 +2278,7 @@
       "leverage": 1,
       "nasdaq_exposure": false,
       "source": "yfinance(JEPI)",
-      "as_of": "2026-12-23"
+      "as_of": "2026-12-24"
     },
     "JEPQ": {
       "ticker": "JEPQ",
@@ -2296,8 +2292,8 @@
       "ret_3m": -9.45,
       "sma50_gap": -0.44,
       "sma200_gap": -5.06,
-      "vol_ratio": 0.94,
-      "mfi_14": 46.9,
+      "vol_ratio": 0.88,
+      "mfi_14": 47.0,
       "div_annual": 6.461,
       "div_yield": 11.66,
       "div_months": [
@@ -2396,7 +2392,7 @@
       "leverage": 1,
       "nasdaq_exposure": true,
       "source": "yfinance(JEPQ)",
-      "as_of": "2026-12-23"
+      "as_of": "2026-12-24"
     },
     "TSLA": {
       "ticker": "TSLA",
@@ -2410,7 +2406,7 @@
       "ret_3m": 11.67,
       "sma50_gap": 3.03,
       "sma200_gap": 3.97,
-      "vol_ratio": 0.86,
+      "vol_ratio": 0.81,
       "mfi_14": 42.1,
       "div_annual": 0,
       "div_yield": 0.0,
@@ -2426,7 +2422,7 @@
       "leverage": 1,
       "nasdaq_exposure": true,
       "source": "yfinance(TSLA)",
-      "as_of": "2026-12-23"
+      "as_of": "2026-12-24"
     },
     "AVGO": {
       "ticker": "AVGO",
@@ -2440,7 +2436,7 @@
       "ret_3m": 12.55,
       "sma50_gap": 18.57,
       "sma200_gap": 8.28,
-      "vol_ratio": 1.23,
+      "vol_ratio": 1.08,
       "mfi_14": 80.9,
       "div_annual": 2.67,
       "div_yield": 0.67,
@@ -2488,7 +2484,7 @@
       "leverage": 1,
       "nasdaq_exposure": true,
       "source": "yfinance(AVGO)",
-      "as_of": "2026-12-23"
+      "as_of": "2026-12-24"
     },
     "DRAM": {
       "ticker": "DRAM",
@@ -2502,7 +2498,7 @@
       "ret_3m": -33.28,
       "sma50_gap": -4.69,
       "sma200_gap": null,
-      "vol_ratio": 0.86,
+      "vol_ratio": 0.7,
       "mfi_14": 47.1,
       "div_annual": 0,
       "div_yield": 0.0,
@@ -2518,7 +2514,7 @@
       "leverage": 1,
       "nasdaq_exposure": false,
       "source": "yfinance(DRAM)",
-      "as_of": "2026-12-23"
+      "as_of": "2026-12-24"
     },
     "GPIQ": {
       "ticker": "GPIQ",
@@ -2532,7 +2528,7 @@
       "ret_3m": -9.09,
       "sma50_gap": 0.01,
       "sma200_gap": -4.55,
-      "vol_ratio": 0.97,
+      "vol_ratio": 0.9,
       "mfi_14": 43.1,
       "div_annual": 5.749,
       "div_yield": 10.93,
@@ -2638,7 +2634,7 @@
       "leverage": 1,
       "nasdaq_exposure": false,
       "source": "yfinance(GPIQ)",
-      "as_of": "2026-12-23"
+      "as_of": "2026-12-24"
     },
     "APP": {
       "ticker": "APP",
@@ -2652,7 +2648,7 @@
       "ret_3m": 62.43,
       "sma50_gap": 35.51,
       "sma200_gap": 22.92,
-      "vol_ratio": 1.09,
+      "vol_ratio": 1.04,
       "mfi_14": 77.9,
       "div_annual": 0,
       "div_yield": 0.0,
@@ -2668,7 +2664,7 @@
       "leverage": 1,
       "nasdaq_exposure": false,
       "source": "yfinance(APP)",
-      "as_of": "2026-12-23"
+      "as_of": "2026-12-24"
     },
     "IREN": {
       "ticker": "IREN",
@@ -2682,7 +2678,7 @@
       "ret_3m": -69.43,
       "sma50_gap": -32.25,
       "sma200_gap": -67.26,
-      "vol_ratio": 1.03,
+      "vol_ratio": 0.94,
       "mfi_14": 45.6,
       "div_annual": 0,
       "div_yield": 0.0,
@@ -2698,92 +2694,92 @@
       "leverage": 1,
       "nasdaq_exposure": false,
       "source": "yfinance(IREN)",
-      "as_of": "2026-12-23"
+      "as_of": "2026-12-24"
     }
   },
   "macro": {
     "sp500": {
-      "value": 7378.44,
-      "prev": 7318.07,
-      "day_pct": 0.82,
-      "m1_pct": 2.46,
-      "as_of": "2026-12-23"
+      "value": 7430.93,
+      "prev": 7378.44,
+      "day_pct": 0.71,
+      "m1_pct": 3.45,
+      "as_of": "2026-12-24"
     },
     "nasdaq": {
-      "value": 25028.96,
-      "prev": 24745.98,
-      "day_pct": 1.14,
-      "m1_pct": 5.46,
-      "as_of": "2026-12-23"
+      "value": 25187.15,
+      "prev": 25028.96,
+      "day_pct": 0.63,
+      "m1_pct": 6.79,
+      "as_of": "2026-12-24"
     },
     "kospi": {
-      "value": 5246.43,
-      "prev": 5223.44,
-      "day_pct": 0.44,
-      "m1_pct": 11.36,
-      "as_of": "2026-12-24"
-    },
-    "kosdaq": {
-      "value": 737.23,
-      "prev": 740.53,
-      "day_pct": -0.45,
-      "m1_pct": 12.43,
-      "as_of": "2026-12-24"
-    },
-    "sox": {
-      "value": 9831.3,
-      "prev": 9662.6,
-      "day_pct": 1.75,
-      "m1_pct": 11.31,
+      "value": 5223.44,
+      "prev": 5173.41,
+      "day_pct": 0.97,
+      "m1_pct": 11.2,
       "as_of": "2026-12-23"
     },
+    "kosdaq": {
+      "value": 740.53,
+      "prev": 744.27,
+      "day_pct": -0.5,
+      "m1_pct": 13.82,
+      "as_of": "2026-12-23"
+    },
+    "sox": {
+      "value": 9743.3,
+      "prev": 9831.3,
+      "day_pct": -0.9,
+      "m1_pct": 11.04,
+      "as_of": "2026-12-24"
+    },
     "vix": {
-      "value": 15.42,
+      "value": 14.82,
       "prev": 15.68,
-      "day_pct": -1.66,
-      "m1_pct": -42.46,
+      "day_pct": -5.48,
+      "m1_pct": -44.7,
       "as_of": "2026-12-24"
     },
     "gold": {
-      "value": 3651.2,
+      "value": 3646.7,
       "prev": 3618.6,
-      "day_pct": 0.9,
-      "m1_pct": 3.26,
+      "day_pct": 0.78,
+      "m1_pct": 3.14,
       "as_of": "2026-12-24"
     },
     "wti": {
-      "value": 80.52,
+      "value": 80.93,
       "prev": 81.29,
-      "day_pct": -0.95,
-      "m1_pct": -3.78,
+      "day_pct": -0.44,
+      "m1_pct": -3.29,
       "as_of": "2026-12-24"
     },
     "copper": {
-      "value": 5.54,
+      "value": 5.51,
       "prev": 5.41,
-      "day_pct": 2.42,
-      "m1_pct": 3.93,
+      "day_pct": 1.89,
+      "m1_pct": 3.39,
       "as_of": "2026-12-24"
     },
     "btc": {
-      "value": 48383.0,
+      "value": 49338.0,
       "prev": 46999.0,
-      "day_pct": 2.95,
-      "m1_pct": 6.67,
-      "as_of": "2026-12-24"
+      "day_pct": 4.98,
+      "m1_pct": 8.77,
+      "as_of": "2026-12-25"
     },
     "dxy": {
-      "value": 106.11,
+      "value": 106.06,
       "prev": 106.37,
-      "day_pct": -0.24,
-      "m1_pct": 2.36,
+      "day_pct": -0.29,
+      "m1_pct": 2.31,
       "as_of": "2026-12-24"
     },
     "us10y": {
       "value": 5.03,
       "prev": 5.03,
-      "day_pct": -0.04,
-      "m1_pct": 3.67,
+      "day_pct": 0.0,
+      "m1_pct": 3.71,
       "as_of": "2026-12-24"
     },
     "us2y": {
@@ -2812,7 +2808,7 @@
       },
       "us10y": {
         "value": 5.03,
-        "day_pct": -0.04,
+        "day_pct": 0.0,
         "as_of": "2026-12-24"
       },
       "us2y": {
@@ -2824,7 +2820,7 @@
       "kr_us_spread": -1.0
     },
     "fear_greed": {
-      "score": 52.9,
+      "score": 54.3,
       "rating": "neutral",
       "prev_close": 48.7,
       "prev_1w": 37.4,
@@ -2835,10 +2831,6 @@
   },
   "benchmarks": {
     "sp500": [
-      [
-        "2025-12-24",
-        6932.05
-      ],
       [
         "2025-12-26",
         6929.94
@@ -3838,13 +3830,13 @@
       [
         "2026-12-23",
         7378.44
+      ],
+      [
+        "2026-12-24",
+        7430.93
       ]
     ],
     "nasdaq": [
-      [
-        "2025-12-24",
-        23613.31
-      ],
       [
         "2025-12-26",
         23593.1
@@ -4844,11 +4836,15 @@
       [
         "2026-12-23",
         25028.96
+      ],
+      [
+        "2026-12-24",
+        25187.15
       ]
     ]
   },
   "failed": [],
-  "collect_sec": 6.4,
+  "collect_sec": 5.8,
   "sma200_signal": {
     "as_of": "2026-12-23",
     "qqq_close": 677.26,
