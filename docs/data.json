@@ -1,11 +1,11 @@
 {
   "schema_version": 4,
   "mode": "live",
-  "updated_kst": "2026-12-25 10:19 KST",
+  "updated_kst": "2026-12-25 11:29 KST",
   "fx": {
-    "usd_krw": 1333.01,
+    "usd_krw": 1333.04,
     "source": "Yahoo 시장환율(KRW=X)",
-    "date": "2026-12-25 10:19"
+    "date": "2026-12-25 11:28"
   },
   "quotes": {
     "QQQ": {
@@ -2762,10 +2762,10 @@
       "as_of": "2026-12-24"
     },
     "btc": {
-      "value": 49396.0,
+      "value": 49451.0,
       "prev": 46999.0,
-      "day_pct": 5.1,
-      "m1_pct": 8.9,
+      "day_pct": 5.22,
+      "m1_pct": 9.02,
       "as_of": "2026-12-25"
     },
     "dxy": {
@@ -4844,7 +4844,7 @@
     ]
   },
   "failed": [],
-  "collect_sec": 5.4,
+  "collect_sec": 6.3,
   "sma200_signal": {
     "as_of": "2026-12-23",
     "qqq_close": 677.26,
