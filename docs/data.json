@@ -1,11 +1,11 @@
 {
   "schema_version": 4,
   "mode": "live",
-  "updated_kst": "2027-01-01 12:36 KST",
+  "updated_kst": "2027-01-02 00:26 KST",
   "fx": {
-    "usd_krw": 1331.4,
+    "usd_krw": 1326.8,
     "source": "Yahoo 시장환율(KRW=X)",
-    "date": "2027-01-01 12:36"
+    "date": "2027-01-02 00:26"
   },
   "quotes": {
     "QQQ": {
@@ -2769,38 +2769,38 @@
       "as_of": "2026-12-31"
     },
     "gold": {
-      "value": 3588.9,
+      "value": 3596.7,
       "prev": 3533.6,
-      "day_pct": 1.56,
-      "m1_pct": -2.46,
+      "day_pct": 1.79,
+      "m1_pct": -2.25,
       "as_of": "2026-12-31"
     },
     "wti": {
-      "value": 80.64,
+      "value": 80.87,
       "prev": 76.36,
-      "day_pct": 5.61,
-      "m1_pct": -7.3,
+      "day_pct": 5.91,
+      "m1_pct": -7.04,
       "as_of": "2026-12-31"
     },
     "copper": {
-      "value": 6.03,
+      "value": 5.98,
       "prev": 5.43,
-      "day_pct": 10.92,
-      "m1_pct": 7.82,
+      "day_pct": 10.11,
+      "m1_pct": 7.02,
       "as_of": "2026-12-31"
     },
     "btc": {
-      "value": 49216.0,
-      "prev": 49938.0,
-      "day_pct": -1.45,
-      "m1_pct": 4.87,
+      "value": 48964.0,
+      "prev": 49323.0,
+      "day_pct": -0.73,
+      "m1_pct": 2.86,
       "as_of": "2027-01-01"
     },
     "dxy": {
-      "value": 107.45,
+      "value": 107.44,
       "prev": 107.0,
-      "day_pct": 0.42,
-      "m1_pct": 2.49,
+      "day_pct": 0.41,
+      "m1_pct": 2.48,
       "as_of": "2026-12-31"
     },
     "us10y": {
@@ -2848,12 +2848,12 @@
       "kr_us_spread": -1.0
     },
     "fear_greed": {
-      "score": 40.8,
+      "score": 40.7,
       "rating": "fear",
-      "prev_close": 44.4,
+      "prev_close": 40.8,
       "prev_1w": 52.4,
-      "prev_1m": 30.0,
-      "as_of": "2026-12-31",
+      "prev_1m": 32.5,
+      "as_of": "2027-01-01",
       "source": "CNN Fear & Greed"
     }
   },
@@ -4872,7 +4872,7 @@
     ]
   },
   "failed": [],
-  "collect_sec": 6.6,
+  "collect_sec": 5.5,
   "sma200_signal": {
     "as_of": "2026-12-31",
     "qqq_close": 662.52,
